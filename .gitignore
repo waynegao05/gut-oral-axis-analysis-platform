@@ -30,6 +30,7 @@ MANIFEST
 #  Usually these files are written by a python script from a template
 #  before PyInstaller builds the exe, so as to inject date/other infos into it.
 *.manifest
+!/desktop/src/GutOralAxis.Desktop/app.manifest
 *.spec
 
 # Installer logs
@@ -240,6 +241,13 @@ cython_debug/
 /TCM-Desktop-*-win-x64-*.zip
 /SHA256SUMS-*.txt
 /GutOralAxis.Desktop.exe.lnk
+/*.lnk
+/Models/
+/config/oral_adenoma_internal_v3_audit.json
+/_exam15.txt
+/train_history_for_figs.csv
+/v7_history.csv
+/v7_horizon.csv
 
 # Local source-refactor backup retained outside the Git history.
 /frontend/src/_to_delete/
@@ -290,7 +298,11 @@ tmp_flask_*.log
 /research/plot_survival_roc_nature_v2.R
 
 # Local release backups and heavyweight historical model artifacts
-/archive/backup_TCM1.3/
+/archive/backup_*/
+/archive/phase*_before_*/
+/archive/phase*_qa*/
+/archive/paired_*_20261003/
+/archive/before_unification_restore_*/
 
 # Local patent/presentation artwork; release figures remain under ignored outputs/
 /说明书附图/
