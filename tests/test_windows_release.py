@@ -204,7 +204,7 @@ exit 0
     if stage == "smoke":
         assert "Packaged desktop smoke test failed." in result.stdout
         assert "dotnet publish" in result.stdout and "-p:WebUIDirectory=" in result.stdout
-        settings, = tmp_path.glob("artifacts/windows/*/desktop-settings.json")
+        settings, = tmp_path.glob("artifacts/windows/CTM-Desktop-*-win-x64-*/desktop-settings.json")
         assert json.loads(settings.read_text(encoding="utf-8-sig")) == {
             "enable_internal_oral_adenoma": True, "enable_internal_paired_gnn": True,
             "allow_development_engine_fallback": False,
