@@ -238,7 +238,8 @@ cython_debug/
 # never commit generated installers, portable archives, or desktop shortcuts.
 /GutOralAxis-Desktop-Setup-*-win-x64.exe
 /GutOralAxis-Desktop-*-win-x64.msi
-/TCM-Desktop-*-win-x64-*.zip
+/CTM-Desktop-*-win-x64-*.zip
+/*-Desktop-0.[0-4].*-win-x64-*.zip
 /SHA256SUMS-*.txt
 /GutOralAxis.Desktop.exe.lnk
 /*.lnk
