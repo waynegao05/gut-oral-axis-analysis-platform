@@ -2,13 +2,18 @@ from __future__ import annotations
 
 import errno
 
-from flask import Flask, jsonify, render_template, request
+from flask import Blueprint, Flask, jsonify, render_template, request
 
+from ai_engine.errors import EngineError
+from ai_engine.schemas.oral_axis import check_oral_axis_size, oral_axis_max_bytes, oral_axis_payload
+from ai_engine.service import AIService
 from config.settings import (
+    AC_ICAM_V8_ARTIFACT_PATH,
     AC_ICAM_V8_RELEASE_NAME,
     APP_NAME,
     DEBUG,
     ENABLE_INTERNAL_ORAL_ADENOMA,
+    ENABLE_INTERNAL_PAIRED_GNN,
     HOST,
     PORT,
     RESEARCH_MODEL_RELEASE_NAME,
@@ -16,45 +21,18 @@ from config.settings import (
     USE_RELOADER,
     WEB_MODEL_BACKEND,
 )
-from src.clinical_standardizer import standardize_raw_payload
+from src.analysis_input import AnalysisInputError, prepare_analysis_input
 from src.export_utils import export_report
 from src.logging_utils import get_logger
-from src.pipeline import run_pipeline
-from src.validators import (
-    REQUIRED_TOP_LEVEL_KEYS,
-    V8_WEB_REQUIRED_CLINICAL_FIELDS,
-    validate_payload,
-)
+from src.pipeline import PharmacyUnavailableError, run_prepared_pipeline as run_pipeline
 
 app = Flask(__name__)
 logger = get_logger("gut_oral_axis")
 
 
-def _is_canonical_payload(payload: object) -> bool:
-    if not isinstance(payload, dict):
-        return False
-    return all(isinstance(payload.get(key), dict) for key in REQUIRED_TOP_LEVEL_KEYS)
-
-
-def _normalize_payload(payload: object) -> tuple[dict, str]:
-    if not isinstance(payload, dict):
-        raise ValueError("Payload must be a JSON object.")
-
-    if _is_canonical_payload(payload):
-        return payload, "canonical"
-
-    return standardize_raw_payload(payload), "raw_standardized"
-
-
-def _validate_for_active_backend(payload: dict) -> tuple[bool, list[str]]:
-    return validate_payload(
-        payload,
-        require_positive_microbes=WEB_MODEL_BACKEND != "ac_icam_v8",
-        required_clinical_fields=(
-            V8_WEB_REQUIRED_CLINICAL_FIELDS
-            if WEB_MODEL_BACKEND == "ac_icam_v8"
-            else ()
-        ),
+def _analysis_input():
+    return prepare_analysis_input(
+        request.get_json(force=True, silent=True), backend=WEB_MODEL_BACKEND,
     )
 
 
@@ -72,8 +50,10 @@ def index():
         'index.html',
         app_name=APP_NAME,
         web_model_backend=WEB_MODEL_BACKEND,
+        pfs_installed=WEB_MODEL_BACKEND != "ac_icam_v8" or AC_ICAM_V8_ARTIFACT_PATH.is_file(),
         model_release=_active_release_name(),
         internal_oral_adenoma_enabled=ENABLE_INTERNAL_ORAL_ADENOMA,
+        internal_paired_gnn_enabled=ENABLE_INTERNAL_PAIRED_GNN,
     )
 
 
@@ -102,8 +82,11 @@ def oral_adenoma_schema():
             "feature_count": len(bridge.feature_ids),
             "feature_ids": list(bridge.feature_ids),
             "taxonomies": list(bridge.taxonomies),
-            "accepted_sample_types": sorted(bridge.artifact["allowed_sample_types"]),
+            "accepted_sample_types": sorted(bridge.accepted_sample_types),
+            "validated_specimen": bridge.validated_specimen,
+            "sample_type_note": bridge.sample_type_note,
             "claim_boundary": bridge.artifact["claim_boundary"],
+            "source_robustness": bridge.source_robustness,
         }
     )
 
@@ -120,12 +103,18 @@ def analyze_oral_adenoma():
     try:
         from src.oral_adenoma_bridge import get_oral_adenoma_bridge
 
-        prediction = get_oral_adenoma_bridge().score(
+        bridge = get_oral_adenoma_bridge()
+    except Exception as exc:
+        logger.error("Oral release unavailable: %s.", type(exc).__name__)
+        return jsonify({"ok": False, "errors": ["内部口腔腺瘤模型暂时不可用。"]}), 503
+
+    try:
+        prediction = bridge.score(
             payload.get("oral_abundances"),
             sample_type=payload.get("sample_type"),
         )
     except ValueError as exc:
-        logger.warning("Invalid oral adenoma input: %s", exc)
+        logger.warning("Invalid oral adenoma input.")
         return jsonify({"ok": False, "errors": [str(exc)]}), 400
     except Exception:
         logger.exception("Oral adenoma analysis failed.")
@@ -136,56 +125,120 @@ def analyze_oral_adenoma():
     return jsonify({"ok": True, "oral_adenoma_result": prediction.as_dict()})
 
 
-@app.route('/standardize', methods=['POST'])
-def standardize():
-    payload = request.get_json(force=True)
+@app.get("/internal/paired-gnn/schema")
+@app.post("/internal/paired-gnn/analyze")
+def paired_gnn():
+    if not ENABLE_INTERNAL_PAIRED_GNN:
+        return jsonify({"ok": False, "errors": ["配对菌群研究功能未启用。"]}), 404
     try:
-        standardized_payload, source_format = _normalize_payload(payload)
+        from src.paired_gnn_bridge import get_paired_gnn_bridge
+
+        bridge = get_paired_gnn_bridge()
+    except Exception as exc:
+        logger.error("Paired release unavailable: %s.", type(exc).__name__)
+        return jsonify({"ok": False, "errors": ["配对模型文件缺失或校验失败。"]}), 503
+    if request.method != "POST":
+        return jsonify({"ok": True, "research_only": True, **bridge.schema()})
+    if (request.content_length or 0) > 2 * 1024 * 1024:
+        return jsonify({"ok": False, "errors": ["配对数据超过 2 MB。"]}), 413
+    try:
+        result = bridge.score(request.get_json(silent=True))
     except ValueError as exc:
         return jsonify({"ok": False, "errors": [str(exc)]}), 400
+    except Exception as exc:
+        logger.error("Paired inference failed: %s.", type(exc).__name__)
+        return jsonify({"ok": False, "errors": ["配对模型运行失败。"]}), 503
+    return jsonify({"ok": True, "paired_gnn_result": result})
 
-    valid, errors = _validate_for_active_backend(standardized_payload)
-    if not valid:
-        logger.warning("Invalid standardized payload: %s", errors)
-        return jsonify({"ok": False, "errors": errors}), 400
+
+oral_axis = Blueprint("oral_axis", __name__, url_prefix="/research/oral-axis")
+oral_axis_service = AIService()
+
+
+@oral_axis.after_request
+def oral_axis_no_store(response):
+    response.cache_control.no_store = True
+    return response
+
+
+@oral_axis.errorhandler(EngineError)
+def oral_axis_error(exc: EngineError):
+    return jsonify({"ok": False, "errors": [exc.public_message]}), exc.http_status
+
+
+@oral_axis.get("/schema")
+def oral_axis_schema():
+    return jsonify({"ok": True, **oral_axis_service.oral_axis_schema()})
+
+
+@oral_axis.get("/examples")
+def oral_axis_examples():
+    return jsonify({"ok": True, **oral_axis_service.oral_axis_examples()})
+
+
+@oral_axis.post("/analyze")
+def analyze_oral_axis():
+    limit = oral_axis_max_bytes()
+    check_oral_axis_size(request.content_length or 0, limit)
+    body = request.stream.read(limit + 1)
+    check_oral_axis_size(len(body), limit)
+    payload = oral_axis_payload(body, request.mimetype)
+    return jsonify({"ok": True, **oral_axis_service.analyze_oral_axis(payload)})
+
+
+app.register_blueprint(oral_axis)
+
+
+@app.route('/standardize', methods=['POST'])
+def standardize():
+    try:
+        prepared = _analysis_input()
+    except AnalysisInputError as exc:
+        return jsonify({"ok": False, "errors": exc.errors}), 400
 
     return jsonify(
         {
             "ok": True,
-            "source_format": source_format,
-            "standardized_payload": standardized_payload,
+            "source_format": prepared.source_format,
+            "standardized_payload": prepared.payload,
         }
     )
 
 
 @app.route('/analyze', methods=['POST'])
 def analyze():
-    payload = request.get_json(force=True)
+    needs_model = False
     try:
-        standardized_payload, source_format = _normalize_payload(payload)
-    except ValueError as exc:
-        return jsonify({"ok": False, "errors": [str(exc)]}), 400
-
-    valid, errors = _validate_for_active_backend(standardized_payload)
-    if not valid:
-        logger.warning("Invalid payload: %s", errors)
-        return jsonify({"ok": False, "errors": errors}), 400
-
-    try:
-        report = run_pipeline(standardized_payload)
+        prepared = _analysis_input()
+        needs_model = prepared.request.task != "pharmacy" and WEB_MODEL_BACKEND == "ac_icam_v8"
+        report = run_pipeline(prepared)
+        needs_model = False
         output_path = export_report(report)
         logger.info("Analysis completed. Report saved to %s", output_path)
+    except AnalysisInputError as exc:
+        return jsonify({"ok": False, "errors": exc.errors}), 400
+    except PharmacyUnavailableError as exc:
+        return jsonify({"ok": False, "errors": [str(exc)]}), 503
+    except FileNotFoundError:
+        if needs_model and not AC_ICAM_V8_ARTIFACT_PATH.is_file():
+            return jsonify({
+                "ok": False,
+                "error_code": "MODEL_NOT_LOADED",
+                "errors": ["此环境未安装 V8 预后模型。可选择「仅核对用药」，或配置获准的模型后重试。"],
+            }), 503
+        logger.error("Analysis resource or report directory missing.")
+        return jsonify({"ok": False, "errors": ["本地分析资源或报告目录缺失。"]}), 500
     except ValueError as exc:
-        logger.warning("Analysis rejected invalid input: %s", exc)
+        logger.warning("Analysis rejected invalid input.")
         return jsonify({"ok": False, "errors": [str(exc)]}), 400
     except Exception as exc:
-        logger.exception("Analysis failed.")
-        return jsonify({"ok": False, "errors": [f"Analysis backend failed: {exc}"]}), 500
+        logger.error("Analysis failed: %s.", type(exc).__name__)
+        return jsonify({"ok": False, "errors": ["分析或报告保存失败，请检查本地服务状态。"]}), 500
     return jsonify(
         {
             "ok": True,
-            "source_format": source_format,
-            "standardized_payload": standardized_payload,
+            "source_format": prepared.source_format,
+            "standardized_payload": prepared.payload,
             "report": report,
             "risk_result": report.get("risk_result", {}),
             "general_risk_result": report.get("general_risk_result", {}),
