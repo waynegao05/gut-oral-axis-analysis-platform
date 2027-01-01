@@ -6,75 +6,277 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; media-src 'none'; worker-src 'none'; manifest-src 'self'">
     <title>{{ app_name }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='oral-axis.css') }}">
   </head>
-  <body>
+  <body{% if pfs_installed is defined and not pfs_installed %} data-no-v8="true"{% endif %}>
     <div class="page-shell">
-      <header class="hero">
-        <div class="hero-decor" aria-hidden="true"></div>
-        <div class="hero-copy">
-          <div class="hero-brandline">
-            <span class="hero-mark" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="6" cy="7" r="2.1"></circle>
-                <circle cx="17.5" cy="5.5" r="1.7"></circle>
-                <circle cx="12" cy="12.5" r="2.4"></circle>
-                <circle cx="5.5" cy="18" r="1.7"></circle>
-                <circle cx="18" cy="17" r="2.1"></circle>
-                <path d="M7.7 8.4 10 11m5.9-4-2 3.4m-4.1 4.5L7 16.8m6.9-2 2.5 1.4"></path>
-              </svg>
-            </span>
-            <p class="eyebrow">Research Decision Support</p>
-          </div>
-          <h1>{{ app_name }}</h1>
-          <p class="hero-text">
+      <header class="hero platform-header topbar">
+        <div class="brand">
+          <img class="brand-logo" src="data:image/png;base64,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" alt="微谱智药">
+          <h1 class="brand-name">微谱智药</h1>
+          <span class="brand-ver">25-FOLD</span>
+          <p class="axis-sr" id="pfs-intro" hidden>
             基于 AC-ICAM 真实随访结局估计结直肠癌患者的相对无进展生存风险，并整理菌群与用药安全核对事项。
           </p>
         </div>
-        <div class="hero-stat">
-          <span class="hero-stat-label">当前模型</span>
-          <strong>{{ model_release }}</strong>
+
+        <nav class="task-switch" role="tablist" aria-label="研究任务">
+          <button id="task-axis" role="tab" type="button" aria-controls="axis-workspace" aria-selected="true">
+            <span class="tab-idx">01</span>
+            <strong>口腔—肠道轴风险初筛</strong>
+            <small id="axis-task-status" class="axis-sr">口腔测序面板 · 可选同人粪便</small>
+          </button>
+          <button id="task-pfs" role="tab" type="button" aria-controls="pfs-workspace" aria-selected="false" tabindex="-1">
+            <span class="tab-idx">02</span>
+            <strong>确诊预后与用药核对 (V8)</strong>
+          </button>
+        </nav>
+
+        <div class="active-engine">
+          <span class="engine-prefix">ENGINE:</span>
+          <strong id="axis-engine">25-FOLD GNN+CTM · 94ms</strong>
+          <strong id="pfs-engine" hidden>{{ model_release }}</strong>
         </div>
       </header>
 
-      <main class="layout">
-        <section class="panel panel-import">
-          <div class="panel-header">
-            <h2>JSON 导入</h2>
-            <p>支持标准 JSON 或原始临床 JSON。导入后会自动标准化并填入下方表单。</p>
+      <main class="workbench-main">
+        <section id="axis-workspace" role="tabpanel" aria-labelledby="task-axis">
+          <div id="axis-unavailable" class="panel unavailable-banner" role="status" hidden>
+            <div class="unavailable-copy">
+              <h2 id="axis-unavailable-reason">本地研究推理包未就绪</h2>
+              <p>请将获准使用的完整研究包放入 <code id="axis-location">outputs/phase15_outer_final/deploy_bundle</code> 后重新检查。无需模型也可在「02」核对用药。</p>
+            </div>
+            <button class="secondary-button" id="axis-retry" type="button">重新检查</button>
           </div>
 
-          <div class="import-actions">
-            <label class="file-trigger">
-              <input type="file" id="json-file-input" accept=".json,application/json">
-              <span>上传 JSON 文件</span>
-            </label>
-            <button type="button" class="ghost-button" id="load-canonical-example">载入标准示例</button>
-            <button type="button" class="ghost-button" id="load-raw-example">载入临床示例</button>
+          <div id="axis-grid" class="workbench-split">
+            <aside class="panel axis-input rail">
+              <div class="rail-block">
+                <div class="block-head">
+                  <h2 class="block-title">测序矩阵输入</h2>
+                  <span id="axis-ready" class="status-chip" role="status">检查推理包…</span>
+                </div>
+                <fieldset id="axis-controls" disabled>
+                  <legend class="axis-sr">上传样本或运行合成示例</legend>
+                  <label id="axis-dropzone" for="axis-files">
+                    <input type="file" id="axis-files" class="axis-sr" multiple accept=".json,.csv,.tsv,application/json,text/csv,text/tab-separated-values">
+                    <div class="dropzone-copy">
+                      <strong id="axis-file-title">选择或拖入测序文件</strong>
+                      <span id="axis-file-meta">JSON / CSV / TSV · 每批最多 32 份样本</span>
+                    </div>
+                    <span class="dropzone-tag">浏览</span>
+                  </label>
+
+                  <div class="axis-options" id="axis-table-options" hidden>
+                    <label><span>局部面板</span>
+                      <select id="axis-site"><option value="">无局部表</option>
+                        <option value="C">C</option><option value="U">U</option>
+                        <option value="X">X</option><option value="Y">Y</option>
+                      </select>
+                    </label>
+                    <label><span>矩阵数值</span>
+                      <select id="axis-units">
+                        <option value="auto">自动识别</option>
+                        <option value="abundance">相对丰度</option>
+                        <option value="count">原始计数</option>
+                      </select>
+                    </label>
+                    <label id="axis-match-option" hidden><input type="checkbox" id="axis-matched">口腔与粪便来自同一人，行序一致</label>
+                  </div>
+
+                  <div class="axis-buttons">
+                    <button type="button" class="primary-button" id="axis-run" disabled>执行 25 折集成推理</button>
+                    <button type="button" class="ghost-button" id="axis-clear">清空</button>
+                  </div>
+
+                  <p role="status" id="axis-feedback" hidden></p>
+
+                  <div class="axis-demo">
+                    <div class="block-head">
+                      <h3 class="block-title">内置标准全谱示例</h3>
+                      <span class="block-sub">SYNTHETIC</span>
+                    </div>
+                    <div id="axis-demos" class="preset-list">
+                      <button type="button" data-example="stat_low"><span class="code">STAT-L</span><span class="lbl">单口腔 · 低风险对照面板</span><i class="arr" aria-hidden="true">→</i></button>
+                      <button type="button" data-example="stat_high"><span class="code">STAT-H</span><span class="lbl">单口腔 · 高风险警示面板</span><i class="arr" aria-hidden="true">→</i></button>
+                      <button type="button" data-example="native"><span class="code">OTU-ZW</span><span class="lbl">原生拭子 OTU · 含测量掩码</span><i class="arr" aria-hidden="true">→</i></button>
+                      <button type="button" data-example="paired"><span class="code">PAIR-Y</span><span class="lbl">口腔 + 同人实测粪便双输入</span><i class="arr" aria-hidden="true">→</i></button>
+                    </div>
+                    <div class="axis-download">
+                      <select id="axis-template" aria-label="选择合成样例模板">
+                        <option value="stat_low">STAT 低风险对照</option>
+                        <option value="stat_high">STAT 高风险警示</option>
+                        <option value="native">原生拭子 OTU</option>
+                        <option value="paired">口腔与粪便配对</option>
+                      </select>
+                      <button type="button" class="secondary-button" id="axis-export-template">下载模板</button>
+                    </div>
+                  </div>
+
+                  <details id="axis-help" class="rail-details">
+                    <summary>面板要求与表格格式契约</summary>
+                    <p>五项手填标志菌不能替代完整测序。仅上传去标识的编号；每次请求上限 16 MiB。</p>
+                    <p>下载的 JSON 模板按特征编号标注。导入新样本前，请替换全部示例值与编号，并移除 <code>synthetic</code> 和 <code>example_id</code>。</p>
+                    <p><b>STAT：</b>1,777 个属级特征和 3,827 个精细特征，可另附 C / U / X / Y 局部计数。</p>
+                    <p><b>原生拭子：</b>140 个公共属、4,287 个 OTU 和等长测量掩码。掩码表示是否测量，不是是否检出。公共属用完整测序总量作分母，不单独归一化。</p>
+                    <p><b>配对：</b>Y 口腔全表与同人粪便属级、局部计数逐行对应。JSON 需声明 same_subject 为 true 或提供匹配编号。</p>
+                    <p>表格首列用 <code>feature_id</code>，第二列用 <code>abundance</code> 或 <code>count</code>；也可按样本行提交 <code>sample_id,genus:6,fine:9,…</code>。分表按字段命名，例如 genus.csv 与 fine.tsv，编号与列序以 axes.json 为准。</p>
+                  </details>
+                </fieldset>
+              </div>
+            </aside>
+
+            <section class="panel axis-output canvas" aria-labelledby="axis-title">
+              <div class="report-head">
+                <div>
+                  <div class="report-kicker">ORAL-GUT MICROBIOME TRIAGE · PHASE 15 FROZEN ENSEMBLE</div>
+                  <h2 id="axis-title" class="report-title">微生态初筛风险排序与双侧对照报告</h2>
+                </div>
+                <div class="report-head-right">
+                  <span class="report-stamp">主模型: O (GNN + 4步CTM + 预校准P头) · 基准 ≥ 13/25 折</span>
+                  <button class="ghost-button" type="button" id="axis-export" disabled>导出 JSON 报告</button>
+                </div>
+              </div>
+
+              <div id="axis-empty" class="instrument-empty">
+                <div class="calibration-frame" aria-hidden="true">
+                  <span class="cal-tick"></span><span class="cal-tick"></span><span class="cal-tick mid"></span><span class="cal-tick"></span><span class="cal-tick"></span>
+                </div>
+                <h3 id="axis-empty-title">等待测序面板</h3>
+                <p id="axis-empty-hint">请在左侧拖入完整测序面板（CSV / TSV / JSON），或点击任一内置标准全谱示例执行 25 折集成推理。</p>
+              </div>
+
+              <div id="axis-result" hidden>
+                <div class="axis-sample">
+                  <span class="sample-kicker">ACTIVE PANEL:</span>
+                  <span id="axis-mode"></span>
+                  <span id="axis-synthetic" hidden>合成演示</span>
+                  <select id="axis-sample" aria-label="查看本批其他样本"><option value="">未选样本</option></select>
+                </div>
+
+                <div class="readout-strip">
+                  <div class="readout-primary">
+                    <span class="readout-label">单口腔主线 (O) 集成票数</span>
+                    <div class="axis-votes" aria-label="主模型阳性票数">
+                      <strong id="axis-vote-count"></strong><span> / 25 票</span>
+                    </div>
+                    <div class="axis-decision">
+                      <strong id="axis-decision"></strong>
+                      <span>O 主线 · ≥ 13 票为研究过线</span>
+                    </div>
+                  </div>
+
+                  <div class="readout-scale axis-distance">
+                    <div class="scale-top">
+                      <span class="readout-label">相对训练切点标准化距离 (mean_margin_sd)</span>
+                      <b id="axis-margin"></b>
+                    </div>
+                    <svg viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true">
+                      <path d="M8 14H392" class="axis-track"/>
+                      <path id="axis-distance-segment"/>
+                      <path d="M200 3V25" class="axis-zero"/>
+                      <rect id="axis-point" x="196" y="6" width="8" height="16"/>
+                    </svg>
+                    <div class="vernier-ends">
+                      <span id="axis-min"></span>
+                      <span class="vernier-center-tag">切点 0.00σ</span>
+                      <span id="axis-max"></span>
+                    </div>
+                  </div>
+
+                  <div class="readout-matrix">
+                    <span class="readout-label">25 折外层模型逐折响应 (5 Seeds × 5 Folds)</span>
+                    <div id="axis-vote-marks" aria-hidden="true"></div>
+                    <div class="fold-legend" id="axis-fold-legend">
+                      <span>单口腔 O</span>
+                      <span>25 折外层集成</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="data-split">
+                  <div class="data-col">
+                    <div class="sec-bar">
+                      <h3>多分支与同人双侧模型对照</h3>
+                      <span>FROZEN OUTER ENSEMBLE</span>
+                    </div>
+                    <table class="axis-table grid-table">
+                      <caption class="axis-sr">各模型阳性票数及标准化切点距离</caption>
+                      <thead><tr><th scope="col">模型分支</th><th scope="col">过线票数</th><th scope="col">切点距离 (σ)</th><th scope="col">研究状态</th></tr></thead>
+                      <tbody id="axis-models"></tbody>
+                    </table>
+                    <p id="axis-pair-delta" hidden></p>
+                    <p id="axis-transfer"></p>
+                  </div>
+
+                  <div class="data-col axis-quality">
+                    <div class="sec-bar">
+                      <h3>高权重公共菌属实测丰度</h3>
+                      <span>140 COMMON GENERA</span>
+                    </div>
+                    <ol id="axis-top"></ol>
+
+                    <div class="sec-bar qc-sec-bar">
+                      <h3>面板覆盖与检出质控</h3>
+                      <span>AXES.JSON</span>
+                    </div>
+                    <div id="axis-coverage"></div>
+                    <details class="qc-details"><summary>查看各子面板有效列数</summary><div id="axis-panels"></div></details>
+                  </div>
+                </div>
+              </div>
+
+              <footer class="triage-strip axis-boundary">
+                <div class="triage-kicker">初筛分流边界<small>BOUNDARY &amp; TRIAGE</small></div>
+                <p id="axis-boundary" class="triage-body">Phase 15 横断面与外层留折研究接口：票数与标准化边界距离仅用于研究队列相对风险排序，不代表个体患癌概率或临床筛查/诊断结论；多部位同管混合口腔拭子仍需独立临床队列验证。</p>
+              </footer>
+            </section>
           </div>
-
-          <label class="field-label" for="json-payload">JSON 内容</label>
-          <textarea id="json-payload" class="json-textarea" spellcheck="false"></textarea>
-
-          <div class="button-row">
-            <button type="button" class="primary-button" id="standardize-json">导入并回填表单</button>
-            <button type="button" class="secondary-button" id="clear-json">清空 JSON</button>
-          </div>
-
-          <div class="status-box" id="import-status">等待导入 JSON。</div>
-
-          <details class="details-panel">
-            <summary>标准化后预览</summary>
-            <pre id="standardized-preview" class="code-block"></pre>
-          </details>
         </section>
 
-        <section class="panel panel-form">
-          <div class="panel-header">
-            <h2>输入表单</h2>
-            <p>可以在导入后继续手动调整。点击“运行分析”时，系统会以表单中的当前值为准。</p>
-          </div>
+        <div class="layout workbench-split pfs-workbench" id="pfs-workspace" role="tabpanel" aria-labelledby="task-pfs" hidden>
+          <aside class="pfs-rail rail">
+            <div id="pfs-unavailable" class="rail-block unavailable-copy" role="status" hidden>
+              <h2>当前仅提供用药核对</h2>
+              <p>未加载 V8 模型，不计算 36 / 60 月预后。可直接载入标准示例，点击「仅核对用药」查看报告。</p>
+              <details class="details-panel">
+                <summary>如何启用预后模型？</summary>
+                <p>将获准使用的 <code>ac_icam_real_outcome_pfs_v8.json</code> 放入 <code id="pfs-location">config/releases</code> 后重启。已有文件时，请核对版本和完整性。</p>
+              </details>
+            </div>
+            <section class="panel panel-import rail-block">
+              <div class="block-head">
+                <h2 class="block-title">JSON 快速导入与标准示例</h2>
+                <span class="block-sub">STANDARDIZER</span>
+              </div>
+              <div class="import-actions">
+                <label class="file-trigger">
+                  <input type="file" id="json-file-input" accept=".json,application/json">
+                  <span>上传 JSON</span>
+                </label>
+                <button type="button" class="ghost-button" id="load-canonical-example">标准示例</button>
+                <button type="button" class="ghost-button" id="load-raw-example">原始临床示例</button>
+              </div>
 
-          <div class="form-workspace" id="analysis-form-workspace">
+              <details class="details-panel json-drawer">
+                <summary>展开编辑 / 预览 JSON 载荷</summary>
+                <label class="field-label" for="json-payload">JSON 内容</label>
+                <textarea id="json-payload" class="json-textarea" spellcheck="false"></textarea>
+                <div class="button-row">
+                  <button type="button" class="primary-button" id="standardize-json">导入并回填表单</button>
+                  <button type="button" class="secondary-button" id="clear-json">清空 JSON</button>
+                </div>
+                <pre id="standardized-preview" class="code-block"></pre>
+              </details>
+              <div class="status-box" id="import-status">等待导入 JSON。</div>
+            </section>
+
+            <section class="panel panel-form rail-block">
+              <div class="block-head">
+                <h2 class="block-title">临床病理与用药录入表单</h2>
+                <span class="block-sub">AC-ICAM V8 + PHARMACY</span>
+              </div>
+              <div class="form-workspace" id="analysis-form-workspace">
             <div class="form-section-tabs" id="analysis-form-tabs" role="tablist" aria-label="输入表单分组">
               <button
                 type="button"
@@ -140,7 +342,8 @@
               <button type="button" class="ghost-button small-button" id="add-microbe-row">添加自定义菌种</button>
             </div>
             <p class="section-help">
-              五项核心菌群全部填写后，无完整病理资料的用户可获得独立的研究风险参考分位。菌群数据不改变正式 V8 PFS 分数，缺失菌也不会被当作 0。
+              菌群信息用于独立的描述与药学辅助，不改变正式 V8 PFS 分数，缺失菌不会被当作 0。
+              合成数据研究参考分位默认关闭；只有明确启用研究模式、五项核心菌群齐全且输入满足要求时才可能生成，不能解释为患癌概率。
             </p>
             <div class="field-grid microbes-grid">
               <label class="input-card">
@@ -176,9 +379,10 @@
           >
             <h3>基础信息与结直肠癌病理资料</h3>
             <p class="section-help">
-              年龄和生物学性别必填，年龄范围为 18–75 岁。其余肿瘤病理资料均为选填：
-              没有癌症诊断或病理资料时可以全部留空；只有资料完整时才计算 V8 PFS，
-              空白字段不会被当作正常分期或补成默认值。ICR 必须来自肿瘤 RNA 实测。
+              年龄和生物学性别必填，网页接受 18–75 岁。V8 训练队列年龄为 25–88 岁，
+              因此当前网页仅 25–75 岁可能取得可用 PFS 结果；18–24 岁可提交，但本次不提供可用 PFS 预测。
+              还需明确已确诊结直肠癌，并完整提供分期、病理 T/N/M、肿瘤部位和形态学资料。
+              没有确诊或病理资料时请如实留空，不要为获得分数补填。未知 M 不会当成 M0，ICR 必须来自肿瘤 RNA 实测。
             </p>
             <div class="field-grid">
               <label class="input-card">
@@ -189,72 +393,83 @@
                 <span>生物学性别</span>
                 <select id="clinical-sex" required>
                   <option value="">请选择</option>
-                  <option value="Female">女</option>
-                  <option value="Male">男</option>
+                  <option value="Female" data-aliases="f|女">女</option>
+                  <option value="Male" data-aliases="m|男">男</option>
+                </select>
+              </label>
+              <label class="input-card">
+                <span>结直肠癌诊断状态</span>
+                <select id="metadata-diagnosis-status">
+                  <option value="">未提供</option>
+                  <option value="unknown">未知</option>
+                  <option value="no_known_crc">无已知结直肠癌诊断</option>
+                  <option value="suspected_crc">疑似结直肠癌</option>
+                  <option value="confirmed_no_crc">已明确排除结直肠癌</option>
+                  <option value="confirmed_crc">已确诊结直肠癌</option>
                 </select>
               </label>
               <label class="input-card">
                 <span>AJCC 分期（选填）</span>
                 <select id="clinical-stage">
                   <option value="">未提供 / 不适用</option>
-                  <option value="1">I 期</option>
-                  <option value="2">II 期</option>
-                  <option value="3">III 期</option>
-                  <option value="4">IV 期</option>
+                  <option value="1" data-aliases="i">I 期</option>
+                  <option value="2" data-aliases="ii">II 期</option>
+                  <option value="3" data-aliases="iii">III 期</option>
+                  <option value="4" data-aliases="iv">IV 期</option>
                 </select>
               </label>
               <label class="input-card">
                 <span>病理 T 分期（选填）</span>
                 <select id="clinical-path-t">
                   <option value="">未提供 / 不适用</option>
-                  <option value="1">T1</option>
-                  <option value="2">T2</option>
-                  <option value="3">T3</option>
-                  <option value="4">T4</option>
+                  <option value="1" data-aliases="t1">T1</option>
+                  <option value="2" data-aliases="t2">T2</option>
+                  <option value="3" data-aliases="t3">T3</option>
+                  <option value="4" data-aliases="t4">T4</option>
                 </select>
               </label>
               <label class="input-card">
                 <span>病理 N 分期（选填）</span>
                 <select id="clinical-path-n">
                   <option value="">未提供 / 不适用</option>
-                  <option value="0">N0</option>
-                  <option value="1">N1</option>
-                  <option value="2">N2</option>
+                  <option value="0" data-aliases="n0">N0</option>
+                  <option value="1" data-aliases="n1">N1</option>
+                  <option value="2" data-aliases="n2">N2</option>
                 </select>
               </label>
               <label class="input-card">
                 <span>病理 M 分期（选填）</span>
                 <select id="clinical-path-m">
-                  <option value="">未提供 / 不适用</option>
-                  <option value="0">M0</option>
-                  <option value="1">M1</option>
+                  <option value="" data-aliases="unknown|mx|na|n/a|未知|不详">未提供 / 不适用</option>
+                  <option value="0" data-aliases="m0">M0</option>
+                  <option value="1" data-aliases="m1">M1</option>
                 </select>
               </label>
               <label class="input-card">
                 <span>肿瘤部位（选填）</span>
                 <select id="clinical-tumor-location">
                   <option value="">未提供 / 不适用</option>
-                  <option value="Ceceum">盲肠</option>
-                  <option value="Colon Ascendens">升结肠</option>
-                  <option value="Flexura Hepatica">结肠肝曲</option>
-                  <option value="Colon Transversum">横结肠</option>
-                  <option value="Flexura Lienalis">结肠脾曲</option>
-                  <option value="Colon Descendens">降结肠</option>
-                  <option value="Colon Sigmoideum">乙状结肠</option>
-                  <option value="Rectosigmoideum">直乙交界</option>
+                  <option value="Ceceum" data-aliases="cecum|盲肠">盲肠</option>
+                  <option value="Colon Ascendens" data-aliases="ascending colon|升结肠">升结肠</option>
+                  <option value="Flexura Hepatica" data-aliases="hepatic flexure|肝曲|结肠肝曲">结肠肝曲</option>
+                  <option value="Colon Transversum" data-aliases="transverse colon|横结肠">横结肠</option>
+                  <option value="Flexura Lienalis" data-aliases="splenic flexure|脾曲|结肠脾曲">结肠脾曲</option>
+                  <option value="Colon Descendens" data-aliases="descending colon|降结肠">降结肠</option>
+                  <option value="Colon Sigmoideum" data-aliases="sigmoid colon|乙状结肠">乙状结肠</option>
+                  <option value="Rectosigmoideum" data-aliases="rectosigmoid|直乙交界">直乙交界</option>
                 </select>
               </label>
               <label class="input-card">
                 <span>肿瘤形态学（选填）</span>
                 <select id="clinical-tumor-morphology">
                   <option value="">未提供 / 不适用</option>
-                  <option value="Adenocarcinoma">腺癌</option>
-                  <option value="Adenocarcinoma Intestinal Type">肠型腺癌</option>
-                  <option value="Mucineus Adenocarcinoma">黏液腺癌</option>
-                  <option value="Signet Ring Cell Carcinoma">印戒细胞癌</option>
-                  <option value="Cribriform Carcinoma">筛状癌</option>
-                  <option value="Adenocarcinoma In Villeus Adenoma">绒毛状腺瘤伴腺癌</option>
-                  <option value="Adenocarcinoma With Mixed Subtypes">混合亚型腺癌</option>
+                  <option value="Adenocarcinoma" data-aliases="腺癌">腺癌</option>
+                  <option value="Adenocarcinoma Intestinal Type" data-aliases="intestinal type adenocarcinoma|肠型腺癌">肠型腺癌</option>
+                  <option value="Mucineus Adenocarcinoma" data-aliases="mucinous adenocarcinoma|黏液腺癌">黏液腺癌</option>
+                  <option value="Signet Ring Cell Carcinoma" data-aliases="印戒细胞癌">印戒细胞癌</option>
+                  <option value="Cribriform Carcinoma" data-aliases="筛状癌">筛状癌</option>
+                  <option value="Adenocarcinoma In Villeus Adenoma" data-aliases="villous adenoma with adenocarcinoma|绒毛状腺瘤伴腺癌">绒毛状腺瘤伴腺癌</option>
+                  <option value="Adenocarcinoma With Mixed Subtypes" data-aliases="mixed adenocarcinoma|混合亚型腺癌">混合亚型腺癌</option>
                 </select>
               </label>
               <label class="input-card">
@@ -281,13 +496,15 @@
               <label class="input-card">
                 <span>吸烟</span>
                 <select id="clinical-smoking">
-                  <option value="0">否</option>
-                  <option value="1">是</option>
+                  <option value="">未提供</option>
+                  <option value="0" data-aliases="never">否</option>
+                  <option value="1" data-aliases="current|former|ever">是</option>
                 </select>
               </label>
               <label class="input-card">
                 <span>家族史</span>
                 <select id="clinical-family-history">
+                  <option value="">未提供</option>
                   <option value="0">否</option>
                   <option value="1">是</option>
                 </select>
@@ -322,7 +539,7 @@
             hidden
           >
             <h3>用药与健康背景（建议填写）</h3>
-            <p class="section-help">这些信息用来检查是否有需要优先核对的问题，不会自动开药。明确没有用药或过敏时填写“无”，不清楚可留空。</p>
+            <p class="section-help">这些信息用来检查是否有需要优先核对的问题，不会自动开药。清单可用换行、逗号、顿号或分号分隔。明确没有用药或过敏时填写“无”，不清楚可留空。</p>
             <div class="field-grid">
               <label class="input-card">
                 <span>当前用药清单</span>
@@ -333,16 +550,17 @@
                 <textarea id="metadata-drug-allergies" rows="3" placeholder="药物及反应；无则填写：无"></textarea>
               </label>
               <label class="input-card">
-                <span>目前已经明确的临床情况</span>
+                <span>用药场景（不代表诊断）</span>
                 <select id="metadata-suspected-condition">
-                  <option value="gut_risk_screening">一般风险筛查 / 还没有明确诊断或用药目的</option>
-                  <option value="colorectal_cancer_followup">已确诊结直肠癌 / 术后随访</option>
-                  <option value="c_difficile_prevention_during_antibiotics">抗生素治疗期间预防艰难梭菌感染</option>
+                  <option value="">未提供</option>
+                  <option value="gut_risk_screening">一般风险筛查</option>
+                  <option value="colorectal_cancer_followup">结直肠癌随访</option>
+                  <option value="c_difficile_prevention_during_antibiotics" data-aliases="antibiotic_c_difficile_prevention">抗生素治疗期间预防艰难梭菌感染</option>
                   <option value="pouchitis">已确认储袋炎</option>
                   <option value="c_difficile_infection">已确认艰难梭菌感染</option>
                   <option value="crohns_disease">已确认克罗恩病</option>
                   <option value="ulcerative_colitis">已确认溃疡性结肠炎</option>
-                  <option value="irritable_bowel_syndrome">已确认肠易激综合征</option>
+                  <option value="irritable_bowel_syndrome" data-aliases="ibs">已确认肠易激综合征</option>
                   <option value="pediatric_acute_infectious_gastroenteritis">儿童急性感染性胃肠炎</option>
                 </select>
               </label>
@@ -392,18 +610,19 @@
           <div class="button-row form-action-row">
             <button type="button" class="primary-button" id="analyze-form">运行分析</button>
             <button type="button" class="secondary-button" id="reset-form">重置为标准示例</button>
+            <button type="button" class="secondary-button" id="new-record">清空并新建记录</button>
           </div>
           </div>
-        </section>
+            </section>
 
-        {% if internal_oral_adenoma_enabled %}
+            {% if internal_oral_adenoma_enabled %}
         <section class="panel panel-internal" id="oral-adenoma-panel">
           <div class="panel-header">
             <p class="eyebrow">Internal Research Only</p>
-            <h2>口腔菌群腺瘤内部筛查</h2>
+            <h2>口腔菌群与腺瘤研究</h2>
             <p>
-              独立运行，不改变现有 AC-ICAM V8 PFS 结果。仅接受完整的口腔拭子或唾液菌属百分比，
-              不接受粪便、血液或组织数据。
+              独立运行，不改变现有 AC-ICAM V8 PFS 结果。当前证据仅支持双侧颊黏膜拭子的完整菌属百分比；
+              唾液及其他取样部位尚未验证。研究分数不能用于筛查或诊断。
             </p>
           </div>
 
@@ -416,9 +635,7 @@
             <label class="input-card">
               <span>样本类型</span>
               <select id="oral-adenoma-sample-type">
-                <option value="oral_swab">口腔拭子</option>
-                <option value="buccal_swab">颊黏膜拭子</option>
-                <option value="saliva">唾液</option>
+                <option value="buccal_swab">双侧颊黏膜拭子</option>
               </select>
             </label>
             <label class="file-trigger internal-file-trigger">
@@ -436,7 +653,7 @@
           ></textarea>
 
           <div class="button-row">
-            <button type="button" class="primary-button" id="run-oral-adenoma">运行内部筛查</button>
+            <button type="button" class="primary-button" id="run-oral-adenoma">运行口腔研究分析</button>
             <button type="button" class="secondary-button" id="download-oral-template">下载输入模板</button>
           </div>
           <div class="status-box" id="oral-adenoma-status">正在加载内部模型信息。</div>
@@ -446,7 +663,7 @@
               <article class="summary-card">
                 <span>内部研究结果</span>
                 <strong id="oral-adenoma-decision">--</strong>
-                <p>模型概率 <span id="oral-adenoma-probability">--</span>；阈值 <span id="oral-adenoma-threshold">--</span></p>
+                <p>研究分数 <span id="oral-adenoma-probability">--</span>；阈值 <span id="oral-adenoma-threshold">--</span></p>
               </article>
               <article class="summary-card">
                 <span>内部验证灵敏度</span>
@@ -461,21 +678,73 @@
               <article class="summary-card">
                 <span>内部验证 ROC AUC</span>
                 <strong id="oral-adenoma-auc">--</strong>
-                <p>单中心回顾性内部研究，不代表临床诊断性能。</p>
+                <p>按样本编号分组验证后表现有差异，不能视为外部验证。</p>
               </article>
             </div>
+            <p class="internal-boundary" id="oral-adenoma-robustness"></p>
             <p class="internal-boundary" id="oral-adenoma-boundary"></p>
           </div>
         </section>
         {% endif %}
-
-        <section class="panel panel-result">
+            {% if internal_paired_gnn_enabled %}
+        <section class="panel panel-internal" id="paired-gnn-panel">
           <div class="panel-header">
-            <h2>结果输出</h2>
-            <p>先看需要采取的行动，再按需查看说明书和技术依据。</p>
+            <p class="eyebrow">Internal Research Only</p>
+            <h2>口腔与肠道配对研究</h2>
+            <p>比较同一人颊拭子和粪便的菌群特征。仅研究腺瘤组与无息肉组的差异，不改变 PFS 或用药核对。</p>
           </div>
+          <details class="details-panel">
+            <summary>导入配对样本并运行 GNN</summary>
+            <p>每份样本填齐 719 个分类特征，使用相对丰度（各自合计为 1）。请分别核对两份样本的脱敏编号 subject_key，勿填写真实姓名。五菌或 381 菌属数据不适用。</p>
+            <div class="button-row">
+              <label class="file-trigger internal-file-trigger">
+                <input type="file" id="paired-gnn-file" accept=".json,application/json">
+                <span>上传配对 JSON</span>
+              </label>
+              <button type="button" class="secondary-button" id="download-paired-template">下载配对模板</button>
+            </div>
+            <label class="field-label" for="paired-gnn-json">颊拭子与粪便数据</label>
+            <textarea id="paired-gnn-json" class="json-textarea oral-adenoma-textarea"
+                      spellcheck="false" placeholder="上传或粘贴填好的配对模板"></textarea>
+            <div class="button-row">
+              <button type="button" class="primary-button" id="run-paired-gnn">运行配对 GNN</button>
+              <button type="button" class="secondary-button" id="clear-paired-gnn">清空配对样本</button>
+            </div>
+            <div class="status-box" id="paired-gnn-status" role="status">请先核对两个样本是否来自同一人。</div>
+            <div class="oral-adenoma-result" id="paired-gnn-result" hidden>
+              <div class="summary-grid guidance-summary-grid">
+                <article class="summary-card">
+                  <span>配对研究分数</span>
+                  <strong id="paired-gnn-score">--</strong>
+                  <p>取值 0 至 1，不是患病概率。</p>
+                </article>
+                <article class="summary-card">
+                  <span>加入 GNN 前后的分数差</span>
+                  <strong id="paired-gnn-delta">--</strong>
+                  <p id="paired-gnn-base"></p>
+                </article>
+              </div>
+              <p class="internal-boundary" id="paired-gnn-evidence"></p>
+              <p class="internal-boundary" id="paired-gnn-boundary"></p>
+              <div class="button-row">
+                <button type="button" class="secondary-button" id="download-paired-result">导出研究结果与图权重</button>
+              </div>
+            </div>
+          </details>
+        </section>
+        {% endif %}
 
-          <div class="risk-banner risk-banner-empty" id="risk-banner">
+          </aside>
+
+          <section class="panel panel-result canvas">
+            <div class="report-head">
+              <div>
+                <div id="clinical-report-kicker" class="report-kicker">POST-DIAGNOSIS PROGNOSIS &amp; MEDICATION SAFETY · AC-ICAM V8</div>
+                <h2 id="clinical-report-title" class="report-title">已确诊结直肠癌无进展生存预后与药学复核报告</h2>
+              </div>
+              <span id="clinical-report-stamp" class="report-stamp">Cox 生存预后 (246 例随访) · 药学证据库 v3</span>
+            </div>
+            <div class="risk-banner risk-banner-empty" id="risk-banner">
             <span class="risk-kicker" id="risk-kicker">尚未分析</span>
             <strong id="risk-score">--</strong>
             <span id="risk-level">等待输入</span>
@@ -581,12 +850,13 @@
               <button type="button" class="ghost-button" id="desktop-export-pdf">导出当前结果为 PDF</button>
               <button type="button" class="ghost-button" id="desktop-print">打印当前结果</button>
             </div>
-            <h3>模型关注的微生物</h3>
+            <h3>本次提交的菌群丰度</h3>
             <ul id="microbe-list" class="result-list compact-list"></ul>
             <h3>完整返回 JSON（供研究与审计）</h3>
             <pre id="result-json" class="code-block"></pre>
           </details>
-        </section>
+          </section>
+        </div>
       </main>
     </div>
 
