@@ -1,13 +1,23 @@
 # Gut-Oral Axis Analysis Platform | 肠口轴分析平台
 
-面向右删失生存风险预测的研究与网页演示平台。当前正式网页后端使用
-AC-ICAM 真实 PFS/OS 随访数据训练的 V8 PFS 模型；旧的时间拓扑模型继续保留为本地回滚和研究比较路径。
+本平台把两种研究任务分开：用完整口腔菌群面板研究结直肠风险排序，或用确诊后的病理资料研究无进展生存（PFS）。用药安全核对可独立运行，不依赖预测模型。
+
+**[下载 Platform 0.5.0](https://github.com/waynegao05/gut-oral-axis-analysis-platform/releases/tag/platform-0.5.0) · [Windows 使用说明和模型卡](docs/desktop/PLATFORM_0.5.0.md) · [面板与 API 说明](docs/desktop/PHASE16_DUAL_ENTRY.md)**
+
+公开版提供工作台、推理接口、药学规则与证据索引，不附带已训练权重、完整研究推理包或本轮独立训练实验。没有模型时，在入口 02 点「标准示例」→「仅核对用药」即可体验。两项研究结果都不能用于临床筛查、确诊或自行改药。
 
 ## Current Release | 当前发布
 
+| 入口 | 输入 | 模型配置完成后显示 |
+| --- | --- | --- |
+| 01 口腔—肠道轴 | STAT 或原生拭子 OTU 全面板，可选 Y 同人粪便 | Phase 15 冻结 25 折投票、标准化切点距离、覆盖度与模型对照 |
+| 02 预后与用药 | 确诊状态、病理资料，按需提供用药及过敏信息 | AC-ICAM V8 的 36/60 月 PFS，独立的药学复核报告 |
+
+入口 01 的票数不是患癌概率，不能用五个手工菌值补零替代测序面板。以下生存指标仅对应入口 02 的 V8 模型。
+
 | Item | Current value |
 |---|---|
-| Platform release | `CTM2.0` |
+| Platform release | `Platform 0.5.0` |
 | Task | right-censored survival risk prediction (`time`, `event`) |
 | Default backend | `ac_icam_real_outcome_clinical_pfs` |
 | Model release | `ac_icam_real_outcome_pfs_v8` |
@@ -45,7 +55,7 @@ $env:GOA_MODEL_BACKEND = "ac_icam_v8"
 python enhanced_app.py
 ```
 
-访问 `http://127.0.0.1:8765`。
+访问 `http://127.0.0.1:8765`。桌面版不需要上述源码启动步骤。源码模式下的模型路径与桌面版不同，详见[部署说明](docs/desktop/PHASE16_DUAL_ENTRY.md#启动与部署)。
 
 
 ## npm Client Package | npm 客户端包
@@ -67,7 +77,7 @@ installation. Package source and usage examples are in
 
 ## Web Input | 网页输入
 
-`/analyze` 接收标准化 JSON：
+只核对用药时，向 `/analyze` 提交 `metadata.task = "pharmacy"`。独立的口腔面板使用 `/research/oral-axis/analyze`，不调用预后接口。已配置 V8 的确诊后研究可向 `/analyze` 提交以下标准化 JSON：
 
 ```json
 {
@@ -97,6 +107,7 @@ installation. Package source and usage examples are in
     "tryptophan_metabolism": 0.68
   },
   "metadata": {
+    "diagnosis_status": "confirmed_crc",
     "current_medications": [],
     "drug_allergies": [],
     "recent_antibiotics": 0,
@@ -109,12 +120,13 @@ installation. Package source and usage examples are in
 }
 ```
 
-输入校验会直接提示非法值：
+上述示例只适用于已确认结直肠癌的研究输入，不得为了获得分数虚填确诊状态。输入校验会直接提示非法值：
 
-- 菌群信息不改变 V8 PFS；没有完整病理资料时，五项核心菌群全部填写才会生成独立的研究风险参考分位
+- 菌群信息不改变 V8 PFS。合成研究指数默认关闭；只有显式设置 `GOA_ENABLE_SYNTHETIC_RESEARCH_INDEX=1` 并满足输入和任务条件时才允许研究用途输出
 - 网页只强制要求 `age` 和 `sex`；`age` 必须位于 `[18, 75]`
 - AJCC 分期、病理 T/N/M、肿瘤部位和形态学均可留空，适用于没有癌症诊断或病理资料的人群
-- 只有上述肿瘤病理字段全部提供时才计算 V8 PFS；缺失项不会被填成“正常”或默认分期
+- 只有明确提供 `metadata.diagnosis_status=confirmed_crc`、肿瘤病理字段完整且通过模型适用范围检查时才提供可用 V8 PFS；未填诊断状态按 `unknown` 处理，不能凭完整病理自动假定确诊
+- V8 训练年龄范围为 25–88 岁；标准 Web/API 接收 18–75 岁，因此仅就年龄而言可提供预测的交集为 25–75 岁。18–24 岁会明确返回预测不可用；其他输入条件仍需同时满足
 - `icr_score` 只接受肿瘤 RNA 实测值；病理资料完整时，提供该值会自动使用 ICR 扩展模型
 - `bmi` 必须位于 `[5, 100]`
 - `smoking` 与 `family_history` 只能为 `0` 或 `1`
@@ -124,34 +136,40 @@ installation. Package source and usage examples are in
 
 ## Model Architecture | 模型结构
 
-当前网页推理链：
+入口 02 的推理链：
 
 1. **基础输入契约**：年龄与性别必填，年龄限制为 18–75 岁；其余资料按实际情况选填。
-2. **PFS 可计算性判断**：只有 AJCC 分期、病理 T/N/M、肿瘤部位和形态学全部提供时才进入 V8；否则明确返回“本次不计算 PFS”。
-3. **无病理研究指数**：病理资料不完整且五项核心菌群齐全时，独立调用保留的时间-拓扑模型，输出 `0-100` 的研究参考分位及刻度图；缺失菌不按 0 处理。
+2. **PFS 可计算性判断**：要求 `metadata.diagnosis_status=confirmed_crc`，且 AJCC 分期、病理 T/N/M、肿瘤部位、形态学完整并通过适用范围检查；否则明确返回 PFS 不可用。
+3. **合成研究指数开关**：默认关闭。仅显式设置 `GOA_ENABLE_SYNTHETIC_RESEARCH_INDEX=1` 且满足任务和完整五菌条件时，保留的时间拓扑路径才可输出研究参考分位；缺失菌不按 0 处理。
 4. **模型选择**：病理完整时默认使用临床核心模型；只有提供肿瘤 RNA 实测 `icr_score` 时才切换到 ICR 扩展模型。
 5. **五成员 Cox 推理**：每个成员在完整 AC-ICAM PFS 队列上拟合，正则化强度由对应种子的交叉验证选择。
 6. **OOF 风险校准**：将部署风险映射到严格五种子 OOF 参考分布，形成队列相对风险百分位。
 7. **PFS 概率**：使用每个成员的 Breslow 基线累积风险估计 36/60 月 PFS 概率。
 8. **药学辅助**：菌群与用药背景进入独立药学模块，不改变 V8 PFS 风险分数；没有病理资料时该模块仍可运行。
 
-本地部署工件为 `config/releases/ac_icam_real_outcome_pfs_v8.json`。该文件包含训练后的模型系数，按发布策略不会上传 GitHub；可在具备获准数据的本地环境中通过以下命令重新生成：
+源码版从 `config/releases/ac_icam_real_outcome_pfs_v8.json` 读取指定版本的 V8 参数。公开桌面版使用程序旁的 `Models` 目录。运行时验证工件摘要，自行重训的文件不能直接替代当前版本。
 
-```powershell
-python -m experiments.ac_icam_real_outcome_v8.deployment
-```
+V8 PFS 模型用于已经确诊的 AJCC I-IV 期结直肠癌患者，不是一般人群筛查模型。36/60 月概率是队列模型估计，不是个体预后保证。显式开启合成研究功能后，符合条件时返回的可用 `general_risk_result` 来自 synthetic/noisy augmented `topology_v6` 研究参考队列，只表示相对位置，不是患癌概率、筛查结果或诊断。
 
-V8 PFS 模型用于已经确诊的 AJCC I-IV 期结直肠癌患者，不是一般人群筛查模型。36/60 月概率是队列模型估计，不是个体预后保证。无完整病理资料时返回的 `general_risk_result` 来自 synthetic/noisy augmented `topology_v6` 研究参考队列，只表示相对位置，不是患癌概率、筛查结果或诊断。
+## Oral Adenoma Research | 口腔腺瘤研究接口
+
+独立的 `oral_adenoma_internal_v3` 接口默认关闭，需 `GOA_ENABLE_INTERNAL_ORAL_ADENOMA=1` 才启用。当前 API、命令行及网页仅支持与训练来源一致的**双侧颊黏膜拭子**，且需完整 381 菌属百分比。`oral`、`oral_swab` 仅保留为该采样方式的兼容名称，不能用于唾液或其他取样部位。
+
+冻结历史工件和来源 bundle 中的旧 `allowed_sample_types` 包含唾液，仅供溯源，不再决定现行许可；以 API schema 的 `accepted_sample_types` / `validated_specimen` 为准。后续导出器也使用收紧后的范围，并单列历史来源声明。唾液尚未验证，会在模型计算前被拒绝。
+
+92 人内部 OOF 的 AUC 为 0.9219，假阳性率 3/58（5.17%），总体腺瘤灵敏度 22/34（64.71%）。这些结果来自内部研究，**不是 ≤5 mm 微小腺瘤灵敏度**；目前缺少逐例尺寸标签。编辑、导入或重跑会使上一次网页结果失效，卡片同时展示内部指标的置信区间。
 
 ## Pharmacy Assistance v3 | 药学辅助决策层
+
+药学库共收录 208 个可检索条目，其中 128 个有本地标签摘录，80 个为 DailyMed 产品索引。索引不是离线说明书。标签版本和来源差异见[证据库说明](data/pharmacy_knowledge/README.md)。
 
 正式网页和 `clinical_workflow.py` 现在共用 `src/pharmacy_engine.py`，不再各自维护薄弱的硬编码建议。该层提供：
 
 - `standard / limited / withheld` 三级质量门控；
 - 缺失菌不按零处理，完整五菌面板才允许菌群阈值复核；
 - 当前用药、药物过敏、近期抗生素/益生菌、肝肾功能和妊娠背景校验；
-- 46 个首批药物的 RxNorm 标准化与产品特异性 openFDA / DailyMed 标签证据；
-- 2012 ONC 最小高危相互作用集中的 14 组可执行筛查，并显式保留 1 组 QT 规则缺口；
+- 当前 v2 本地标签快照覆盖 128 个药物（首批 46 个，新增 82 个），提供 RxNorm 标准化与产品特异性 openFDA / DailyMed 标签证据；
+- 在 v2 基础上增加 39 条具名配对规则，合计 82 条，启用 81 条；并非全量相互作用筛查；
 - 精确成分过敏命中，以及 AGA 特定适应证下的菌株级益生菌候选；
 - 面向网页首屏的通俗行动摘要，并把建议分成“现在先做什么”和“后续核对”；
 - 每条建议明确列出下一步准备材料、联系对象和不能自行执行的用药动作；
@@ -182,11 +200,11 @@ V8 PFS 模型用于已经确诊的 AJCC I-IV 期结直肠癌患者，不是一�
 旧 `temporal_topology_aft_cross_split_consensus_v1` 的两 split 平均 held-out C-index 为 `0.757056`。
 它使用 synthetic/noisy augmented `topology_v6`，与 V8 的真实 AC-ICAM PFS 队列不是同一数据和终点协议，不能直接解释为同一测试集上的替换增益。
 
-### Historical exploration potential | 历史探索潜力
+### Superseded exploratory result | 已被复跑否定的旧探索成绩
 
-早期实验曾出现 `0.8967` 的探索高分。该数值保留为方法潜力与上限线索，但它来自旧探索协议，暴露复跑后降至约 `0.6905`，未通过当前固定划分、无 test 选权和跨 split 共识标准。因此：
+早期旧协议曾出现 `0.8967`，暴露复跑后降至约 `0.6905`，未通过当前固定划分、无 test 选权和跨 split 共识标准。该值仅保留作问题追溯，不能称为已证实的方法潜力或性能上限。因此：
 
-- 可以把 `0.8967` 写作历史探索潜力；
+- `0.8967` 只能标注为未通过正式复跑的旧协议探索值；
 - 不能把它写作当前正式测试成绩；
 - 当前 V8 可复现的正式 PFS 主结果是临床核心 `0.7756`，实测 ICR 扩展 `0.7845`。
 
@@ -201,7 +219,9 @@ V8 PFS 模型用于已经确诊的 AJCC I-IV 期结直肠癌患者，不是一�
 
 这些指标衡量“由网页字段重建研究表拓扑”的能力，不代表真实生物学边权测量精度。
 
-## Research Workflow | 研究流程
+## Research Workflow | 历史研究流程
+
+以下是此前公开的研究工具，非 0.5.0 安装步骤，也不是重建 Phase 15 冻结模型的训练配方。
 
 基础 GNN + Cox 主干仍保留为 reference：
 
@@ -221,7 +241,7 @@ python -m experiments.temporal_independent_v3.seed_sweep `
   --seeds 7 21 42 123 2026
 ```
 
-正式共识汇总：
+历史共识汇总（本地路径）：
 
 ```text
 outputs/current_mainline_v2/temporal_independent_v3/cross_split_consensus/cross_split_consensus_summary.json
@@ -257,7 +277,7 @@ docs/research/CURRENT_MAINLINE.md     当前主线速查
 
 ## Output Semantics | 输出语义
 
-网页 `risk_score` 与 `risk_percentile` 是相对于 AC-ICAM 五种子 OOF PFS 风险分布的百分位，不是一般人群发病概率。主要字段包括：
+入口 02 中可用的 V8 `risk_score` 与 `risk_percentile` 是相对于 AC-ICAM 五种子 OOF PFS 风险分布的百分位，不是一般人群发病概率。主要字段包括：
 
 - `risk_score`, `risk_level`, `risk_percentile`, `raw_model_risk`
 - `pfs_probability.36`, `pfs_probability.60`, `prediction_reliability`
@@ -298,7 +318,7 @@ docs/research/CURRENT_MAINLINE.md     当前主线速查
 
 ## License | 许可证
 
-本项目采用 MIT License。具体条款请参阅 [LICENSE](LICENSE) 文件。
+本仓库公开的软件代码按 [MIT License](LICENSE) 提供。第三方数据与组件遵循各自的来源条款。本次发布不分发模型权重，也不提供模型下载服务。
 
 ## Funding Support | 基金支持
 
