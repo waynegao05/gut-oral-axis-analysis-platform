@@ -16,23 +16,41 @@ public sealed class PatientRepository(SqliteDatabase database)
         PatientRecord patient,
         CancellationToken cancellationToken = default)
     {
+        await using var connection = await database.OpenAsync(cancellationToken).ConfigureAwait(false);
+        await WriteAsync(connection, null, patient, updateExisting: true, cancellationToken).ConfigureAwait(false);
+        return patient;
+    }
+
+    internal static async Task WriteAsync(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        PatientRecord patient,
+        bool updateExisting,
+        CancellationToken cancellationToken)
+    {
         ArgumentException.ThrowIfNullOrWhiteSpace(patient.Id);
         if (patient.Age is < 18 or > 75)
         {
             throw new ArgumentOutOfRangeException(nameof(patient), "Age must be between 18 and 75.");
         }
 
-        await using var connection = await database.OpenAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
         command.CommandText = """
             INSERT INTO patients(id, external_id, age, sex, created_utc, updated_utc)
             VALUES($id, $externalId, $age, $sex, $createdUtc, $updatedUtc)
-            ON CONFLICT(id) DO UPDATE SET
-                external_id = excluded.external_id,
-                age = excluded.age,
-                sex = excluded.sex,
-                updated_utc = excluded.updated_utc;
             """;
+        if (updateExisting)
+        {
+            command.CommandText += """
+
+                ON CONFLICT(id) DO UPDATE SET
+                    external_id = excluded.external_id,
+                    age = excluded.age,
+                    sex = excluded.sex,
+                    updated_utc = excluded.updated_utc;
+                """;
+        }
         AddNullable(command, "$externalId", patient.ExternalId);
         AddNullable(command, "$age", patient.Age);
         AddNullable(command, "$sex", patient.Sex);
@@ -40,7 +58,6 @@ public sealed class PatientRepository(SqliteDatabase database)
         command.Parameters.AddWithValue("$createdUtc", patient.CreatedUtc.ToString("O"));
         command.Parameters.AddWithValue("$updatedUtc", patient.UpdatedUtc.ToString("O"));
         await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
-        return patient;
     }
 
     public async Task<PatientRecord?> GetAsync(

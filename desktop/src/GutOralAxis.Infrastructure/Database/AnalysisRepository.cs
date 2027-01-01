@@ -36,6 +36,20 @@ public sealed class AnalysisRepository(SqliteDatabase database)
         AnalysisPersistenceRequest request,
         CancellationToken cancellationToken = default)
     {
+        await using var connection = await database.OpenAsync(cancellationToken).ConfigureAwait(false);
+        await using var transaction = (SqliteTransaction)await connection
+            .BeginTransactionAsync(cancellationToken)
+            .ConfigureAwait(false);
+        await InsertAsync(connection, transaction, request, cancellationToken).ConfigureAwait(false);
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    internal static async Task InsertAsync(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        AnalysisPersistenceRequest request,
+        CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(request);
         ValidateRequired(request.PatientId, nameof(request.PatientId));
         ValidateRequired(request.SampleId, nameof(request.SampleId));
@@ -62,40 +76,19 @@ public sealed class AnalysisRepository(SqliteDatabase database)
             ValidateJson(recommendation.Recommendation, nameof(recommendation.Recommendation));
         }
 
-        await using var connection = await database.OpenAsync(cancellationToken).ConfigureAwait(false);
-        await using var transaction = (SqliteTransaction)await connection
-            .BeginTransactionAsync(cancellationToken)
-            .ConfigureAwait(false);
-        try
+        await InsertSampleAsync(connection, transaction, request, cancellationToken).ConfigureAwait(false);
+        foreach (var result in request.TestResults)
         {
-            await InsertSampleAsync(connection, transaction, request, cancellationToken).ConfigureAwait(false);
-            foreach (var result in request.TestResults)
-            {
-                await InsertTestResultAsync(
-                    connection,
-                    transaction,
-                    request.SampleId,
-                    request.CreatedUtc,
-                    result,
-                    cancellationToken).ConfigureAwait(false);
-            }
-            await InsertPredictionAsync(connection, transaction, request, cancellationToken).ConfigureAwait(false);
-            foreach (var recommendation in request.Recommendations)
-            {
-                await InsertRecommendationAsync(
-                    connection,
-                    transaction,
-                    request.Prediction.Id,
-                    request.CreatedUtc,
-                    recommendation,
-                    cancellationToken).ConfigureAwait(false);
-            }
-            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+            await InsertTestResultAsync(
+                connection, transaction, request.SampleId, request.CreatedUtc, result, cancellationToken)
+                .ConfigureAwait(false);
         }
-        catch
+        await InsertPredictionAsync(connection, transaction, request, cancellationToken).ConfigureAwait(false);
+        foreach (var recommendation in request.Recommendations)
         {
-            await transaction.RollbackAsync(CancellationToken.None).ConfigureAwait(false);
-            throw;
+            await InsertRecommendationAsync(
+                connection, transaction, request.Prediction.Id, request.CreatedUtc, recommendation, cancellationToken)
+                .ConfigureAwait(false);
         }
     }
 
