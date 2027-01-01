@@ -199,6 +199,15 @@ foreach ($required in @("GutOralAxis.Desktop.exe", "WebUI\index.html", "Runtime\
     }
 }
 
+$manifestFile = Join-Path $ReleaseDirectory "Runtime\Engine\ai-engine-artifacts.json"
+if (Test-Path -LiteralPath $manifestFile) {
+    $engine = Get-Content -Raw -LiteralPath $manifestFile | ConvertFrom-Json
+    if ($engine.features.external_models) {
+        # Recheck the exact source tree before the installer recursively includes it.
+        & python -B (Join-Path $PSScriptRoot "verify_desktop_release.py") --root $ReleaseDirectory --zip "$ReleaseDirectory.zip" --external-models
+        if ($LASTEXITCODE -ne 0) { throw "External-model distribution check failed." }
+    }
+}
 $versions = Get-Content -Raw -LiteralPath (Join-Path $ReleaseDirectory "version-manifest.json") | ConvertFrom-Json
 $appVersion = $versions.application
 if ([string]::IsNullOrWhiteSpace($appVersion)) {

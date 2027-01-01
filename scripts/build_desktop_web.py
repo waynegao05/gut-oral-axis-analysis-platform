@@ -19,6 +19,7 @@ from config.settings import (
     AC_ICAM_V8_RELEASE_NAME,
     APP_NAME,
     ENABLE_INTERNAL_ORAL_ADENOMA,
+    ENABLE_INTERNAL_PAIRED_GNN,
     RESEARCH_MODEL_RELEASE_NAME,
     TEMPORAL_TOPOLOGY_RELEASE_NAME,
     WEB_MODEL_BACKEND,
@@ -63,6 +64,7 @@ def _active_release_name() -> str:
 def _asset_url(_: str, *, filename: str) -> str:
     mappings = {
         "app.css": "assets/app.css",
+        "oral-axis.css": "assets/oral-axis.css",
         "generated/app.js": "assets/app.js",
     }
     try:
@@ -81,12 +83,17 @@ def build_desktop_web(
     app_name: str = APP_NAME,
     model_release: str | None = None,
     internal_oral_adenoma_enabled: bool = ENABLE_INTERNAL_ORAL_ADENOMA,
+    internal_paired_gnn_enabled: bool = ENABLE_INTERNAL_PAIRED_GNN,
     stylesheet_source: Path | None = None,
 ) -> DesktopWebBuild:
     template_file = ROOT / "templates" / "index.html"
+    frontend_version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+    if not isinstance(frontend_version, str) or not frontend_version.strip():
+        raise ValueError("package.json must declare a frontend version.")
     css_source = stylesheet_source or resolve_stylesheet_source()
     javascript_source = ROOT / "static" / "generated" / "app.js"
-    for source in (template_file, css_source, javascript_source):
+    axis_source = ROOT / "static" / "oral-axis.css"
+    for source in (template_file, css_source, axis_source, javascript_source):
         if not source.is_file():
             raise FileNotFoundError(f"Required WebUI source is missing: {source}")
 
@@ -106,29 +113,34 @@ def build_desktop_web(
         model_release=model_release or _active_release_name(),
         web_model_backend=WEB_MODEL_BACKEND,
         internal_oral_adenoma_enabled=internal_oral_adenoma_enabled,
+        internal_paired_gnn_enabled=internal_paired_gnn_enabled,
     )
     if "{{" in rendered or "{%" in rendered or "{#" in rendered:
         raise RuntimeError("Desktop HTML still contains unresolved Jinja syntax.")
 
     index_file = output_directory / "index.html"
     css_target = assets_directory / "app.css"
+    axis_target = assets_directory / "oral-axis.css"
     javascript_target = assets_directory / "app.js"
     index_file.write_text(rendered, encoding="utf-8", newline="\n")
     shutil.copyfile(css_source, css_target)
+    shutil.copyfile(axis_source, axis_target)
     shutil.copyfile(javascript_source, javascript_target)
 
     manifest = {
         "schema_version": 1,
         "application_name": app_name,
-        "frontend_version": "2.0.0",
+        "frontend_version": frontend_version,
         "model_release": model_release or _active_release_name(),
         "web_model_backend": WEB_MODEL_BACKEND,
         "internal_oral_adenoma_enabled": internal_oral_adenoma_enabled,
+        "internal_paired_gnn_enabled": internal_paired_gnn_enabled,
         "stylesheet_source": css_source.name,
         "entrypoint": "index.html",
         "files": {
             "index.html": _digest(index_file),
             "assets/app.css": _digest(css_target),
+            "assets/oral-axis.css": _digest(axis_target),
             "assets/app.js": _digest(javascript_target),
         },
     }
@@ -169,6 +181,10 @@ def parse_args() -> argparse.Namespace:
         dest="oral_enabled",
     )
     parser.set_defaults(oral_enabled=ENABLE_INTERNAL_ORAL_ADENOMA)
+    paired_group = parser.add_mutually_exclusive_group()
+    paired_group.add_argument("--enable-internal-paired-gnn", action="store_true", dest="paired_enabled")
+    paired_group.add_argument("--disable-internal-paired-gnn", action="store_false", dest="paired_enabled")
+    parser.set_defaults(paired_enabled=ENABLE_INTERNAL_PAIRED_GNN)
     return parser.parse_args()
 
 
@@ -179,6 +195,7 @@ def main() -> None:
         app_name=args.app_name,
         model_release=args.model_release,
         internal_oral_adenoma_enabled=args.oral_enabled,
+        internal_paired_gnn_enabled=args.paired_enabled,
         stylesheet_source=args.stylesheet,
     )
     print(f"Desktop WebUI written to {result.output_directory}")
