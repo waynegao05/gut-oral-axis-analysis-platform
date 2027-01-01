@@ -4,6 +4,9 @@ import math
 import re
 from typing import Any, Dict
 
+from src.model_registry import validate_inference_request
+from src.validators import METADATA_BINARY_FIELDS, METADATA_LIST_FIELDS, checked_microbe_name
+
 
 SMOKING_TRUE = {"yes", "true", "1", "current", "former", "ever"}
 FAMILY_HISTORY_TRUE = {"yes", "true", "1", "positive"}
@@ -34,7 +37,7 @@ def _to_float(value: Any, *, field_name: str, required: bool = False) -> float |
         raise ValueError(f"{field_name} 必须是有效数字。")
     try:
         number = float(value)
-    except (TypeError, ValueError) as exc:
+    except (TypeError, ValueError, OverflowError) as exc:
         raise ValueError(f"{field_name} 必须是有效数字，当前值为 {value!r}。") from exc
     if not math.isfinite(number):
         raise ValueError(f"{field_name} 不能是 NaN 或 Infinity。")
@@ -43,7 +46,9 @@ def _to_float(value: Any, *, field_name: str, required: bool = False) -> float |
 
 def _to_binary(value: Any, truthy: set[str], falsy: set[str], *, field_name: str) -> float:
     if isinstance(value, bool):
-        return 1.0 if value else 0.0
+        raise ValueError(f"{field_name} 不能是布尔值，请填写 0 或 1。")
+    if isinstance(value, (int, float)) and value in (0, 1):
+        return float(value)
     text = str(value).strip().lower()
     if text in truthy:
         return 1.0
@@ -53,37 +58,31 @@ def _to_binary(value: Any, truthy: set[str], falsy: set[str], *, field_name: str
 
 
 def _normalize_microbe_payload(microbe_payload: Any) -> Dict[str, float]:
+    microbes: Dict[str, float] = {}
+    seen: set[str] = set()
     if isinstance(microbe_payload, dict):
-        return {
-            str(name): float(
+        for raw_name, value in microbe_payload.items():
+            name = checked_microbe_name(raw_name, seen, field_path="oral_microbiome")
+            microbes[str(name)] = float(
                 _to_float(value, field_name=f"oral_microbiome.{name}", required=True)
             )
-            for name, value in microbe_payload.items()
-        }
-
-    microbes: Dict[str, float] = {}
-    if isinstance(microbe_payload, list):
-        for index, item in enumerate(microbe_payload):
-            if not isinstance(item, dict):
-                raise ValueError(f"oral_microbiome.taxa[{index}] 必须是 JSON 对象。")
-            name = item.get("taxon") or item.get("name") or item.get("node_name")
-            if name is None:
-                raise ValueError(f"oral_microbiome.taxa[{index}] 缺少菌群名称。")
-            abundance = next(
-                (
-                    item[key]
-                    for key in ("abundance", "relative_abundance", "value")
-                    if key in item
-                ),
-                None,
-            )
-            microbes[str(name)] = float(
-                _to_float(
-                    abundance,
-                    field_name=f"oral_microbiome.taxa[{index}].abundance",
-                    required=True,
-                )
-            )
+        return microbes
+    if not isinstance(microbe_payload, list):
+        raise ValueError("oral_microbiome.taxa 必须是菌群列表或名称到丰度的 JSON 对象。")
+    for index, item in enumerate(microbe_payload):
+        path = f"oral_microbiome.taxa[{index}]"
+        if not isinstance(item, dict):
+            raise ValueError(f"{path} 必须是 JSON 对象。")
+        names = [key for key in ("taxon", "name", "node_name") if key in item]
+        values = [key for key in ("abundance", "relative_abundance", "value") if key in item]
+        if len(names) != 1:
+            raise ValueError(f"{path} 必须提供一个菌群名称（taxon、name 或 node_name）。")
+        if len(values) != 1:
+            raise ValueError(f"{path} 必须提供一个丰度（abundance、relative_abundance 或 value）。")
+        name = checked_microbe_name(item[names[0]], seen, field_path=path)
+        microbes[name] = float(
+            _to_float(item[values[0]], field_name=f"{path}.{values[0]}", required=True)
+        )
     return microbes
 
 
@@ -100,9 +99,9 @@ def _set_optional_text(
 ) -> None:
     if value is None:
         return
-    text = str(value).strip()
-    if text:
-        target[key] = text
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"clinical.{key} 必须是非空文本。")
+    target[key] = value.strip()
 
 
 def _set_optional_binary(
@@ -118,36 +117,63 @@ def _set_optional_binary(
     target[key] = _to_binary(value, truthy, falsy, field_name=field_name)
 
 
-def _to_string_list(value: Any, *, field_name: str) -> list[str]:
+def _split_unknown_name(text: str) -> list[str]:
+    # Keep multi-drug phrases ambiguous, but never absorb a separate "unknown" into a known name.
+    parts = [part.strip() for part in re.split(r"[和与及+＋,，]|\band\b", text, flags=re.I)]
+    if len(parts) == 2 and all(parts) and any(
+        re.fullmatch(r"(?:未知|不详|不明)(?:药物?|过敏原)?|unknown(?: drug| allergen)?", part, re.I)
+        for part in parts
+    ):
+        return parts
+    return [text]
+
+
+def parse_medication_list(value: Any, *, field_name: str) -> list[str] | None:
+    """None means not reported; only an explicit negative or empty array means []."""
     if value is None:
-        return []
+        return None
     if isinstance(value, str):
-        values = re.split(r"[,，;；\n]", value)
+        values = [value]
+        separators = r"[,，、;；\r\n]+"
     elif isinstance(value, (list, tuple)):
-        values = list(value)
+        if not value:
+            return []
+        values = value
+        # A comma inside a structured item can introduce a dose, route or reaction.
+        separators = r"[、;；\r\n]+"
     else:
         raise ValueError(f"{field_name} 必须是字符串列表或逗号分隔文本。")
 
     result: list[str] = []
+    explicit_none = False
     for index, item in enumerate(values):
-        if isinstance(item, (dict, list, tuple)):
+        if item is None:
+            continue
+        if not isinstance(item, str):
             raise ValueError(f"{field_name}[{index}] 必须是文本。")
-        text = str(item).strip()
-        if text and text.lower() not in EXPLICIT_NONE_VALUES:
-            result.append(text)
-    return result
+        for part in re.split(separators, item):
+            text = part.strip()
+            if not text or re.fullmatch(r"[\s,，]+", text):
+                continue
+            for name in _split_unknown_name(text):
+                if name.lower() in EXPLICIT_NONE_VALUES:
+                    explicit_none = True
+                else:
+                    result.append(name)
+    return result if result or explicit_none else None
 
 
 def _object_section(payload: Dict[str, Any], key: str) -> Dict[str, Any]:
     value = payload.get(key, {})
-    if value is None:
-        return {}
     if not isinstance(value, dict):
         raise ValueError(f"{key} 必须是 JSON 对象。")
     return value
 
 
 def standardize_raw_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
+    if not isinstance(payload, dict):
+        raise ValueError("输入必须是 JSON 对象。")
+    validate_inference_request(payload)
     demographics = _object_section(payload, "demographics")
     history = _object_section(payload, "history")
     oral_microbiome = _object_section(payload, "oral_microbiome")
@@ -155,6 +181,7 @@ def standardize_raw_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
     context = _object_section(payload, "clinical_context")
     oncology = _object_section(payload, "oncology")
     medication_context = _object_section(payload, "medication_context")
+    supplied_metadata = _object_section(payload, "metadata")
 
     microbes = _normalize_microbe_payload(oral_microbiome.get("taxa", oral_microbiome))
 
@@ -197,41 +224,30 @@ def standardize_raw_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
     )
 
     metabolites: Dict[str, float] = {}
-    _set_optional_number(
-        metabolites,
-        "bile_acids",
-        metabolites_raw.get("bile_acids"),
-        "metabolites.bile_acids",
-    )
-    _set_optional_number(metabolites, "scfa", metabolites_raw.get("scfa"), "metabolites.scfa")
-    _set_optional_number(
-        metabolites,
-        "tryptophan_metabolism",
-        metabolites_raw.get("tryptophan_metabolism"),
-        "metabolites.tryptophan_metabolism",
-    )
+    for key, value in metabolites_raw.items():
+        _set_optional_number(metabolites, key, value, f"metabolites.{key}")
 
     metadata: Dict[str, Any] = {
-        "sample_id": str(payload.get("sample_id", context.get("sample_id", "unknown"))),
+        "sample_id": str(payload.get("sample_id", context.get("sample_id", supplied_metadata.get("sample_id", "unknown")))),
         "sex": demographics.get("sex", "unknown"),
         "chief_complaint": context.get("chief_complaint", ""),
-        "suspected_condition": context.get("suspected_condition", "gut_risk_screening"),
+        "suspected_condition": context.get(
+            "suspected_condition", supplied_metadata.get("suspected_condition", "gut_risk_screening")
+        ),
     }
+    # Preserve structured pharmacy fields when the raw history has no answer.
+    for field in ("task", "diagnosis_status", *METADATA_LIST_FIELDS, *METADATA_BINARY_FIELDS):
+        if field in supplied_metadata:
+            metadata[field] = supplied_metadata[field]
 
-    list_fields = {
-        "current_medications": medication_context.get(
-            "current_medications", history.get("current_medications")
-        ),
-        "drug_allergies": medication_context.get(
-            "drug_allergies", history.get("drug_allergies")
-        ),
-    }
-    for field, value in list_fields.items():
-        if value is not None:
-            metadata[field] = _to_string_list(
-                value,
-                field_name=f"medication_context.{field}",
+    for field in ("current_medications", "drug_allergies"):
+        for section_name, section in (("medication_context", medication_context), ("history", history)):
+            entries = parse_medication_list(
+                section.get(field), field_name=f"{section_name}.{field}"
             )
+            if entries is not None:
+                metadata[field] = entries
+                break
 
     binary_fields = {
         "recent_antibiotics": history.get("recent_antibiotics"),

@@ -4,9 +4,12 @@ import math
 import re
 from typing import Any, Dict, List, Tuple
 
+from src.ac_icam_v8_bridge import LOCATION_ALIASES, MORPHOLOGY_ALIASES, SEX_ALIASES
+from src.model_registry import WEB_REQUIRED_CLINICAL_FIELDS
+
 
 REQUIRED_TOP_LEVEL_KEYS = ["microbes", "clinical", "metabolites"]
-V8_WEB_REQUIRED_CLINICAL_FIELDS = ("age", "sex")
+V8_WEB_REQUIRED_CLINICAL_FIELDS = WEB_REQUIRED_CLINICAL_FIELDS
 
 CLINICAL_RANGES: dict[str, tuple[float, float, str]] = {
     "age": (18.0, 75.0, "年龄"),
@@ -17,11 +20,16 @@ CLINICAL_RANGES: dict[str, tuple[float, float, str]] = {
     "path_m": (0.0, 1.0, "病理 M 分期"),
     "icr_score": (0.0, 20.0, "肿瘤 RNA ICR 评分"),
 }
-INTEGER_CLINICAL_FIELDS = {"stage", "path_t", "path_n", "path_m"}
+INTEGER_CLINICAL_FIELDS = {"age", "stage", "path_t", "path_n", "path_m"}
 CATEGORICAL_CLINICAL_FIELDS: dict[str, str] = {
     "sex": "生物学性别",
     "tumor_location": "肿瘤部位",
     "tumor_morphology": "肿瘤形态学",
+}
+CLINICAL_CATEGORY_ALIASES = {
+    "sex": SEX_ALIASES,
+    "tumor_location": LOCATION_ALIASES,
+    "tumor_morphology": MORPHOLOGY_ALIASES,
 }
 BINARY_CLINICAL_FIELDS: dict[str, str] = {
     "smoking": "吸烟状态",
@@ -57,13 +65,25 @@ def _finite_number(value: Any, field_path: str, errors: List[str]) -> float | No
         return None
     try:
         number = float(value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         errors.append(f"{field_path} 必须是有效数字，当前值为 {value!r}。")
         return None
     if not math.isfinite(number):
         errors.append(f"{field_path} 不能是 NaN 或 Infinity。")
         return None
     return number
+
+
+def checked_microbe_name(raw_name: Any, seen: set[str], *, field_path: str) -> str:
+    """Check before inserting into a mapping, where repeated names would be lost."""
+    if not isinstance(raw_name, str) or not raw_name.strip():
+        raise ValueError(f"{field_path} 菌群名称必须是非空文本。")
+    name = raw_name.strip()
+    key = name.casefold()
+    if key in seen or key in {"__proto__", "constructor", "prototype"}:
+        raise ValueError(f"{field_path}.{key} 名称重复或不可用。")
+    seen.add(key)
+    return name
 
 
 def _validate_microbes(
@@ -78,10 +98,12 @@ def _validate_microbes(
         return
 
     positive_count = 0
+    seen: set[str] = set()
     for raw_name, value in microbes.items():
-        name = str(raw_name).strip()
-        if not name:
-            errors.append("microbes 中的菌群名称不能为空。")
+        try:
+            name = checked_microbe_name(raw_name, seen, field_path="microbes")
+        except ValueError as exc:
+            errors.append(str(exc))
             continue
         field_path = f"microbes.{name}"
         number = _finite_number(value, field_path, errors)
@@ -111,7 +133,9 @@ def _validate_clinical(clinical: Dict[str, Any], errors: List[str]) -> None:
     )
     for field, value in clinical.items():
         if field not in known_fields:
-            _finite_number(value, f"clinical.{field}", errors)
+            number = _finite_number(value, f"clinical.{field}", errors)
+            if number is not None and number < 0:
+                errors.append(f"clinical.{field} 不能是负数。")
 
     for field, label in CATEGORICAL_CLINICAL_FIELDS.items():
         if field not in clinical:
@@ -119,6 +143,9 @@ def _validate_clinical(clinical: Dict[str, Any], errors: List[str]) -> None:
         value = clinical[field]
         if not isinstance(value, str) or not value.strip():
             errors.append(f"clinical.{field}（{label}）必须是非空文本。")
+        elif value.strip().casefold() not in CLINICAL_CATEGORY_ALIASES[field]:
+            choices = "、".join(sorted(set(CLINICAL_CATEGORY_ALIASES[field].values())))
+            errors.append(f"clinical.{field}（{label}）分类无效，可选值：{choices}。")
 
     for field, (minimum, maximum, label) in CLINICAL_RANGES.items():
         if field not in clinical:
@@ -240,7 +267,7 @@ def validate_payload(
         _validate_clinical(clinical, errors)
     if isinstance(metabolites, dict):
         _validate_metabolites(metabolites, errors)
-    if metadata is not None and not isinstance(metadata, dict):
+    if "metadata" in payload and not isinstance(metadata, dict):
         errors.append("字段 metadata 必须是 JSON 对象。")
     elif isinstance(metadata, dict):
         _validate_metadata(metadata, errors)

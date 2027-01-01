@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from copy import deepcopy
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -11,7 +12,24 @@ from typing import Any, Mapping
 import numpy as np
 
 
-ALLOWED_SAMPLE_TYPES = {"oral", "oral_swab", "buccal_swab", "saliva"}
+SOURCE_AUDIT_PATH = (
+    Path(__file__).resolve().parents[1] / "config" / "oral_adenoma_internal_v3_audit.json"
+)
+# Git may check out this text file with CRLF. Model and evidence hashes remain byte-exact.
+SOURCE_AUDIT_DIGESTS = frozenset({
+    "2ddb13aa57e85a6c542853906db34c3b870f7be4eb71d9ada33ac34ba5553ac1",  # LF
+    "9fd3b632028939d22364f14b02926fa3ecadda1be0066c7ff5ddd62072b08d73",  # CRLF
+})
+
+# The frozen model artifact carries a legacy broad specimen list. The active
+# service contract is narrower: only the bilateral buccal-swab training domain.
+# `oral` and `oral_swab` remain compatibility aliases for that specimen.
+ALLOWED_SAMPLE_TYPES = frozenset({"oral", "oral_swab", "buccal_swab"})
+VALIDATED_SPECIMEN = "bilateral_buccal_swab"
+SAMPLE_TYPE_NOTE = (
+    "仅支持与训练队列一致的双侧颊黏膜拭子；oral 和 oral_swab 是该样本类型的兼容名称。"
+    "唾液及其他口腔采样方式尚未验证。"
+)
 FORBIDDEN_SAMPLE_TOKENS = {
     "stool",
     "fecal",
@@ -25,20 +43,45 @@ FORBIDDEN_SAMPLE_TOKENS = {
 }
 
 
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for block in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
+def read_verified_bytes(path: Path, expected_sha256: str) -> bytes:
+    # Parse exactly the bytes we verified, including for the offline joblib reader.
+    data = path.read_bytes()
+    actual = hashlib.sha256(data).hexdigest()
+    if actual != expected_sha256:
+        raise ValueError(
+            f"Oral adenoma {path.name} SHA256 mismatch: expected {expected_sha256}, got {actual}."
+        )
+    return data
+
+
+def load_source_audit() -> dict[str, Any]:
+    data = SOURCE_AUDIT_PATH.read_bytes()
+    if hashlib.sha256(data).hexdigest() not in SOURCE_AUDIT_DIGESTS:
+        raise ValueError("Oral adenoma source audit SHA256 mismatch.")
+    return json.loads(data)
+
+
+def _verified_robustness(artifact: dict[str, Any], release_sha256: str) -> dict[str, Any]:
+    audit = load_source_audit()
+    provenance = ("release_name", "protocol_id", "source_model_sha256")
+    if any(artifact.get(key) != audit[key] for key in provenance):
+        raise ValueError("Oral adenoma source audit does not match the release provenance.")
+    if release_sha256 == audit["audited_export_sha256"]:
+        if any(artifact.get(key) != audit[key] for key in ("source_robustness", "source_sha256")):
+            raise ValueError("Oral adenoma embedded source audit mismatch.")
+    elif release_sha256 != audit["release_sha256"]:
+        raise ValueError("No source audit for this oral adenoma release SHA256.")
+    return audit["source_robustness"]
 
 
 def _normalize_sample_type(value: object) -> str:
     normalized = str(value).strip().lower().replace("-", "_").replace(" ", "_")
+    if normalized == "saliva":
+        raise ValueError("唾液样本尚未验证；当前模型仅支持双侧颊黏膜拭子。")
     if any(token in normalized for token in FORBIDDEN_SAMPLE_TOKENS):
-        raise ValueError("仅允许口腔拭子或唾液数据，禁止粪便、血液和组织数据。")
+        raise ValueError("仅允许双侧颊黏膜拭子数据，禁止粪便、血液和组织数据。")
     if normalized not in ALLOWED_SAMPLE_TYPES:
-        raise ValueError("sample_type 只能是 oral、oral_swab、buccal_swab 或 saliva。")
+        raise ValueError("sample_type 只能是 oral、oral_swab 或 buccal_swab，且必须来自双侧颊黏膜拭子。")
     return normalized
 
 
@@ -59,6 +102,7 @@ class OralAdenomaPrediction:
     release_name: str
     selected_taxonomies: tuple[str, ...]
     formal_internal_metrics: Mapping[str, Any]
+    source_robustness: Mapping[str, Any]
     claim_boundary: str
 
     def as_dict(self) -> dict[str, Any]:
@@ -71,10 +115,14 @@ class OralAdenomaPrediction:
             "endpoint": "oral_microbiome_adenoma_screening_research",
             "model_release": self.release_name,
             "sample_type": self.sample_type,
+            "validated_specimen": VALIDATED_SPECIMEN,
+            "sample_type_note": SAMPLE_TYPE_NOTE,
             "adenoma_probability": self.probability,
             "operating_threshold": self.threshold,
+            # Legacy wire key: threshold crossing only, not a clinical test result.
             "screen_positive": self.screen_positive,
-            "result_label": "内部研究筛查阳性" if self.screen_positive else "内部研究筛查阴性",
+            "result_label": "达到内部研究阈值" if self.screen_positive else "未达到内部研究阈值",
+            "source_robustness": deepcopy(self.source_robustness),
             "formal_internal_metrics": {
                 "adenoma_sensitivity": sensitivity,
                 "false_positive_rate": false_positive_rate,
@@ -90,22 +138,21 @@ class OralAdenomaPrediction:
 
 
 class OralAdenomaBridge:
+    accepted_sample_types = ALLOWED_SAMPLE_TYPES
+    validated_specimen = VALIDATED_SPECIMEN
+    sample_type_note = SAMPLE_TYPE_NOTE
+
     def __init__(self, artifact_path: Path, expected_sha256: str) -> None:
         artifact_path = artifact_path.resolve()
         if not artifact_path.is_file():
             raise FileNotFoundError(f"Oral adenoma release artifact not found: {artifact_path}")
-        actual_sha256 = _sha256(artifact_path)
-        if actual_sha256 != expected_sha256:
-            raise ValueError(
-                "Oral adenoma release SHA256 mismatch: "
-                f"expected {expected_sha256}, got {actual_sha256}."
-            )
-        artifact = json.loads(artifact_path.read_text(encoding="utf-8"))
+        artifact = json.loads(read_verified_bytes(artifact_path, expected_sha256))
         if artifact.get("research_only") is not True:
             raise ValueError("Oral adenoma release must remain research-only.")
         if artifact.get("release_name") != "oral_adenoma_internal_v3":
             raise ValueError("Unexpected oral adenoma release name.")
 
+        self._source_robustness = _verified_robustness(artifact, expected_sha256)
         self.artifact = artifact
         self.release_name = str(artifact["release_name"])
         self.feature_ids = tuple(str(value) for value in artifact["feature_ids"])
@@ -142,6 +189,10 @@ class OralAdenomaBridge:
             raise ValueError("Oral adenoma release contains non-finite weights.")
         if (self.scaler_scale <= 0.0).any():
             raise ValueError("Oral adenoma release contains an invalid scaler value.")
+
+    @property
+    def source_robustness(self) -> dict[str, Any]:
+        return deepcopy(self._source_robustness)
 
     @staticmethod
     def _coerce_abundance(value: object, field: str) -> float:
@@ -203,7 +254,8 @@ class OralAdenomaBridge:
             sample_type=normalized_sample_type,
             release_name=self.release_name,
             selected_taxonomies=tuple(self.artifact["selected_taxonomies"]),
-            formal_internal_metrics=self.artifact["formal_internal_metrics"],
+            formal_internal_metrics=deepcopy(self.artifact["formal_internal_metrics"]),
+            source_robustness=self.source_robustness,
             claim_boundary=str(self.artifact["claim_boundary"]),
         )
 

@@ -10,12 +10,24 @@ from typing import Any, Mapping
 
 import numpy as np
 
+from config import settings
 from config.settings import (
     AC_ICAM_V8_ARTIFACT_SHA256,
     AC_ICAM_V8_ARTIFACT_PATH,
     AC_ICAM_V8_RELEASE_NAME,
     AC_ICAM_V8_RELEASE_NOTE,
+    EXTERNAL_MODEL_DIR,
     TEMPORAL_TOPOLOGY_RELEASE_NAME,
+)
+from src.model_registry import (
+    InferenceRequest,
+    PFS_SUPPORTED_PATH_M_VALUES,
+    WEB_REQUIRED_CLINICAL_FIELDS,
+    pfs_contract,
+    pfs_eligibility,
+    pfs_input_contract,
+    pfs_missing_fields,
+    validate_inference_request,
 )
 
 
@@ -27,19 +39,6 @@ class V8ModelPrediction:
     general_risk_features: dict[str, object] | None = None
 
 
-WEB_REQUIRED_CLINICAL_FIELDS = ("age", "sex")
-PFS_REQUIRED_ONCOLOGY_FIELDS = (
-    "stage",
-    "path_t",
-    "path_n",
-    "path_m",
-    "tumor_location",
-    "tumor_morphology",
-)
-PFS_REQUIRED_CLINICAL_FIELDS = (
-    *WEB_REQUIRED_CLINICAL_FIELDS,
-    *PFS_REQUIRED_ONCOLOGY_FIELDS,
-)
 GENERAL_RISK_REQUIRED_MICROBES = (
     "Fusobacterium",
     "Porphyromonas",
@@ -120,7 +119,16 @@ def _finite_float(value: Any, *, field: str) -> float:
 
 
 def _is_missing(value: Any) -> bool:
-    return value is None or value == ""
+    return value is None or (isinstance(value, str) and not value.strip())
+
+
+def _observed_path_m(value: Any) -> float:
+    number = _finite_float(value, field="path_m")
+    if number not in PFS_SUPPORTED_PATH_M_VALUES:
+        raise ValueError(
+            "M 分期（clinical.path_m）只能填写已确认的 0 或 1；未知时请留空，系统将暂不计算 PFS。"
+        )
+    return number
 
 
 def _normalize_category(
@@ -147,10 +155,11 @@ class ACICAMV8ModelBridge:
         self.artifact_path = Path(artifact_path)
         if not self.artifact_path.exists():
             raise FileNotFoundError(
-                "AC-ICAM V8 deployment artifact is missing. Run "
-                "`python -m experiments.ac_icam_real_outcome_v8.deployment`."
+                "AC-ICAM V8 model not installed. Provide the approved local model and restart."
             )
         artifact_bytes = self.artifact_path.read_bytes()
+        directory = "Models" if self.artifact_path.parent == EXTERNAL_MODEL_DIR else "config/releases"
+        self.artifact_source = f"{directory}/{self.artifact_path.name}"
         self.artifact_sha256 = hashlib.sha256(artifact_bytes).hexdigest()
         if self.artifact_sha256 != AC_ICAM_V8_ARTIFACT_SHA256:
             raise RuntimeError(
@@ -178,39 +187,128 @@ class ACICAMV8ModelBridge:
             )
         }
 
-    def _missing_oncology_prediction(
+    @staticmethod
+    def _clinical_contract_features(artifact: Mapping[str, Any] | None) -> dict[str, Any]:
+        contract = pfs_input_contract(artifact)
+        features = {
+            "required_web_fields": list(WEB_REQUIRED_CLINICAL_FIELDS),
+            "required_pfs_fields": list(contract["required_clinical_fields"]),
+            "required_clinical_fields": list(contract["required_clinical_fields"]),
+            "optional_clinical_fields": list(contract["optional_clinical_fields"]),
+            "input_contract": contract,
+        }
+        if artifact is not None:
+            declaration = contract["artifact_declaration"]
+            features["artifact_required_clinical_fields"] = list(declaration["required_clinical_fields"])
+            features["artifact_optional_clinical_fields"] = list(declaration["optional_clinical_fields"])
+        return features
+
+    @classmethod
+    def pharmacy_only_prediction(
+        cls, *, microbes: Mapping[str, float], clinical: Mapping[str, Any], request: InferenceRequest,
+    ) -> V8ModelPrediction:
+        """Use the runtime contract only. No artifact was loaded or verified for this task."""
+        if request.task != "pharmacy":
+            raise ValueError("仅药学核对需要 metadata.task=pharmacy。")
+        return cls._not_calculated(
+            microbes=microbes,
+            clinical=clinical,
+            eligibility=pfs_eligibility(clinical, request),
+            allowed_sexes=set(SEX_ALIASES.values()),
+            backend_name="ac_icam_real_outcome_clinical_pfs",
+            features=cls._clinical_contract_features(None),
+        )
+
+    def _unavailable_pfs_prediction(
         self,
         *,
         microbes: Mapping[str, float],
         clinical: Mapping[str, Any],
         metabolites: Mapping[str, float],
-        missing_fields: list[str],
+        eligibility: Mapping[str, Any],
     ) -> V8ModelPrediction:
         core_variant = self.artifact["variants"]["clinical_core"]
         levels = self._variant_levels(core_variant)
-        used_clinical_inputs = {
+        general_risk_result = general_risk_features = None
+        # An out-of-range case must not acquire a substitute score, even in auto mode.
+        if eligibility["requested_task"] == "auto" and eligibility["reason"] != "out_of_training_range":
+            general_risk_result, general_risk_features = self._general_risk_prediction(
+                microbes=microbes, clinical=clinical, metabolites=metabolites,
+            )
+        return self._not_calculated(
+            microbes=microbes,
+            clinical=clinical,
+            eligibility=eligibility,
+            allowed_sexes=levels["sex"],
+            backend_name=str(self.artifact["backend"]),
+            features={
+                **self._clinical_contract_features(self.artifact),
+                "reference_population": self.artifact["scope"],
+                "training_cohort": self.artifact["training_cohort"],
+                "deployment_policy": self.artifact["deployment_policy"],
+                "limitations": self.artifact["limitations"],
+                "artifact_source": self.artifact_source,
+                "artifact_sha256": self.artifact_sha256,
+            },
+            general_risk_result=general_risk_result,
+            general_risk_features=general_risk_features,
+        )
+
+    @classmethod
+    def _not_calculated(
+        cls,
+        *,
+        microbes: Mapping[str, float],
+        clinical: Mapping[str, Any],
+        eligibility: Mapping[str, Any],
+        allowed_sexes: set[str],
+        backend_name: str,
+        features: Mapping[str, Any],
+        general_risk_result: dict[str, object] | None = None,
+        general_risk_features: dict[str, object] | None = None,
+    ) -> V8ModelPrediction:
+        validated_clinical_inputs = {
             "age": _finite_float(clinical["age"], field="age"),
             "sex": _normalize_category(
                 clinical["sex"],
                 field="sex",
                 aliases=SEX_ALIASES,
-                allowed=levels["sex"],
+                allowed=allowed_sexes,
             ),
         }
-        backend_name = str(self.artifact["backend"])
-        missing_paths = [f"clinical.{field}" for field in missing_fields]
+        missing_paths = list(eligibility["missing_fields"])
+        input_contract = features["input_contract"]
         intended_use = (
             "未提供完整结直肠癌病理资料，本次不计算 PFS。年龄、性别、菌群和"
             "用药信息仍可用于非 PFS 的展示与辅助核对。"
         )
+        reason = str(eligibility["reason"])
+        reliability = "not_applicable_eligibility"
+        if reason == "out_of_training_range":
+            reliability = "caution_out_of_training_range"
+            intended_use = (
+                "输入超出当前模型的训练范围，本次不提供可用的 PFS 预测。"
+                + input_contract["population_message"]
+            )
+        elif reason == "missing_oncology_fields":
+            reliability = "not_applicable_missing_oncology"
+        elif reason == "diagnosis_not_confirmed":
+            intended_use = (
+                "当前诊断状态不满足已确诊结直肠癌的 PFS 适用条件，本次不计算 PFS。"
+                "本结果不能用于判断健康或排除癌症；用药安全核对仍可继续。"
+            )
+        elif reason == "task_not_requested":
+            intended_use = "本次仅请求药学核对，不计算 PFS，也不推断是否患癌。"
+        if "clinical.path_m" in missing_paths and reason != "task_not_requested":
+            intended_use += input_contract["path_m_policy"]["message"]
         risk_result: dict[str, object] = {
             "risk_score": None,
             "risk_level": "not_available",
             "risk_percentile": None,
             "raw_model_risk": None,
-            "prediction_reliability": "not_applicable_missing_oncology",
+            "prediction_reliability": reliability,
             "prediction_available": False,
-            "not_available_reason": "missing_oncology_fields",
+            "not_available_reason": reason,
             "missing_oncology_fields": missing_paths,
             "ensemble_size": 0,
             "backend": backend_name,
@@ -229,26 +327,14 @@ class ACICAMV8ModelBridge:
             "model_release_note": AC_ICAM_V8_RELEASE_NOTE,
             "model_variant": "not_calculated",
             "endpoint": "PFS",
-            "reference_population": self.artifact["scope"],
-            "training_cohort": self.artifact["training_cohort"],
-            "required_web_fields": list(WEB_REQUIRED_CLINICAL_FIELDS),
-            "required_pfs_fields": list(PFS_REQUIRED_CLINICAL_FIELDS),
-            "required_clinical_fields": list(
-                PFS_REQUIRED_CLINICAL_FIELDS
-            ),
-            "artifact_required_clinical_fields": self.artifact[
-                "required_clinical_fields"
-            ],
-            "optional_clinical_fields": ["icr_score"],
-            "artifact_optional_clinical_fields": self.artifact[
-                "optional_clinical_fields"
-            ],
+            **features,
             "pfs_model_eligible": False,
             "missing_oncology_fields": missing_paths,
-            "used_clinical_inputs": used_clinical_inputs,
+            "used_clinical_inputs": {},
+            "validated_clinical_inputs": validated_clinical_inputs,
             "defaulted_inputs": [],
-            "out_of_training_range_inputs": [],
-            "out_of_training_range_details": [],
+            "out_of_training_range_inputs": eligibility.get("out_of_training_range_inputs", []),
+            "out_of_training_range_details": eligibility.get("out_of_training_range_details", []),
             "member_standardized_risks": [],
             "member_disagreement": None,
             "member_disagreement_p90": None,
@@ -261,17 +347,14 @@ class ACICAMV8ModelBridge:
             "treatment_used_for_risk": False,
             "icr_used_for_risk": False,
             "formal_metrics": None,
-            "deployment_policy": self.artifact["deployment_policy"],
-            "limitations": self.artifact["limitations"],
-            "artifact_source": f"config/releases/{self.artifact_path.name}",
-            "artifact_sha256": self.artifact_sha256,
         }
-        general_risk_result, general_risk_features = (
-            self._general_risk_prediction(
-                microbes=microbes,
-                clinical=clinical,
-                metabolites=metabolites,
+        if reason != "out_of_training_range" and eligibility["requested_task"] != "auto":
+            general_risk_result, general_risk_features = cls._general_risk_unavailable(
+                reason="task_not_requested",
+                missing_microbes=[name for name in GENERAL_RISK_REQUIRED_MICROBES if name not in microbes],
             )
+        risk_result["inference_contract"] = pfs_contract(
+            risk_result, model_features, eligibility,
         )
         return V8ModelPrediction(
             risk_result=risk_result,
@@ -292,7 +375,12 @@ class ACICAMV8ModelBridge:
             "risk_level": "not_available",
             "risk_percentile": None,
             "raw_model_risk": None,
-            "prediction_reliability": "not_applicable_incomplete_microbiome",
+            "prediction_reliability": (
+                "not_applicable_feature_disabled" if reason == "synthetic_research_disabled"
+                else "not_applicable_task" if reason == "task_not_requested"
+                else "caution_out_of_training_range" if reason == "out_of_training_range"
+                else "not_applicable_incomplete_microbiome"
+            ),
             "prediction_available": False,
             "not_available_reason": reason,
             "backend": "temporal_topology_aft_cross_split_consensus",
@@ -349,6 +437,10 @@ class ACICAMV8ModelBridge:
             for name in GENERAL_RISK_REQUIRED_MICROBES
             if name not in microbes
         ]
+        if not settings.ENABLE_SYNTHETIC_RESEARCH_INDEX:
+            return self._general_risk_unavailable(
+                reason="synthetic_research_disabled", missing_microbes=missing_microbes,
+            )
         if missing_microbes:
             return self._general_risk_unavailable(
                 reason="incomplete_microbiome_panel",
@@ -374,20 +466,23 @@ class ACICAMV8ModelBridge:
             dict(clinical),
             dict(metabolites),
         )
+        out_of_range = prediction.model_features.get("out_of_training_range_inputs")
+        if out_of_range:
+            # Keep range diagnostics only, not the archived model's per-split scores.
+            result, features = self._general_risk_unavailable(
+                reason="out_of_training_range", missing_microbes=[],
+            )
+            features["out_of_training_range_inputs"] = list(out_of_range)
+            features["out_of_training_range_details"] = list(
+                prediction.model_features.get("out_of_training_range_details", [])
+            )
+            return result, features
+
         result = dict(prediction.risk_result)
         features = dict(prediction.model_features)
-        out_of_range = list(features.get("out_of_training_range_inputs", []))
-        prediction_available = not bool(out_of_range)
-        if not prediction_available:
-            result["risk_score"] = None
-            result["risk_level"] = "not_available"
-            result["risk_percentile"] = None
-            result["raw_model_risk"] = None
-            result["not_available_reason"] = "out_of_training_range"
-
         result.update(
             {
-                "prediction_available": prediction_available,
+                "prediction_available": True,
                 "model_variant": "temporal_topology_research_percentile",
                 "endpoint": "research_risk_index",
                 "display_name": "菌群-临床研究风险指数",
@@ -411,8 +506,8 @@ class ACICAMV8ModelBridge:
             {
                 "model_variant": result["model_variant"],
                 "endpoint": result["endpoint"],
-                "general_risk_model_eligible": prediction_available,
-                "prediction_available": prediction_available,
+                "general_risk_model_eligible": True,
+                "prediction_available": True,
                 "required_microbes": list(GENERAL_RISK_REQUIRED_MICROBES),
                 "missing_microbe_fields": [],
                 "sex_used_for_risk": False,
@@ -420,8 +515,6 @@ class ACICAMV8ModelBridge:
                 "dataset_is_synthetic_noisy_augmented": True,
             }
         )
-        if not prediction_available:
-            features["not_available_reason"] = "out_of_training_range"
         return result, features
 
     def _prepare_clinical(
@@ -430,12 +523,9 @@ class ACICAMV8ModelBridge:
         *,
         variant_name: str,
     ) -> tuple[dict[str, Any], list[str], list[str], list[dict[str, Any]]]:
-        required = list(self.artifact["required_clinical_fields"])
-        missing = [
-            field
-            for field in required
-            if field not in clinical or _is_missing(clinical[field])
-        ]
+        missing = pfs_missing_fields(clinical)
+        if variant_name == "clinical_icr" and _is_missing(clinical.get("icr_score")):
+            missing.append("icr_score")
         if missing:
             raise ValueError(
                 "V8 PFS 模型缺少必要字段："
@@ -456,6 +546,7 @@ class ACICAMV8ModelBridge:
         for field in numeric_fields:
             if field in clinical and not _is_missing(clinical[field]):
                 prepared[field] = _finite_float(clinical[field], field=field)
+        prepared["path_m"] = _observed_path_m(clinical["path_m"])
 
         prepared["sex"] = _normalize_category(
             clinical["sex"],
@@ -477,8 +568,6 @@ class ACICAMV8ModelBridge:
         )
 
         defaulted: list[str] = []
-        if "path_m" not in prepared:
-            defaulted.append("clinical.path_m")
 
         out_of_range: list[str] = []
         details: list[dict[str, Any]] = []
@@ -509,17 +598,15 @@ class ACICAMV8ModelBridge:
     ) -> np.ndarray:
         transformer = member["transformer"]
         numeric_values: list[float] = []
-        for column, median in zip(
-            transformer["numeric_columns"],
-            transformer["numeric_medians"],
-        ):
-            if column in clinical:
-                numeric_values.append(float(clinical[column]))
-            else:
-                numeric_values.append(float(median))
-                path = f"clinical.{column}"
-                if path not in defaulted:
-                    defaulted.append(path)
+        missing = pfs_missing_fields(clinical)
+        # Exported medians describe training, not permission to invent patient inputs.
+        for column in transformer["numeric_columns"]:
+            if _is_missing(clinical.get(column)) or column in missing:
+                raise ValueError(f"当前模型缺少必要资料（clinical.{column}），不能自动补值计算 PFS。")
+            numeric_values.append(
+                _observed_path_m(clinical[column]) if column == "path_m"
+                else _finite_float(clinical[column], field=column)
+            )
         values = list(numeric_values)
         for column, levels in zip(
             transformer["categorical_columns"],
@@ -561,7 +648,10 @@ class ACICAMV8ModelBridge:
         microbes: Mapping[str, float],
         clinical: Mapping[str, Any],
         metabolites: Mapping[str, float],
+        *,
+        metadata: Mapping[str, Any] | None = None,
     ) -> V8ModelPrediction:
+        request = validate_inference_request({"clinical": clinical, "metadata": metadata})
         missing_web_fields = [
             field
             for field in WEB_REQUIRED_CLINICAL_FIELDS
@@ -575,17 +665,13 @@ class ACICAMV8ModelBridge:
                 )
             )
 
-        missing_oncology_fields = [
-            field
-            for field in PFS_REQUIRED_ONCOLOGY_FIELDS
-            if field not in clinical or _is_missing(clinical[field])
-        ]
-        if missing_oncology_fields:
-            return self._missing_oncology_prediction(
+        eligibility = pfs_eligibility(clinical, request)
+        if not eligibility["eligible"]:
+            return self._unavailable_pfs_prediction(
                 microbes=microbes,
                 clinical=clinical,
                 metabolites=metabolites,
-                missing_fields=missing_oncology_fields,
+                eligibility=eligibility,
             )
 
         has_icr = (
@@ -593,12 +679,25 @@ class ACICAMV8ModelBridge:
             and not _is_missing(clinical["icr_score"])
         )
         variant_name = "clinical_icr" if has_icr else "clinical_core"
-        variant = self.artifact["variants"][variant_name]
         prepared, defaulted, out_of_range, range_details = self._prepare_clinical(
             clinical,
             variant_name=variant_name,
         )
+        if out_of_range:
+            eligibility.update(
+                eligible=False,
+                reason="out_of_training_range",
+                out_of_training_range_inputs=sorted(out_of_range),
+                out_of_training_range_details=range_details,
+            )
+            return self._unavailable_pfs_prediction(
+                microbes=microbes,
+                clinical=prepared,
+                metabolites=metabolites,
+                eligibility=eligibility,
+            )
 
+        variant = self.artifact["variants"][variant_name]
         standardized_risks: list[float] = []
         survival_rows: list[dict[str, float]] = []
         for member in variant["members"]:
@@ -628,9 +727,7 @@ class ACICAMV8ModelBridge:
             risk_level = "high"
 
         disagreement = float(np.std(standardized_risks))
-        if out_of_range:
-            reliability = "caution_out_of_training_range"
-        elif defaulted:
+        if defaulted:
             reliability = "caution_defaulted_inputs"
         elif disagreement > float(variant["member_disagreement_p90"]):
             reliability = "caution_split_disagreement"
@@ -650,7 +747,7 @@ class ACICAMV8ModelBridge:
             "risk_percentile": round(risk_percentile, 2),
             "raw_model_risk": round(calibrated_risk, 6),
             "prediction_reliability": reliability,
-            "prediction_available": not bool(out_of_range),
+            "prediction_available": True,
             "ensemble_size": int(len(variant["members"])),
             "backend": backend_name,
             "model_release": AC_ICAM_V8_RELEASE_NAME,
@@ -666,7 +763,8 @@ class ACICAMV8ModelBridge:
             },
             "time_horizon_unit": "months",
             "intended_use": (
-                "适用于已确诊 AJCC I-IV 期结直肠癌患者的相对 PFS 风险估计。"
+                "仅用于已确诊 AJCC I-IV 期结直肠癌患者的 PFS 研究估计，"
+                "不用于判断是否患癌，也不代表已完成外部临床验证。"
             ),
             "research_use_only": True,
         }
@@ -678,24 +776,14 @@ class ACICAMV8ModelBridge:
             "endpoint": "PFS",
             "reference_population": self.artifact["scope"],
             "training_cohort": self.artifact["training_cohort"],
-            "required_web_fields": list(WEB_REQUIRED_CLINICAL_FIELDS),
-            "required_pfs_fields": list(PFS_REQUIRED_CLINICAL_FIELDS),
-            "required_clinical_fields": list(
-                PFS_REQUIRED_CLINICAL_FIELDS
-            ),
-            "artifact_required_clinical_fields": self.artifact[
-                "required_clinical_fields"
-            ],
-            "optional_clinical_fields": ["icr_score"],
-            "artifact_optional_clinical_fields": self.artifact[
-                "optional_clinical_fields"
-            ],
+            **self._clinical_contract_features(self.artifact),
             "pfs_model_eligible": True,
             "missing_oncology_fields": [],
             "used_clinical_inputs": prepared,
+            "validated_clinical_inputs": dict(prepared),
             "defaulted_inputs": sorted(defaulted),
-            "out_of_training_range_inputs": sorted(out_of_range),
-            "out_of_training_range_details": range_details,
+            "out_of_training_range_inputs": [],
+            "out_of_training_range_details": [],
             "member_standardized_risks": [
                 round(value, 6) for value in standardized_risks
             ],
@@ -715,9 +803,12 @@ class ACICAMV8ModelBridge:
             "formal_metrics": variant["formal_metrics"],
             "deployment_policy": self.artifact["deployment_policy"],
             "limitations": self.artifact["limitations"],
-            "artifact_source": f"config/releases/{self.artifact_path.name}",
+            "artifact_source": self.artifact_source,
             "artifact_sha256": self.artifact_sha256,
         }
+        risk_result["inference_contract"] = pfs_contract(
+            risk_result, model_features, eligibility,
+        )
         return V8ModelPrediction(
             risk_result=risk_result,
             model_features=model_features,
