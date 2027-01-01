@@ -6,7 +6,7 @@
 .DESCRIPTION
     This script does not build the application itself. Run
     scripts/build_windows_desktop.ps1 first to produce
-    artifacts/windows/TCM-Desktop-<version>-win-x64-<build-id>/ .
+    artifacts/windows/CTM-Desktop-<version>-win-x64-<build-id>/ .
 
     Distribution formats:
       1. Portable ZIP - produced by build_windows_desktop.ps1; this script only
@@ -23,7 +23,7 @@
     desktop/packaging/installer-notice.txt, which are saved with a UTF-8 BOM.
 
 .PARAMETER ReleaseDirectory
-    Release directory. Defaults to the newest artifacts/windows/TCM-Desktop-* .
+    Release directory. Defaults to the newest artifacts/windows/CTM-Desktop-* .
 
 .PARAMETER Targets
     Which formats to build: Exe, Msi, or both. Defaults to Exe.
@@ -183,7 +183,7 @@ $outputRoot = Join-Path $repositoryRoot "artifacts\windows"
 
 # ---------------------------------------------------------------- release dir
 if ([string]::IsNullOrWhiteSpace($ReleaseDirectory)) {
-    $candidate = Get-ChildItem -LiteralPath $outputRoot -Directory -Filter "TCM-Desktop-*" -ErrorAction SilentlyContinue |
+    $candidate = Get-ChildItem -LiteralPath $outputRoot -Directory -Filter "CTM-Desktop-*" -ErrorAction SilentlyContinue |
         Sort-Object Name -Descending |
         Select-Object -First 1
     if (-not $candidate) {

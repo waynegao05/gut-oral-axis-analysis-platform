@@ -64,7 +64,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Desktop source versions are inconsistent." }
     $versions = Get-Content -Raw -LiteralPath $versionManifest | ConvertFrom-Json
     if ($versions.application -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid desktop version." }
-    $releaseName = "TCM-Desktop-$($versions.application)-$RuntimeIdentifier-$buildId"
+    $releaseName = "CTM-Desktop-$($versions.application)-$RuntimeIdentifier-$buildId"
     $releaseRoot = Join-Path $repositoryRoot "artifacts\windows\$releaseName"
     $archivePath = "$releaseRoot.zip"
     $pendingArchive = "$archivePath.partial"
