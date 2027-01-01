@@ -1,0 +1,60 @@
+{
+  "schema_version": "2.0",
+  "generated_at": "2026-10-01T16:59:53+00:00",
+  "files": {
+    "medication_seed_v2.json": {
+      "sha256": "4f0bdb33145a40154785cfe1cc3cf5afb80d0afa86f78d4d8c6f54ea439b8e4c",
+      "bytes": 42990
+    },
+    "openfda_label_evidence_v2.json": {
+      "sha256": "a99125eaaabc2c3c59d0040cd9d56c4a088fdbc560e3c54660019b522cd88c2e",
+      "bytes": 5026009
+    },
+    "collection_checkpoint_v2.json": {
+      "sha256": "956363bdf050935c07fb5a278e215b90e31c08d8de200aa28fca71a222820afa",
+      "bytes": 3454838
+    },
+    "high_priority_ddi_v2.json": {
+      "sha256": "694341703e972321e06d5c7e7c28beb8a3569ef7ab36196172ed8132710edba8",
+      "bytes": 68008
+    },
+    "reviewed_ddi_specs_v2.json": {
+      "sha256": "0ae4ae53fa8c8ccc782a17d62edde02f87e87c861dd7473b41c5bf17b3a005e6",
+      "bytes": 27089
+    }
+  },
+  "network_request_count": 358,
+  "request_failure_count": 3,
+  "unresolved_label_failures": {},
+  "unresolved_dailymed_failures": {},
+  "validation_failure_history": [
+    {
+      "drug_id": "osimertinib",
+      "source": "rxnorm_or_openfda",
+      "error": "openFDA returned no exact generic-name label records.",
+      "noted_at": "2026-10-01T16:55:31+00:00",
+      "historical_failure": true
+    },
+    {
+      "drug_id": "osimertinib",
+      "source": "rxnorm_or_openfda",
+      "error": "openFDA returned no exact generic-name label records.",
+      "noted_at": "2026-10-01T16:55:40+00:00"
+    }
+  ],
+  "licenses": [
+    {
+      "url": "https://open.fda.gov/terms/",
+      "scope": "CC0 unless otherwise noted; third-party rights can apply"
+    },
+    {
+      "url": "https://lhncbc.nlm.nih.gov/RxNav/TermsofService.html",
+      "scope": "Non-proprietary RxNorm names and identifiers; no RxClass content"
+    },
+    {
+      "url": "https://www.nlm.nih.gov/web_policies.html",
+      "scope": "DailyMed identity verification only; no SPL images or logos copied"
+    }
+  ],
+  "attribution": "Data provided by FDA/openFDA and NLM/RxNorm/DailyMed; neither endorses this product."
+}

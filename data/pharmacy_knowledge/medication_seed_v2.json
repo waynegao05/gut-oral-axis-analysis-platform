@@ -1,0 +1,1982 @@
+{
+  "schema_version": "2.0",
+  "dataset_id": "goa_medication_label_seed_v2",
+  "category_system": "local editorial navigation; not RxClass or ATC",
+  "medications": [
+    {
+      "drug_id": "metformin",
+      "display_name": "Metformin",
+      "rxnorm_query": "metformin",
+      "openfda_generic_names": [
+        "METFORMIN HYDROCHLORIDE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "metformin hcl",
+        "二甲双胍"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "omeprazole",
+      "display_name": "Omeprazole",
+      "rxnorm_query": "omeprazole",
+      "openfda_generic_names": [
+        "OMEPRAZOLE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "奥美拉唑"
+      ],
+      "category": "gastrointestinal"
+    },
+    {
+      "drug_id": "pantoprazole",
+      "display_name": "Pantoprazole",
+      "rxnorm_query": "pantoprazole",
+      "openfda_generic_names": [
+        "PANTOPRAZOLE SODIUM"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "pantoprazole sodium",
+        "泮托拉唑"
+      ],
+      "category": "gastrointestinal"
+    },
+    {
+      "drug_id": "aspirin",
+      "display_name": "Aspirin",
+      "rxnorm_query": "aspirin",
+      "openfda_generic_names": [
+        "ASPIRIN"
+      ],
+      "product_types": [
+        "HUMAN OTC DRUG",
+        "HUMAN PRESCRIPTION DRUG"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "acetylsalicylic acid",
+        "asa",
+        "阿司匹林"
+      ],
+      "category": "antithrombotic"
+    },
+    {
+      "drug_id": "warfarin",
+      "display_name": "Warfarin",
+      "rxnorm_query": "warfarin",
+      "openfda_generic_names": [
+        "WARFARIN SODIUM"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "warfarin sodium",
+        "华法林"
+      ],
+      "category": "antithrombotic"
+    },
+    {
+      "drug_id": "apixaban",
+      "display_name": "Apixaban",
+      "rxnorm_query": "apixaban",
+      "openfda_generic_names": [
+        "APIXABAN"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "eliquis",
+        "阿哌沙班"
+      ],
+      "category": "antithrombotic"
+    },
+    {
+      "drug_id": "rivaroxaban",
+      "display_name": "Rivaroxaban",
+      "rxnorm_query": "rivaroxaban",
+      "openfda_generic_names": [
+        "RIVAROXABAN"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "xarelto",
+        "利伐沙班"
+      ],
+      "category": "antithrombotic"
+    },
+    {
+      "drug_id": "clopidogrel",
+      "display_name": "Clopidogrel",
+      "rxnorm_query": "clopidogrel",
+      "openfda_generic_names": [
+        "CLOPIDOGREL BISULFATE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "clopidogrel bisulfate",
+        "plavix",
+        "氯吡格雷"
+      ],
+      "category": "antithrombotic"
+    },
+    {
+      "drug_id": "amoxicillin",
+      "display_name": "Amoxicillin",
+      "rxnorm_query": "amoxicillin",
+      "openfda_generic_names": [
+        "AMOXICILLIN"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "阿莫西林"
+      ],
+      "category": "antibiotic"
+    },
+    {
+      "drug_id": "clarithromycin",
+      "display_name": "Clarithromycin",
+      "rxnorm_query": "clarithromycin",
+      "openfda_generic_names": [
+        "CLARITHROMYCIN"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "克拉霉素"
+      ],
+      "category": "antibiotic"
+    },
+    {
+      "drug_id": "ciprofloxacin",
+      "display_name": "Ciprofloxacin",
+      "rxnorm_query": "ciprofloxacin",
+      "openfda_generic_names": [
+        "CIPROFLOXACIN",
+        "CIPROFLOXACIN HYDROCHLORIDE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "ciprofloxacin hcl",
+        "环丙沙星"
+      ],
+      "category": "antibiotic"
+    },
+    {
+      "drug_id": "metronidazole",
+      "display_name": "Metronidazole",
+      "rxnorm_query": "metronidazole",
+      "openfda_generic_names": [
+        "METRONIDAZOLE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "甲硝唑"
+      ],
+      "category": "antibiotic"
+    },
+    {
+      "drug_id": "rifampin",
+      "display_name": "Rifampin",
+      "rxnorm_query": "rifampin",
+      "openfda_generic_names": [
+        "RIFAMPIN"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "rifampicin",
+        "利福平"
+      ],
+      "category": "antibiotic"
+    },
+    {
+      "drug_id": "trimethoprim_sulfamethoxazole",
+      "display_name": "Trimethoprim/sulfamethoxazole",
+      "rxnorm_query": "trimethoprim sulfamethoxazole",
+      "openfda_generic_names": [
+        "SULFAMETHOXAZOLE AND TRIMETHOPRIM"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "co-trimoxazole",
+        "cotrimoxazole",
+        "tmp smx",
+        "bactrim",
+        "复方新诺明",
+        "甲氧苄啶磺胺甲恶唑"
+      ],
+      "category": "antibiotic"
+    },
+    {
+      "drug_id": "methotrexate",
+      "display_name": "Methotrexate",
+      "rxnorm_query": "methotrexate",
+      "openfda_generic_names": [
+        "METHOTREXATE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "甲氨蝶呤"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "digoxin",
+      "display_name": "Digoxin",
+      "rxnorm_query": "digoxin",
+      "openfda_generic_names": [
+        "DIGOXIN"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "地高辛"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "amiodarone",
+      "display_name": "Amiodarone",
+      "rxnorm_query": "amiodarone",
+      "openfda_generic_names": [
+        "AMIODARONE HYDROCHLORIDE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "amiodarone hcl",
+        "胺碘酮"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "simvastatin",
+      "display_name": "Simvastatin",
+      "rxnorm_query": "simvastatin",
+      "openfda_generic_names": [
+        "SIMVASTATIN"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "辛伐他汀"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "atorvastatin",
+      "display_name": "Atorvastatin",
+      "rxnorm_query": "atorvastatin",
+      "openfda_generic_names": [
+        "ATORVASTATIN CALCIUM"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "atorvastatin calcium",
+        "lipitor",
+        "阿托伐他汀"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "fluconazole",
+      "display_name": "Fluconazole",
+      "rxnorm_query": "fluconazole",
+      "openfda_generic_names": [
+        "FLUCONAZOLE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "氟康唑"
+      ],
+      "category": "antiinfective_other"
+    },
+    {
+      "drug_id": "itraconazole",
+      "display_name": "Itraconazole",
+      "rxnorm_query": "itraconazole",
+      "openfda_generic_names": [
+        "ITRACONAZOLE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "伊曲康唑"
+      ],
+      "category": "antiinfective_other"
+    },
+    {
+      "drug_id": "carbamazepine",
+      "display_name": "Carbamazepine",
+      "rxnorm_query": "carbamazepine",
+      "openfda_generic_names": [
+        "CARBAMAZEPINE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "卡马西平"
+      ],
+      "category": "neuropsychiatric"
+    },
+    {
+      "drug_id": "phenytoin",
+      "display_name": "Phenytoin",
+      "rxnorm_query": "phenytoin",
+      "openfda_generic_names": [
+        "PHENYTOIN",
+        "PHENYTOIN SODIUM"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "phenytoin sodium",
+        "苯妥英"
+      ],
+      "category": "neuropsychiatric"
+    },
+    {
+      "drug_id": "sertraline",
+      "display_name": "Sertraline",
+      "rxnorm_query": "sertraline",
+      "openfda_generic_names": [
+        "SERTRALINE HYDROCHLORIDE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "sertraline hcl",
+        "zoloft",
+        "舍曲林"
+      ],
+      "category": "neuropsychiatric"
+    },
+    {
+      "drug_id": "fluoxetine",
+      "display_name": "Fluoxetine",
+      "rxnorm_query": "fluoxetine",
+      "openfda_generic_names": [
+        "FLUOXETINE HYDROCHLORIDE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "fluoxetine hcl",
+        "prozac",
+        "氟西汀"
+      ],
+      "category": "neuropsychiatric"
+    },
+    {
+      "drug_id": "linezolid",
+      "display_name": "Linezolid",
+      "rxnorm_query": "linezolid",
+      "openfda_generic_names": [
+        "LINEZOLID"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "利奈唑胺"
+      ],
+      "category": "antibiotic"
+    },
+    {
+      "drug_id": "tramadol",
+      "display_name": "Tramadol",
+      "rxnorm_query": "tramadol",
+      "openfda_generic_names": [
+        "TRAMADOL HYDROCHLORIDE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "tramadol hcl",
+        "曲马多"
+      ],
+      "category": "analgesic"
+    },
+    {
+      "drug_id": "sildenafil",
+      "display_name": "Sildenafil",
+      "rxnorm_query": "sildenafil",
+      "openfda_generic_names": [
+        "SILDENAFIL CITRATE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "viagra",
+        "revatio",
+        "西地那非"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "nitroglycerin",
+      "display_name": "Nitroglycerin",
+      "rxnorm_query": "nitroglycerin",
+      "openfda_generic_names": [
+        "NITROGLYCERIN"
+      ],
+      "route_preferences": [
+        "SUBLINGUAL",
+        "TRANSLINGUAL",
+        "ORAL"
+      ],
+      "aliases": [
+        "glyceryl trinitrate",
+        "硝酸甘油"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "spironolactone",
+      "display_name": "Spironolactone",
+      "rxnorm_query": "spironolactone",
+      "openfda_generic_names": [
+        "SPIRONOLACTONE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "螺内酯"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "lisinopril",
+      "display_name": "Lisinopril",
+      "rxnorm_query": "lisinopril",
+      "openfda_generic_names": [
+        "LISINOPRIL"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "赖诺普利"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "potassium_chloride",
+      "display_name": "Potassium chloride",
+      "rxnorm_query": "potassium chloride",
+      "openfda_generic_names": [
+        "POTASSIUM CHLORIDE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "kcl",
+        "氯化钾"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "tacrolimus",
+      "display_name": "Tacrolimus",
+      "rxnorm_query": "tacrolimus",
+      "openfda_generic_names": [
+        "TACROLIMUS"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "prograf",
+        "他克莫司"
+      ],
+      "category": "immunosuppressant"
+    },
+    {
+      "drug_id": "cyclosporine",
+      "display_name": "Cyclosporine",
+      "rxnorm_query": "cyclosporine",
+      "openfda_generic_names": [
+        "CYCLOSPORINE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "ciclosporin",
+        "环孢素"
+      ],
+      "category": "immunosuppressant"
+    },
+    {
+      "drug_id": "prednisone",
+      "display_name": "Prednisone",
+      "rxnorm_query": "prednisone",
+      "openfda_generic_names": [
+        "PREDNISONE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "泼尼松"
+      ],
+      "category": "supportive"
+    },
+    {
+      "drug_id": "tizanidine",
+      "display_name": "Tizanidine",
+      "rxnorm_query": "tizanidine",
+      "openfda_generic_names": [
+        "TIZANIDINE",
+        "TIZANIDINE HYDROCHLORIDE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "tizanidine hcl",
+        "替扎尼定"
+      ],
+      "category": "neuropsychiatric"
+    },
+    {
+      "drug_id": "ramelteon",
+      "display_name": "Ramelteon",
+      "rxnorm_query": "ramelteon",
+      "openfda_generic_names": [
+        "RAMELTEON"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "rozerem",
+        "雷美替胺"
+      ],
+      "category": "neuropsychiatric"
+    },
+    {
+      "drug_id": "atazanavir",
+      "display_name": "Atazanavir",
+      "rxnorm_query": "atazanavir",
+      "openfda_generic_names": [
+        "ATAZANAVIR SULFATE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "reyataz",
+        "阿扎那韦"
+      ],
+      "category": "antiinfective_other"
+    },
+    {
+      "drug_id": "febuxostat",
+      "display_name": "Febuxostat",
+      "rxnorm_query": "febuxostat",
+      "openfda_generic_names": [
+        "FEBUXOSTAT"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "uloric",
+        "非布司他"
+      ],
+      "category": "supportive"
+    },
+    {
+      "drug_id": "azathioprine",
+      "display_name": "Azathioprine",
+      "rxnorm_query": "azathioprine",
+      "openfda_generic_names": [
+        "AZATHIOPRINE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "imuran",
+        "硫唑嘌呤"
+      ],
+      "category": "immunosuppressant"
+    },
+    {
+      "drug_id": "mercaptopurine",
+      "display_name": "Mercaptopurine",
+      "rxnorm_query": "mercaptopurine",
+      "openfda_generic_names": [
+        "MERCAPTOPURINE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "6-mercaptopurine",
+        "6 mp",
+        "巯嘌呤"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "irinotecan",
+      "display_name": "Irinotecan",
+      "rxnorm_query": "irinotecan",
+      "openfda_generic_names": [
+        "IRINOTECAN HYDROCHLORIDE"
+      ],
+      "route_preferences": [
+        "INTRAVENOUS"
+      ],
+      "aliases": [
+        "irinotecan hcl",
+        "伊立替康"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "rifaximin",
+      "display_name": "Rifaximin",
+      "rxnorm_query": "rifaximin",
+      "openfda_generic_names": [
+        "RIFAXIMIN"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "xifaxan",
+        "利福昔明"
+      ],
+      "category": "antibiotic"
+    },
+    {
+      "drug_id": "vancomycin",
+      "display_name": "Vancomycin",
+      "rxnorm_query": "vancomycin",
+      "openfda_generic_names": [
+        "VANCOMYCIN HYDROCHLORIDE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "vancomycin hcl",
+        "万古霉素"
+      ],
+      "category": "antibiotic"
+    },
+    {
+      "drug_id": "mesalamine",
+      "display_name": "Mesalamine",
+      "rxnorm_query": "mesalamine",
+      "openfda_generic_names": [
+        "MESALAMINE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "mesalazine",
+        "5-aminosalicylic acid",
+        "5 asa",
+        "美沙拉嗪"
+      ],
+      "category": "gastrointestinal"
+    },
+    {
+      "drug_id": "budesonide",
+      "display_name": "Budesonide",
+      "rxnorm_query": "budesonide",
+      "openfda_generic_names": [
+        "BUDESONIDE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "布地奈德"
+      ],
+      "category": "gastrointestinal"
+    },
+    {
+      "drug_id": "esomeprazole",
+      "display_name": "Esomeprazole",
+      "rxnorm_query": "esomeprazole",
+      "openfda_generic_names": [
+        "ESOMEPRAZOLE MAGNESIUM"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "埃索美拉唑"
+      ],
+      "category": "gastrointestinal"
+    },
+    {
+      "drug_id": "lansoprazole",
+      "display_name": "Lansoprazole",
+      "rxnorm_query": "lansoprazole",
+      "openfda_generic_names": [
+        "LANSOPRAZOLE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "兰索拉唑"
+      ],
+      "category": "gastrointestinal"
+    },
+    {
+      "drug_id": "famotidine",
+      "display_name": "Famotidine",
+      "rxnorm_query": "famotidine",
+      "openfda_generic_names": [
+        "FAMOTIDINE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "法莫替丁"
+      ],
+      "category": "gastrointestinal"
+    },
+    {
+      "drug_id": "sucralfate",
+      "display_name": "Sucralfate",
+      "rxnorm_query": "sucralfate",
+      "openfda_generic_names": [
+        "SUCRALFATE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "硫糖铝"
+      ],
+      "category": "gastrointestinal"
+    },
+    {
+      "drug_id": "lactulose",
+      "display_name": "Lactulose",
+      "rxnorm_query": "lactulose",
+      "openfda_generic_names": [
+        "LACTULOSE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "乳果糖"
+      ],
+      "category": "gastrointestinal"
+    },
+    {
+      "drug_id": "linaclotide",
+      "display_name": "Linaclotide",
+      "rxnorm_query": "linaclotide",
+      "openfda_generic_names": [
+        "LINACLOTIDE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "利那洛肽"
+      ],
+      "category": "gastrointestinal"
+    },
+    {
+      "drug_id": "lubiprostone",
+      "display_name": "Lubiprostone",
+      "rxnorm_query": "lubiprostone",
+      "openfda_generic_names": [
+        "LUBIPROSTONE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "鲁比前列酮"
+      ],
+      "category": "gastrointestinal"
+    },
+    {
+      "drug_id": "prucalopride",
+      "display_name": "Prucalopride",
+      "rxnorm_query": "prucalopride",
+      "openfda_generic_names": [
+        "PRUCALOPRIDE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "普芦卡必利"
+      ],
+      "category": "gastrointestinal"
+    },
+    {
+      "drug_id": "ursodiol",
+      "display_name": "Ursodiol",
+      "rxnorm_query": "ursodiol",
+      "openfda_generic_names": [
+        "URSODIOL"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "熊去氧胆酸"
+      ],
+      "category": "gastrointestinal"
+    },
+    {
+      "drug_id": "sulfasalazine",
+      "display_name": "Sulfasalazine",
+      "rxnorm_query": "sulfasalazine",
+      "openfda_generic_names": [
+        "SULFASALAZINE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "柳氮磺吡啶"
+      ],
+      "category": "gastrointestinal"
+    },
+    {
+      "drug_id": "fidaxomicin",
+      "display_name": "Fidaxomicin",
+      "rxnorm_query": "fidaxomicin",
+      "openfda_generic_names": [
+        "FIDAXOMICIN"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "非达霉素"
+      ],
+      "category": "antibiotic"
+    },
+    {
+      "drug_id": "azithromycin",
+      "display_name": "Azithromycin",
+      "rxnorm_query": "azithromycin",
+      "openfda_generic_names": [
+        "AZITHROMYCIN"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "阿奇霉素"
+      ],
+      "category": "antibiotic"
+    },
+    {
+      "drug_id": "levofloxacin",
+      "display_name": "Levofloxacin",
+      "rxnorm_query": "levofloxacin",
+      "openfda_generic_names": [
+        "LEVOFLOXACIN"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "左氧氟沙星"
+      ],
+      "category": "antibiotic"
+    },
+    {
+      "drug_id": "doxycycline",
+      "display_name": "Doxycycline",
+      "rxnorm_query": "doxycycline",
+      "openfda_generic_names": [
+        "DOXYCYCLINE HYCLATE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "多西环素"
+      ],
+      "category": "antibiotic"
+    },
+    {
+      "drug_id": "clindamycin",
+      "display_name": "Clindamycin",
+      "rxnorm_query": "clindamycin",
+      "openfda_generic_names": [
+        "CLINDAMYCIN HYDROCHLORIDE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "克林霉素"
+      ],
+      "category": "antibiotic"
+    },
+    {
+      "drug_id": "cephalexin",
+      "display_name": "Cephalexin",
+      "rxnorm_query": "cephalexin",
+      "openfda_generic_names": [
+        "CEPHALEXIN"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "头孢氨苄"
+      ],
+      "category": "antibiotic"
+    },
+    {
+      "drug_id": "ceftriaxone",
+      "display_name": "Ceftriaxone",
+      "rxnorm_query": "ceftriaxone",
+      "openfda_generic_names": [
+        "CEFTRIAXONE SODIUM"
+      ],
+      "route_preferences": [
+        "INTRAVENOUS"
+      ],
+      "aliases": [
+        "头孢曲松"
+      ],
+      "category": "antibiotic"
+    },
+    {
+      "drug_id": "cefepime",
+      "display_name": "Cefepime",
+      "rxnorm_query": "cefepime",
+      "openfda_generic_names": [
+        "CEFEPIME"
+      ],
+      "route_preferences": [
+        "INTRAVENOUS"
+      ],
+      "aliases": [
+        "头孢吡肟"
+      ],
+      "category": "antibiotic"
+    },
+    {
+      "drug_id": "meropenem",
+      "display_name": "Meropenem",
+      "rxnorm_query": "meropenem",
+      "openfda_generic_names": [
+        "MEROPENEM"
+      ],
+      "route_preferences": [
+        "INTRAVENOUS"
+      ],
+      "aliases": [
+        "美罗培南"
+      ],
+      "category": "antibiotic"
+    },
+    {
+      "drug_id": "nitrofurantoin",
+      "display_name": "Nitrofurantoin",
+      "rxnorm_query": "nitrofurantoin",
+      "openfda_generic_names": [
+        "NITROFURANTOIN (MONOHYDRATE/MACROCRYSTALS)"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "呋喃妥因"
+      ],
+      "category": "antibiotic"
+    },
+    {
+      "drug_id": "voriconazole",
+      "display_name": "Voriconazole",
+      "rxnorm_query": "voriconazole",
+      "openfda_generic_names": [
+        "VORICONAZOLE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "伏立康唑"
+      ],
+      "category": "antiinfective_other"
+    },
+    {
+      "drug_id": "posaconazole",
+      "display_name": "Posaconazole",
+      "rxnorm_query": "posaconazole",
+      "openfda_generic_names": [
+        "POSACONAZOLE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "泊沙康唑"
+      ],
+      "category": "antiinfective_other"
+    },
+    {
+      "drug_id": "acyclovir",
+      "display_name": "Acyclovir",
+      "rxnorm_query": "acyclovir",
+      "openfda_generic_names": [
+        "ACYCLOVIR"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "阿昔洛韦"
+      ],
+      "category": "antiinfective_other"
+    },
+    {
+      "drug_id": "valacyclovir",
+      "display_name": "Valacyclovir",
+      "rxnorm_query": "valacyclovir",
+      "openfda_generic_names": [
+        "VALACYCLOVIR HYDROCHLORIDE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "伐昔洛韦"
+      ],
+      "category": "antiinfective_other"
+    },
+    {
+      "drug_id": "entecavir",
+      "display_name": "Entecavir",
+      "rxnorm_query": "entecavir",
+      "openfda_generic_names": [
+        "ENTECAVIR"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "恩替卡韦"
+      ],
+      "category": "antiinfective_other"
+    },
+    {
+      "drug_id": "ritonavir",
+      "display_name": "Ritonavir",
+      "rxnorm_query": "ritonavir",
+      "openfda_generic_names": [
+        "RITONAVIR"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "利托那韦"
+      ],
+      "category": "antiinfective_other"
+    },
+    {
+      "drug_id": "capecitabine",
+      "display_name": "Capecitabine",
+      "rxnorm_query": "capecitabine",
+      "openfda_generic_names": [
+        "CAPECITABINE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "卡培他滨"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "fluorouracil",
+      "display_name": "Fluorouracil",
+      "rxnorm_query": "fluorouracil",
+      "openfda_generic_names": [
+        "FLUOROURACIL"
+      ],
+      "route_preferences": [
+        "INTRAVENOUS"
+      ],
+      "aliases": [
+        "氟尿嘧啶"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "oxaliplatin",
+      "display_name": "Oxaliplatin",
+      "rxnorm_query": "oxaliplatin",
+      "openfda_generic_names": [
+        "OXALIPLATIN"
+      ],
+      "route_preferences": [
+        "INTRAVENOUS"
+      ],
+      "aliases": [
+        "奥沙利铂"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "cisplatin",
+      "display_name": "Cisplatin",
+      "rxnorm_query": "cisplatin",
+      "openfda_generic_names": [
+        "CISPLATIN"
+      ],
+      "route_preferences": [
+        "INTRAVENOUS"
+      ],
+      "aliases": [
+        "顺铂"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "carboplatin",
+      "display_name": "Carboplatin",
+      "rxnorm_query": "carboplatin",
+      "openfda_generic_names": [
+        "CARBOPLATIN"
+      ],
+      "route_preferences": [
+        "INTRAVENOUS"
+      ],
+      "aliases": [
+        "卡铂"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "paclitaxel",
+      "display_name": "Paclitaxel",
+      "rxnorm_query": "paclitaxel",
+      "openfda_generic_names": [
+        "PACLITAXEL"
+      ],
+      "route_preferences": [
+        "INTRAVENOUS"
+      ],
+      "aliases": [
+        "紫杉醇"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "docetaxel",
+      "display_name": "Docetaxel",
+      "rxnorm_query": "docetaxel",
+      "openfda_generic_names": [
+        "DOCETAXEL"
+      ],
+      "route_preferences": [
+        "INTRAVENOUS"
+      ],
+      "aliases": [
+        "多西他赛"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "gemcitabine",
+      "display_name": "Gemcitabine",
+      "rxnorm_query": "gemcitabine",
+      "openfda_generic_names": [
+        "GEMCITABINE"
+      ],
+      "route_preferences": [
+        "INTRAVENOUS"
+      ],
+      "aliases": [
+        "吉西他滨"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "cyclophosphamide",
+      "display_name": "Cyclophosphamide",
+      "rxnorm_query": "cyclophosphamide",
+      "openfda_generic_names": [
+        "CYCLOPHOSPHAMIDE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "环磷酰胺"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "pemetrexed",
+      "display_name": "Pemetrexed",
+      "rxnorm_query": "pemetrexed",
+      "openfda_generic_names": [
+        "PEMETREXED"
+      ],
+      "route_preferences": [
+        "INTRAVENOUS"
+      ],
+      "aliases": [
+        "培美曲塞"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "imatinib",
+      "display_name": "Imatinib",
+      "rxnorm_query": "imatinib",
+      "openfda_generic_names": [
+        "IMATINIB MESYLATE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "伊马替尼"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "dasatinib",
+      "display_name": "Dasatinib",
+      "rxnorm_query": "dasatinib",
+      "openfda_generic_names": [
+        "DASATINIB"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "达沙替尼"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "osimertinib",
+      "display_name": "Osimertinib",
+      "rxnorm_query": "osimertinib",
+      "openfda_generic_names": [
+        "OSIMERTINIB"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "奥希替尼"
+      ],
+      "category": "oncology",
+      "reviewed_spl_set_id": "5e81b4a7-b971-45e1-9c31-29cea8c87ce7",
+      "identity_review_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5e81b4a7-b971-45e1-9c31-29cea8c87ce7"
+    },
+    {
+      "drug_id": "olaparib",
+      "display_name": "Olaparib",
+      "rxnorm_query": "olaparib",
+      "openfda_generic_names": [
+        "OLAPARIB"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "奥拉帕利"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "venetoclax",
+      "display_name": "Venetoclax",
+      "rxnorm_query": "venetoclax",
+      "openfda_generic_names": [
+        "VENETOCLAX"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "维奈克拉"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "ibrutinib",
+      "display_name": "Ibrutinib",
+      "rxnorm_query": "ibrutinib",
+      "openfda_generic_names": [
+        "IBRUTINIB"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "伊布替尼"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "palbociclib",
+      "display_name": "Palbociclib",
+      "rxnorm_query": "palbociclib",
+      "openfda_generic_names": [
+        "PALBOCICLIB"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "哌柏西利"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "tamoxifen",
+      "display_name": "Tamoxifen",
+      "rxnorm_query": "tamoxifen",
+      "openfda_generic_names": [
+        "TAMOXIFEN CITRATE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "他莫昔芬"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "letrozole",
+      "display_name": "Letrozole",
+      "rxnorm_query": "letrozole",
+      "openfda_generic_names": [
+        "LETROZOLE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "来曲唑"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "anastrozole",
+      "display_name": "Anastrozole",
+      "rxnorm_query": "anastrozole",
+      "openfda_generic_names": [
+        "ANASTROZOLE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "阿那曲唑"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "pembrolizumab",
+      "display_name": "Pembrolizumab",
+      "rxnorm_query": "pembrolizumab",
+      "openfda_generic_names": [
+        "PEMBROLIZUMAB"
+      ],
+      "route_preferences": [
+        "INTRAVENOUS"
+      ],
+      "aliases": [
+        "帕博利珠单抗"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "nivolumab",
+      "display_name": "Nivolumab",
+      "rxnorm_query": "nivolumab",
+      "openfda_generic_names": [
+        "NIVOLUMAB"
+      ],
+      "route_preferences": [
+        "INTRAVENOUS"
+      ],
+      "aliases": [
+        "纳武利尤单抗"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "bevacizumab",
+      "display_name": "Bevacizumab",
+      "rxnorm_query": "bevacizumab",
+      "openfda_generic_names": [
+        "BEVACIZUMAB"
+      ],
+      "route_preferences": [
+        "INTRAVENOUS"
+      ],
+      "aliases": [
+        "贝伐珠单抗"
+      ],
+      "category": "oncology"
+    },
+    {
+      "drug_id": "ondansetron",
+      "display_name": "Ondansetron",
+      "rxnorm_query": "ondansetron",
+      "openfda_generic_names": [
+        "ONDANSETRON"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "昂丹司琼"
+      ],
+      "category": "supportive"
+    },
+    {
+      "drug_id": "metoclopramide",
+      "display_name": "Metoclopramide",
+      "rxnorm_query": "metoclopramide",
+      "openfda_generic_names": [
+        "METOCLOPRAMIDE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "甲氧氯普胺"
+      ],
+      "category": "supportive"
+    },
+    {
+      "drug_id": "aprepitant",
+      "display_name": "Aprepitant",
+      "rxnorm_query": "aprepitant",
+      "openfda_generic_names": [
+        "APREPITANT"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "阿瑞匹坦"
+      ],
+      "category": "supportive"
+    },
+    {
+      "drug_id": "dexamethasone",
+      "display_name": "Dexamethasone",
+      "rxnorm_query": "dexamethasone",
+      "openfda_generic_names": [
+        "DEXAMETHASONE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "地塞米松"
+      ],
+      "category": "supportive"
+    },
+    {
+      "drug_id": "olanzapine",
+      "display_name": "Olanzapine",
+      "rxnorm_query": "olanzapine",
+      "openfda_generic_names": [
+        "OLANZAPINE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "奥氮平"
+      ],
+      "category": "supportive"
+    },
+    {
+      "drug_id": "filgrastim",
+      "display_name": "Filgrastim",
+      "rxnorm_query": "filgrastim",
+      "openfda_generic_names": [
+        "FILGRASTIM"
+      ],
+      "route_preferences": [
+        "SUBCUTANEOUS"
+      ],
+      "aliases": [
+        "非格司亭"
+      ],
+      "category": "supportive"
+    },
+    {
+      "drug_id": "allopurinol",
+      "display_name": "Allopurinol",
+      "rxnorm_query": "allopurinol",
+      "openfda_generic_names": [
+        "ALLOPURINOL"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "别嘌醇"
+      ],
+      "category": "supportive"
+    },
+    {
+      "drug_id": "losartan",
+      "display_name": "Losartan",
+      "rxnorm_query": "losartan",
+      "openfda_generic_names": [
+        "LOSARTAN POTASSIUM"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "氯沙坦"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "valsartan",
+      "display_name": "Valsartan",
+      "rxnorm_query": "valsartan",
+      "openfda_generic_names": [
+        "VALSARTAN"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "缬沙坦"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "amlodipine",
+      "display_name": "Amlodipine",
+      "rxnorm_query": "amlodipine",
+      "openfda_generic_names": [
+        "AMLODIPINE BESYLATE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "氨氯地平"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "metoprolol",
+      "display_name": "Metoprolol",
+      "rxnorm_query": "metoprolol",
+      "openfda_generic_names": [
+        "METOPROLOL TARTRATE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "美托洛尔"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "carvedilol",
+      "display_name": "Carvedilol",
+      "rxnorm_query": "carvedilol",
+      "openfda_generic_names": [
+        "CARVEDILOL"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "卡维地洛"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "furosemide",
+      "display_name": "Furosemide",
+      "rxnorm_query": "furosemide",
+      "openfda_generic_names": [
+        "FUROSEMIDE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "呋塞米"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "hydrochlorothiazide",
+      "display_name": "Hydrochlorothiazide",
+      "rxnorm_query": "hydrochlorothiazide",
+      "openfda_generic_names": [
+        "HYDROCHLOROTHIAZIDE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "氢氯噻嗪"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "rosuvastatin",
+      "display_name": "Rosuvastatin",
+      "rxnorm_query": "rosuvastatin",
+      "openfda_generic_names": [
+        "ROSUVASTATIN CALCIUM"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "瑞舒伐他汀"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "empagliflozin",
+      "display_name": "Empagliflozin",
+      "rxnorm_query": "empagliflozin",
+      "openfda_generic_names": [
+        "EMPAGLIFLOZIN"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "恩格列净"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "dapagliflozin",
+      "display_name": "Dapagliflozin",
+      "rxnorm_query": "dapagliflozin",
+      "openfda_generic_names": [
+        "DAPAGLIFLOZIN"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "达格列净"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "sitagliptin",
+      "display_name": "Sitagliptin",
+      "rxnorm_query": "sitagliptin",
+      "openfda_generic_names": [
+        "SITAGLIPTIN PHOSPHATE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "西格列汀"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "semaglutide",
+      "display_name": "Semaglutide",
+      "rxnorm_query": "semaglutide",
+      "openfda_generic_names": [
+        "SEMAGLUTIDE"
+      ],
+      "route_preferences": [
+        "SUBCUTANEOUS"
+      ],
+      "aliases": [
+        "司美格鲁肽"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "levothyroxine",
+      "display_name": "Levothyroxine",
+      "rxnorm_query": "levothyroxine",
+      "openfda_generic_names": [
+        "LEVOTHYROXINE SODIUM"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "左甲状腺素"
+      ],
+      "category": "cardiometabolic"
+    },
+    {
+      "drug_id": "dabigatran",
+      "display_name": "Dabigatran",
+      "rxnorm_query": "dabigatran",
+      "openfda_generic_names": [
+        "DABIGATRAN ETEXILATE MESYLATE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "达比加群"
+      ],
+      "category": "antithrombotic"
+    },
+    {
+      "drug_id": "edoxaban",
+      "display_name": "Edoxaban",
+      "rxnorm_query": "edoxaban",
+      "openfda_generic_names": [
+        "EDOXABAN TOSYLATE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "艾多沙班"
+      ],
+      "category": "antithrombotic"
+    },
+    {
+      "drug_id": "enoxaparin",
+      "display_name": "Enoxaparin",
+      "rxnorm_query": "enoxaparin",
+      "openfda_generic_names": [
+        "ENOXAPARIN SODIUM"
+      ],
+      "route_preferences": [
+        "SUBCUTANEOUS"
+      ],
+      "aliases": [
+        "依诺肝素"
+      ],
+      "category": "antithrombotic"
+    },
+    {
+      "drug_id": "ticagrelor",
+      "display_name": "Ticagrelor",
+      "rxnorm_query": "ticagrelor",
+      "openfda_generic_names": [
+        "TICAGRELOR"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "替格瑞洛"
+      ],
+      "category": "antithrombotic"
+    },
+    {
+      "drug_id": "ibuprofen",
+      "display_name": "Ibuprofen",
+      "rxnorm_query": "ibuprofen",
+      "openfda_generic_names": [
+        "IBUPROFEN"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "布洛芬"
+      ],
+      "category": "analgesic"
+    },
+    {
+      "drug_id": "naproxen",
+      "display_name": "Naproxen",
+      "rxnorm_query": "naproxen",
+      "openfda_generic_names": [
+        "NAPROXEN"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "萘普生"
+      ],
+      "category": "analgesic"
+    },
+    {
+      "drug_id": "celecoxib",
+      "display_name": "Celecoxib",
+      "rxnorm_query": "celecoxib",
+      "openfda_generic_names": [
+        "CELECOXIB"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "塞来昔布"
+      ],
+      "category": "analgesic"
+    },
+    {
+      "drug_id": "morphine",
+      "display_name": "Morphine",
+      "rxnorm_query": "morphine",
+      "openfda_generic_names": [
+        "MORPHINE SULFATE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "吗啡"
+      ],
+      "category": "analgesic"
+    },
+    {
+      "drug_id": "oxycodone",
+      "display_name": "Oxycodone",
+      "rxnorm_query": "oxycodone",
+      "openfda_generic_names": [
+        "OXYCODONE HYDROCHLORIDE"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "羟考酮"
+      ],
+      "category": "analgesic"
+    },
+    {
+      "drug_id": "gabapentin",
+      "display_name": "Gabapentin",
+      "rxnorm_query": "gabapentin",
+      "openfda_generic_names": [
+        "GABAPENTIN"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "加巴喷丁"
+      ],
+      "category": "analgesic"
+    },
+    {
+      "drug_id": "pregabalin",
+      "display_name": "Pregabalin",
+      "rxnorm_query": "pregabalin",
+      "openfda_generic_names": [
+        "PREGABALIN"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "普瑞巴林"
+      ],
+      "category": "analgesic"
+    },
+    {
+      "drug_id": "lorazepam",
+      "display_name": "Lorazepam",
+      "rxnorm_query": "lorazepam",
+      "openfda_generic_names": [
+        "LORAZEPAM"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "劳拉西泮"
+      ],
+      "category": "neuropsychiatric"
+    },
+    {
+      "drug_id": "valproic_acid",
+      "display_name": "Valproic Acid",
+      "rxnorm_query": "valproic acid",
+      "openfda_generic_names": [
+        "VALPROIC ACID"
+      ],
+      "route_preferences": [
+        "ORAL"
+      ],
+      "aliases": [
+        "丙戊酸"
+      ],
+      "category": "neuropsychiatric"
+    }
+  ]
+}

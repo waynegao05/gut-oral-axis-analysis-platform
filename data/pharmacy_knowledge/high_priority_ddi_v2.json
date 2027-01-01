@@ -1,0 +1,1748 @@
+{
+  "schema_version": "2.0",
+  "dataset_id": "goa_label_backed_ddi_v2",
+  "published_date": "2012-04-26",
+  "last_reviewed": "2026-07-18",
+  "scope_note": "Historical ONC subset plus individually verified SPL rules.",
+  "source": {
+    "source_id": "ONC_HIGH_PRIORITY_DDI_2012",
+    "title": "High-priority drug-drug interactions for use in electronic health records",
+    "doi": "10.1136/amiajnl-2011-000612",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3422823/",
+    "attribution_note": "Drug and class memberships were normalized from the published accepted-interaction table. Narrative text is not reproduced."
+  },
+  "screening_contract": {
+    "severity": "rule_specific_not_blanket_contraindication",
+    "negative_result_excludes_other_interactions": false,
+    "requires_current_label_and_clinician_review": true,
+    "allows_automatic_medication_change": false
+  },
+  "drug_groups": [
+    {
+      "group_id": "amphetamine_derivatives",
+      "members": [
+        "dexmethylphenidate",
+        "dextroamphetamine",
+        "methylphenidate",
+        "lisdexamfetamine",
+        "methamphetamine",
+        "phendimetrazine",
+        "pseudoephedrine",
+        "amphetamine",
+        "benzphetamine",
+        "diethylpropion",
+        "phentermine",
+        "atomoxetine"
+      ]
+    },
+    {
+      "group_id": "maoi_consensus",
+      "members": [
+        "tranylcypromine",
+        "phenelzine",
+        "isocarboxazid",
+        "procarbazine",
+        "selegiline"
+      ]
+    },
+    {
+      "group_id": "atazanavir",
+      "members": [
+        "atazanavir"
+      ]
+    },
+    {
+      "group_id": "proton_pump_inhibitors",
+      "members": [
+        "omeprazole",
+        "lansoprazole",
+        "pantoprazole",
+        "rabeprazole",
+        "esomeprazole",
+        "dexlansoprazole"
+      ]
+    },
+    {
+      "group_id": "febuxostat",
+      "members": [
+        "febuxostat"
+      ]
+    },
+    {
+      "group_id": "thiopurines",
+      "members": [
+        "azathioprine",
+        "mercaptopurine"
+      ]
+    },
+    {
+      "group_id": "serotonergic_antidepressants_consensus",
+      "members": [
+        "fluoxetine",
+        "paroxetine",
+        "citalopram",
+        "escitalopram",
+        "sertraline",
+        "fluvoxamine",
+        "duloxetine",
+        "nefazodone",
+        "desvenlafaxine",
+        "milnacipran",
+        "venlafaxine"
+      ]
+    },
+    {
+      "group_id": "irinotecan",
+      "members": [
+        "irinotecan"
+      ]
+    },
+    {
+      "group_id": "cyp3a4_inhibitors_consensus",
+      "members": [
+        "ritonavir",
+        "nelfinavir",
+        "atazanavir",
+        "indinavir",
+        "saquinavir",
+        "amprenavir",
+        "darunavir",
+        "lopinavir",
+        "tipranavir",
+        "fosamprenavir",
+        "clarithromycin",
+        "erythromycin",
+        "telithromycin",
+        "amiodarone",
+        "verapamil",
+        "diltiazem",
+        "ketoconazole",
+        "itraconazole",
+        "fluconazole",
+        "voriconazole",
+        "nefazodone",
+        "aprepitant",
+        "cimetidine"
+      ]
+    },
+    {
+      "group_id": "narcotic_analgesics_consensus",
+      "members": [
+        "meperidine",
+        "methadone",
+        "tapentadol",
+        "fentanyl",
+        "tramadol",
+        "dextromethorphan"
+      ]
+    },
+    {
+      "group_id": "tricyclic_antidepressants",
+      "members": [
+        "amitriptyline",
+        "nortriptyline",
+        "imipramine",
+        "desipramine",
+        "clomipramine",
+        "doxepin",
+        "trimipramine",
+        "protriptyline"
+      ]
+    },
+    {
+      "group_id": "ramelteon",
+      "members": [
+        "ramelteon"
+      ]
+    },
+    {
+      "group_id": "cyp1a2_inhibitors_ramelteon_consensus",
+      "members": [
+        "fluvoxamine",
+        "amiodarone",
+        "ticlopidine",
+        "ciprofloxacin"
+      ]
+    },
+    {
+      "group_id": "strong_cyp3a4_inducers_consensus",
+      "members": [
+        "bosentan",
+        "rifapentine",
+        "carbamazepine",
+        "rifabutin",
+        "rifampin",
+        "st johns wort",
+        "st. john's wort"
+      ]
+    },
+    {
+      "group_id": "protease_inhibitors_consensus",
+      "members": [
+        "ritonavir",
+        "amprenavir",
+        "atazanavir",
+        "darunavir",
+        "fosamprenavir",
+        "indinavir",
+        "lopinavir",
+        "nelfinavir",
+        "saquinavir",
+        "tipranavir"
+      ]
+    },
+    {
+      "group_id": "simvastatin_lovastatin",
+      "members": [
+        "simvastatin",
+        "lovastatin"
+      ]
+    },
+    {
+      "group_id": "cyp3a4_inhibitors_ergot_consensus",
+      "members": [
+        "indinavir",
+        "saquinavir",
+        "tipranavir",
+        "ritonavir",
+        "nelfinavir",
+        "atazanavir",
+        "amprenavir",
+        "darunavir",
+        "lopinavir",
+        "clarithromycin",
+        "erythromycin",
+        "telithromycin",
+        "ketoconazole",
+        "itraconazole",
+        "voriconazole"
+      ]
+    },
+    {
+      "group_id": "ergot_alkaloids",
+      "members": [
+        "ergotamine",
+        "methylergonovine",
+        "dihydroergotamine",
+        "ergonovine"
+      ]
+    },
+    {
+      "group_id": "tizanidine",
+      "members": [
+        "tizanidine"
+      ]
+    },
+    {
+      "group_id": "cyp1a2_inhibitors_tizanidine_consensus",
+      "members": [
+        "ciprofloxacin",
+        "fluvoxamine",
+        "mexiletine",
+        "propafenone",
+        "zileuton",
+        "amiodarone",
+        "ticlopidine"
+      ]
+    },
+    {
+      "group_id": "tranylcypromine",
+      "members": [
+        "tranylcypromine"
+      ]
+    },
+    {
+      "group_id": "procarbazine",
+      "members": [
+        "procarbazine"
+      ]
+    },
+    {
+      "group_id": "selected_triptans",
+      "members": [
+        "sumatriptan",
+        "zolmitriptan",
+        "rizatriptan"
+      ]
+    },
+    {
+      "group_id": "maoi_triptan_consensus",
+      "members": [
+        "tranylcypromine",
+        "phenelzine",
+        "isocarboxazid",
+        "moclobemide",
+        "methylene blue"
+      ]
+    },
+    {
+      "group_id": "label_v2_apixaban_inhibitors_left",
+      "members": [
+        "apixaban"
+      ]
+    },
+    {
+      "group_id": "label_v2_apixaban_inhibitors_right",
+      "members": [
+        "itraconazole",
+        "ritonavir"
+      ]
+    },
+    {
+      "group_id": "label_v2_apixaban_inducers_left",
+      "members": [
+        "apixaban"
+      ]
+    },
+    {
+      "group_id": "label_v2_apixaban_inducers_right",
+      "members": [
+        "rifampin",
+        "carbamazepine",
+        "phenytoin"
+      ]
+    },
+    {
+      "group_id": "label_v2_apixaban_antiplatelets_left",
+      "members": [
+        "apixaban"
+      ]
+    },
+    {
+      "group_id": "label_v2_apixaban_antiplatelets_right",
+      "members": [
+        "aspirin",
+        "clopidogrel"
+      ]
+    },
+    {
+      "group_id": "label_v2_rivaroxaban_ritonavir_left",
+      "members": [
+        "rivaroxaban"
+      ]
+    },
+    {
+      "group_id": "label_v2_rivaroxaban_ritonavir_right",
+      "members": [
+        "ritonavir"
+      ]
+    },
+    {
+      "group_id": "label_v2_rivaroxaban_inducers_left",
+      "members": [
+        "rivaroxaban"
+      ]
+    },
+    {
+      "group_id": "label_v2_rivaroxaban_inducers_right",
+      "members": [
+        "rifampin",
+        "carbamazepine",
+        "phenytoin"
+      ]
+    },
+    {
+      "group_id": "label_v2_clopidogrel_ppi_left",
+      "members": [
+        "clopidogrel"
+      ]
+    },
+    {
+      "group_id": "label_v2_clopidogrel_ppi_right",
+      "members": [
+        "omeprazole",
+        "esomeprazole"
+      ]
+    },
+    {
+      "group_id": "label_v2_clopidogrel_warfarin_left",
+      "members": [
+        "clopidogrel"
+      ]
+    },
+    {
+      "group_id": "label_v2_clopidogrel_warfarin_right",
+      "members": [
+        "warfarin"
+      ]
+    },
+    {
+      "group_id": "label_v2_spironolactone_potassium_left",
+      "members": [
+        "spironolactone"
+      ]
+    },
+    {
+      "group_id": "label_v2_spironolactone_potassium_right",
+      "members": [
+        "potassium_chloride"
+      ]
+    },
+    {
+      "group_id": "label_v2_meropenem_valproate_left",
+      "members": [
+        "meropenem"
+      ]
+    },
+    {
+      "group_id": "label_v2_meropenem_valproate_right",
+      "members": [
+        "valproic_acid"
+      ]
+    },
+    {
+      "group_id": "label_v2_capecitabine_warfarin_left",
+      "members": [
+        "capecitabine"
+      ]
+    },
+    {
+      "group_id": "label_v2_capecitabine_warfarin_right",
+      "members": [
+        "warfarin"
+      ]
+    },
+    {
+      "group_id": "label_v2_capecitabine_phenytoin_left",
+      "members": [
+        "capecitabine"
+      ]
+    },
+    {
+      "group_id": "label_v2_capecitabine_phenytoin_right",
+      "members": [
+        "phenytoin"
+      ]
+    },
+    {
+      "group_id": "label_v2_capecitabine_allopurinol_left",
+      "members": [
+        "capecitabine"
+      ]
+    },
+    {
+      "group_id": "label_v2_capecitabine_allopurinol_right",
+      "members": [
+        "allopurinol"
+      ]
+    },
+    {
+      "group_id": "label_v2_fluorouracil_warfarin_left",
+      "members": [
+        "fluorouracil"
+      ]
+    },
+    {
+      "group_id": "label_v2_fluorouracil_warfarin_right",
+      "members": [
+        "warfarin"
+      ]
+    },
+    {
+      "group_id": "label_v2_venetoclax_posaconazole_left",
+      "members": [
+        "venetoclax"
+      ]
+    },
+    {
+      "group_id": "label_v2_venetoclax_posaconazole_right",
+      "members": [
+        "posaconazole"
+      ]
+    },
+    {
+      "group_id": "label_v2_venetoclax_warfarin_left",
+      "members": [
+        "venetoclax"
+      ]
+    },
+    {
+      "group_id": "label_v2_venetoclax_warfarin_right",
+      "members": [
+        "warfarin"
+      ]
+    },
+    {
+      "group_id": "label_v2_ibrutinib_azoles_left",
+      "members": [
+        "ibrutinib"
+      ]
+    },
+    {
+      "group_id": "label_v2_ibrutinib_azoles_right",
+      "members": [
+        "posaconazole",
+        "voriconazole"
+      ]
+    },
+    {
+      "group_id": "label_v2_palbociclib_inhibitors_left",
+      "members": [
+        "palbociclib"
+      ]
+    },
+    {
+      "group_id": "label_v2_palbociclib_inhibitors_right",
+      "members": [
+        "clarithromycin",
+        "itraconazole",
+        "posaconazole",
+        "ritonavir",
+        "voriconazole"
+      ]
+    },
+    {
+      "group_id": "label_v2_palbociclib_inducers_left",
+      "members": [
+        "palbociclib"
+      ]
+    },
+    {
+      "group_id": "label_v2_palbociclib_inducers_right",
+      "members": [
+        "rifampin",
+        "phenytoin",
+        "carbamazepine"
+      ]
+    },
+    {
+      "group_id": "label_v2_palbociclib_calcineurin_left",
+      "members": [
+        "palbociclib"
+      ]
+    },
+    {
+      "group_id": "label_v2_palbociclib_calcineurin_right",
+      "members": [
+        "cyclosporine",
+        "tacrolimus"
+      ]
+    },
+    {
+      "group_id": "label_v2_aprepitant_dexamethasone_left",
+      "members": [
+        "aprepitant"
+      ]
+    },
+    {
+      "group_id": "label_v2_aprepitant_dexamethasone_right",
+      "members": [
+        "dexamethasone"
+      ]
+    },
+    {
+      "group_id": "label_v2_aprepitant_warfarin_left",
+      "members": [
+        "aprepitant"
+      ]
+    },
+    {
+      "group_id": "label_v2_aprepitant_warfarin_right",
+      "members": [
+        "warfarin"
+      ]
+    },
+    {
+      "group_id": "label_v2_allopurinol_thiopurines_left",
+      "members": [
+        "allopurinol"
+      ]
+    },
+    {
+      "group_id": "label_v2_allopurinol_thiopurines_right",
+      "members": [
+        "azathioprine",
+        "mercaptopurine"
+      ]
+    },
+    {
+      "group_id": "label_v2_dabigatran_rifampin_left",
+      "members": [
+        "dabigatran"
+      ]
+    },
+    {
+      "group_id": "label_v2_dabigatran_rifampin_right",
+      "members": [
+        "rifampin"
+      ]
+    },
+    {
+      "group_id": "label_v2_edoxaban_rifampin_left",
+      "members": [
+        "edoxaban"
+      ]
+    },
+    {
+      "group_id": "label_v2_edoxaban_rifampin_right",
+      "members": [
+        "rifampin"
+      ]
+    },
+    {
+      "group_id": "label_v2_ticagrelor_inhibitors_left",
+      "members": [
+        "ticagrelor"
+      ]
+    },
+    {
+      "group_id": "label_v2_ticagrelor_inhibitors_right",
+      "members": [
+        "itraconazole",
+        "voriconazole",
+        "clarithromycin",
+        "ritonavir",
+        "atazanavir"
+      ]
+    },
+    {
+      "group_id": "label_v2_ticagrelor_inducers_left",
+      "members": [
+        "ticagrelor"
+      ]
+    },
+    {
+      "group_id": "label_v2_ticagrelor_inducers_right",
+      "members": [
+        "rifampin",
+        "phenytoin",
+        "carbamazepine"
+      ]
+    },
+    {
+      "group_id": "label_v2_ticagrelor_rosuvastatin_left",
+      "members": [
+        "ticagrelor"
+      ]
+    },
+    {
+      "group_id": "label_v2_ticagrelor_rosuvastatin_right",
+      "members": [
+        "rosuvastatin"
+      ]
+    },
+    {
+      "group_id": "label_v2_gabapentin_opioids_left",
+      "members": [
+        "gabapentin"
+      ]
+    },
+    {
+      "group_id": "label_v2_gabapentin_opioids_right",
+      "members": [
+        "morphine",
+        "oxycodone"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "rule_id": "onc_ddi_03_amphetamine_maoi",
+      "source_number": 3,
+      "left_group_id": "amphetamine_derivatives",
+      "right_group_id": "maoi_consensus",
+      "alert_title_zh": "兴奋剂类与单胺氧化酶抑制剂高危组合",
+      "screening_supported": true
+    },
+    {
+      "rule_id": "onc_ddi_04_atazanavir_ppi",
+      "source_number": 4,
+      "left_group_id": "atazanavir",
+      "right_group_id": "proton_pump_inhibitors",
+      "alert_title_zh": "阿扎那韦与质子泵抑制剂高危组合",
+      "screening_supported": true
+    },
+    {
+      "rule_id": "onc_ddi_06_febuxostat_thiopurine",
+      "source_number": 6,
+      "left_group_id": "febuxostat",
+      "right_group_id": "thiopurines",
+      "alert_title_zh": "非布司他与硫嘌呤类高危组合",
+      "screening_supported": true
+    },
+    {
+      "rule_id": "onc_ddi_08_antidepressant_maoi",
+      "source_number": 8,
+      "left_group_id": "serotonergic_antidepressants_consensus",
+      "right_group_id": "maoi_consensus",
+      "alert_title_zh": "血清素能抗抑郁药与单胺氧化酶抑制剂高危组合",
+      "screening_supported": true
+    },
+    {
+      "rule_id": "onc_ddi_11_irinotecan_cyp3a4_inhibitor",
+      "source_number": 11,
+      "left_group_id": "irinotecan",
+      "right_group_id": "cyp3a4_inhibitors_consensus",
+      "alert_title_zh": "伊立替康与 CYP3A4 抑制剂高危组合",
+      "screening_supported": true
+    },
+    {
+      "rule_id": "onc_ddi_16_opioid_maoi",
+      "source_number": 16,
+      "left_group_id": "narcotic_analgesics_consensus",
+      "right_group_id": "maoi_consensus",
+      "alert_title_zh": "部分阿片类药物与单胺氧化酶抑制剂高危组合",
+      "screening_supported": true
+    },
+    {
+      "rule_id": "onc_ddi_20_tca_maoi",
+      "source_number": 20,
+      "left_group_id": "tricyclic_antidepressants",
+      "right_group_id": "maoi_consensus",
+      "alert_title_zh": "三环类抗抑郁药与单胺氧化酶抑制剂高危组合",
+      "screening_supported": true
+    },
+    {
+      "rule_id": "onc_ddi_21_qt_qt",
+      "source_number": 21,
+      "left_group_id": null,
+      "right_group_id": null,
+      "alert_title_zh": "高危 QT 延长药物联用",
+      "screening_supported": false,
+      "unsupported_reason": "The source delegates membership to an external QT-risk list whose current complete membership is not redistributed in this project."
+    },
+    {
+      "rule_id": "onc_ddi_22_ramelteon_cyp1a2_inhibitor",
+      "source_number": 22,
+      "left_group_id": "ramelteon",
+      "right_group_id": "cyp1a2_inhibitors_ramelteon_consensus",
+      "alert_title_zh": "雷美替胺与部分 CYP1A2 抑制剂高危组合",
+      "screening_supported": true
+    },
+    {
+      "rule_id": "onc_ddi_23_cyp3a4_inducer_protease_inhibitor",
+      "source_number": 23,
+      "left_group_id": "strong_cyp3a4_inducers_consensus",
+      "right_group_id": "protease_inhibitors_consensus",
+      "alert_title_zh": "强 CYP3A4 诱导剂与蛋白酶抑制剂高危组合",
+      "screening_supported": true
+    },
+    {
+      "rule_id": "onc_ddi_25_statins_cyp3a4_inhibitor",
+      "source_number": 25,
+      "left_group_id": "simvastatin_lovastatin",
+      "right_group_id": "cyp3a4_inhibitors_consensus",
+      "alert_title_zh": "辛伐他汀或洛伐他汀与 CYP3A4 抑制剂高危组合",
+      "screening_supported": true
+    },
+    {
+      "rule_id": "onc_ddi_27_cyp3a4_inhibitor_ergot",
+      "source_number": 27,
+      "left_group_id": "cyp3a4_inhibitors_ergot_consensus",
+      "right_group_id": "ergot_alkaloids",
+      "alert_title_zh": "部分 CYP3A4 抑制剂与麦角生物碱高危组合",
+      "screening_supported": true
+    },
+    {
+      "rule_id": "onc_ddi_28_tizanidine_cyp1a2_inhibitor",
+      "source_number": 28,
+      "left_group_id": "tizanidine",
+      "right_group_id": "cyp1a2_inhibitors_tizanidine_consensus",
+      "alert_title_zh": "替扎尼定与部分 CYP1A2 抑制剂高危组合",
+      "screening_supported": true
+    },
+    {
+      "rule_id": "onc_ddi_30_tranylcypromine_procarbazine",
+      "source_number": 30,
+      "left_group_id": "tranylcypromine",
+      "right_group_id": "procarbazine",
+      "alert_title_zh": "反苯环丙胺与丙卡巴肼高危组合",
+      "screening_supported": true
+    },
+    {
+      "rule_id": "onc_ddi_31_triptan_maoi",
+      "source_number": 31,
+      "left_group_id": "selected_triptans",
+      "right_group_id": "maoi_triptan_consensus",
+      "alert_title_zh": "部分曲普坦类与单胺氧化酶抑制剂高危组合",
+      "screening_supported": true
+    },
+    {
+      "rule_id": "label_v2_apixaban_inhibitors",
+      "source_number": 101,
+      "alert_title_zh": "阿哌沙班与指定代谢抑制药：出血风险需要专业复核",
+      "clinical_category": "context_dependent_review",
+      "severity": "high_priority_label_review",
+      "mechanism_category": "cyp3a_pgp_inhibition",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "clinical_context_required": [
+        "current_apixaban_regimen",
+        "age",
+        "renal_function",
+        "bleeding_risk"
+      ],
+      "action_zh": "请医生或药师核对实际方案、肾功能及出血表现；说明书处理取决于现用方案，不是所有情况都属禁忌。不要自行停药或调整剂量。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_apixaban_inhibitors_left",
+      "right_group_id": "label_v2_apixaban_inhibitors_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "apixaban",
+        "section": "drug_interactions",
+        "excerpt": "Combined P-gp and strong CYP3A4 inhibitors increase blood levels of apixaban.",
+        "section_sha256": "d7460d646143b19061f7878d53e9869ce7c2da6dfc9bc1837788c84eb3b93e20",
+        "record_sha256": "154a77be096cd5f8d2e03a00b86d5ec06cd693622c74749e262fe4e908471444",
+        "retrieved_at": "2026-10-01T16:38:25+00:00",
+        "set_id": "a454cd24-0c6d-46e8-b1e4-197388606175",
+        "spl_version": "38",
+        "effective_time": "20260424",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a454cd24-0c6d-46e8-b1e4-197388606175",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22APIXABAN%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_apixaban_inducers",
+      "source_number": 102,
+      "alert_title_zh": "阿哌沙班与指定酶诱导药：可能降低抗凝作用",
+      "clinical_category": "avoid_combination",
+      "severity": "high_priority_label_review",
+      "mechanism_category": "cyp3a_pgp_induction",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "说明书建议避免这一组合。请开药医生或药师核对血栓风险及完整方案，由专业人员决定处理；不要自行停药或换药。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_apixaban_inducers_left",
+      "right_group_id": "label_v2_apixaban_inducers_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "apixaban",
+        "section": "drug_interactions",
+        "excerpt": "Avoid concomitant use of ELIQUIS with combined P-gp and strong CYP3A4 inducers",
+        "section_sha256": "d7460d646143b19061f7878d53e9869ce7c2da6dfc9bc1837788c84eb3b93e20",
+        "record_sha256": "154a77be096cd5f8d2e03a00b86d5ec06cd693622c74749e262fe4e908471444",
+        "retrieved_at": "2026-10-01T16:38:25+00:00",
+        "set_id": "a454cd24-0c6d-46e8-b1e4-197388606175",
+        "spl_version": "38",
+        "effective_time": "20260424",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a454cd24-0c6d-46e8-b1e4-197388606175",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22APIXABAN%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_apixaban_antiplatelets",
+      "source_number": 103,
+      "alert_title_zh": "阿哌沙班合用指定抗血小板药：需要复核出血风险",
+      "clinical_category": "monitoring_required",
+      "severity": "label_monitoring_review",
+      "mechanism_category": "additive_bleeding",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "请医生或药师核对联合治疗目的、既往出血和当前监测安排。这是出血风险提示，不代表所有联合治疗都被禁止；不要自行改药。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_apixaban_antiplatelets_left",
+      "right_group_id": "label_v2_apixaban_antiplatelets_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "apixaban",
+        "section": "drug_interactions",
+        "excerpt": "Coadministration of antiplatelet agents, fibrinolytics, heparin, aspirin, and chronic NSAID use increases the risk of bleeding.",
+        "section_sha256": "d7460d646143b19061f7878d53e9869ce7c2da6dfc9bc1837788c84eb3b93e20",
+        "record_sha256": "154a77be096cd5f8d2e03a00b86d5ec06cd693622c74749e262fe4e908471444",
+        "retrieved_at": "2026-10-01T16:38:25+00:00",
+        "set_id": "a454cd24-0c6d-46e8-b1e4-197388606175",
+        "spl_version": "38",
+        "effective_time": "20260424",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a454cd24-0c6d-46e8-b1e4-197388606175",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22APIXABAN%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_rivaroxaban_ritonavir",
+      "source_number": 104,
+      "alert_title_zh": "利伐沙班与利托那韦：说明书建议避免联用",
+      "clinical_category": "avoid_combination",
+      "severity": "high_priority_label_review",
+      "mechanism_category": "cyp3a_pgp_inhibition",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "请医生或药师尽快核对利托那韦的全部来源，包括复方药，并复核出血风险和治疗方案；不要自行停药或调整剂量。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_rivaroxaban_ritonavir_left",
+      "right_group_id": "label_v2_rivaroxaban_ritonavir_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "rivaroxaban",
+        "section": "drug_interactions",
+        "excerpt": "Avoid concomitant administration of XARELTO with known combined P-gp and strong CYP3A inhibitors",
+        "section_sha256": "faa7b294506aa7b7f318d5902378932140c151b8913f3ac9276a0841554c16d3",
+        "record_sha256": "0964198e5cb7493394c861c6a94cf5c8fca5035e94f2b7eebcc8a5a78ab7d6bb",
+        "retrieved_at": "2026-10-01T16:38:38+00:00",
+        "set_id": "10db92f9-2300-4a80-836b-673e1ae91610",
+        "spl_version": "65",
+        "effective_time": "20260910",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=10db92f9-2300-4a80-836b-673e1ae91610",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22RIVAROXABAN%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_rivaroxaban_inducers",
+      "source_number": 105,
+      "alert_title_zh": "利伐沙班与指定酶诱导药：可能降低抗凝作用",
+      "clinical_category": "avoid_combination",
+      "severity": "high_priority_label_review",
+      "mechanism_category": "cyp3a_pgp_induction",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "说明书建议避免这一组合。请医生或药师复核完整治疗及血栓风险，不要自行停药、换药或改变剂量。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_rivaroxaban_inducers_left",
+      "right_group_id": "label_v2_rivaroxaban_inducers_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "rivaroxaban",
+        "section": "drug_interactions",
+        "excerpt": "Avoid concomitant use of XARELTO with drugs that are combined P-gp and strong CYP3A inducers",
+        "section_sha256": "faa7b294506aa7b7f318d5902378932140c151b8913f3ac9276a0841554c16d3",
+        "record_sha256": "0964198e5cb7493394c861c6a94cf5c8fca5035e94f2b7eebcc8a5a78ab7d6bb",
+        "retrieved_at": "2026-10-01T16:38:38+00:00",
+        "set_id": "10db92f9-2300-4a80-836b-673e1ae91610",
+        "spl_version": "65",
+        "effective_time": "20260910",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=10db92f9-2300-4a80-836b-673e1ae91610",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22RIVAROXABAN%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_clopidogrel_ppi",
+      "source_number": 106,
+      "alert_title_zh": "氯吡格雷与奥美拉唑或埃索美拉唑：抗血小板作用可能降低",
+      "clinical_category": "avoid_combination",
+      "severity": "high_priority_label_review",
+      "mechanism_category": "cyp2c19_inhibition",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "请医生或药师核对抑酸治疗目的及抗血小板方案；本规则只针对列出的两种抑酸药，不能外推为全部同类药禁用。不要自行换药。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_clopidogrel_ppi_left",
+      "right_group_id": "label_v2_clopidogrel_ppi_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "clopidogrel",
+        "section": "drug_interactions",
+        "excerpt": "Avoid concomitant use of clopidogrel tablets with omeprazole or esomeprazole.",
+        "section_sha256": "2ecaef8b980ef2f1f25702ddff4b1fa1f3a3afd980ddf924223a9ae7cd0b595f",
+        "record_sha256": "d18a04a94f0e54bbec9ab46df3c2946cb1f95dc32b9903b748bb938abafafd19",
+        "retrieved_at": "2026-10-01T16:38:49+00:00",
+        "set_id": "669f0bc6-f173-484d-8efe-c006683b25d1",
+        "spl_version": "3",
+        "effective_time": "20260909",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=669f0bc6-f173-484d-8efe-c006683b25d1",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22CLOPIDOGREL+BISULFATE%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_clopidogrel_warfarin",
+      "source_number": 107,
+      "alert_title_zh": "氯吡格雷与华法林：需要复核叠加出血风险",
+      "clinical_category": "monitoring_required",
+      "severity": "label_monitoring_review",
+      "mechanism_category": "additive_bleeding",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "请医生或药师核对联合用药的明确目的、出血表现及凝血监测记录；这不是一律禁用的结论，不要自行停药。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_clopidogrel_warfarin_left",
+      "right_group_id": "label_v2_clopidogrel_warfarin_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "clopidogrel",
+        "section": "drug_interactions",
+        "excerpt": "coadministration of clopidogrel tablets with warfarin increases the risk of bleeding because of independent effects on hemostasis.",
+        "section_sha256": "2ecaef8b980ef2f1f25702ddff4b1fa1f3a3afd980ddf924223a9ae7cd0b595f",
+        "record_sha256": "d18a04a94f0e54bbec9ab46df3c2946cb1f95dc32b9903b748bb938abafafd19",
+        "retrieved_at": "2026-10-01T16:38:49+00:00",
+        "set_id": "669f0bc6-f173-484d-8efe-c006683b25d1",
+        "spl_version": "3",
+        "effective_time": "20260909",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=669f0bc6-f173-484d-8efe-c006683b25d1",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22CLOPIDOGREL+BISULFATE%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_spironolactone_potassium",
+      "source_number": 108,
+      "alert_title_zh": "螺内酯与补钾药：需要复核血钾升高风险",
+      "clinical_category": "monitoring_required",
+      "severity": "label_monitoring_review",
+      "mechanism_category": "hyperkalemia",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL",
+          "INTRAVENOUS"
+        ]
+      },
+      "action_zh": "请医生或药师核对补钾目的、近期血钾和肾功能结果，以及其他影响血钾的药物；不要自行停用补钾药或利尿剂。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_spironolactone_potassium_left",
+      "right_group_id": "label_v2_spironolactone_potassium_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "spironolactone",
+        "section": "drug_interactions",
+        "excerpt": "Concomitant administration of spironolactone with potassium supplementation or drugs that can increase potassium may lead to severe hyperkalemia.",
+        "section_sha256": "dd60d1fe8097c914e3c4e61c7f9d29ea61498a08dcc2474f8e4926dbae875210",
+        "record_sha256": "656c3d732b5f4c9f6c72c910d534ee614124a437c2966275f4eadebf013c19b3",
+        "retrieved_at": "2026-10-01T16:39:00+00:00",
+        "set_id": "8b76a904-6c99-485a-a05f-13a36c5f720c",
+        "spl_version": "5",
+        "effective_time": "20260915",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8b76a904-6c99-485a-a05f-13a36c5f720c",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22SPIRONOLACTONE%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_meropenem_valproate",
+      "source_number": 109,
+      "alert_title_zh": "美罗培南与丙戊酸：抗癫痫药浓度可能降低",
+      "clinical_category": "avoid_combination",
+      "severity": "high_priority_label_review",
+      "mechanism_category": "reduced_valproate_exposure",
+      "route_constraints": {
+        "left": [
+          "INTRAVENOUS"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "说明书通常不建议这一组合。请医生或药师核对癫痫控制情况和血药浓度监测，结合感染治疗目的复核方案；不要自行停药或加量。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_meropenem_valproate_left",
+      "right_group_id": "label_v2_meropenem_valproate_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "meropenem",
+        "section": "drug_interactions",
+        "excerpt": "The concomitant use of Meropenem for injection and valproic acid or divalproex sodium is generally not recommended.",
+        "section_sha256": "bafb71fa2ddcc345b929613604734da19103b6a217c2608755722e7e1f89507d",
+        "record_sha256": "1479e7cbd33099ec9f8ea11aca029f1e0b68662402a958164ecf86b34def871c",
+        "retrieved_at": "2026-10-01T16:42:46+00:00",
+        "set_id": "8a2a545e-b336-416a-be73-9e0a7ccf6177",
+        "spl_version": "3",
+        "effective_time": "20260826",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8a2a545e-b336-416a-be73-9e0a7ccf6177",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22MEROPENEM%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_capecitabine_warfarin",
+      "source_number": 110,
+      "alert_title_zh": "卡培他滨与华法林：说明书黑框警告涉及出血风险",
+      "clinical_category": "monitoring_required",
+      "severity": "high_priority_label_review",
+      "mechanism_category": "increased_anticoagulant_exposure",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "请肿瘤科医生和药师复核近期凝血指标、出血表现及治疗时间，并确认监测安排。黑框警告不等于一律禁用；不要自行停药或调整剂量。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_capecitabine_warfarin_left",
+      "right_group_id": "label_v2_capecitabine_warfarin_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "capecitabine",
+        "section": "boxed_warning",
+        "excerpt": "INCREASED RISK OF BLEEDING WITH CONCOMITANT USE OF VITAMIN K ANTAGONISTS",
+        "section_sha256": "e34c5b2a596ea4115e27e6aaf0afa4dabc1c0b4d340b5f1885b482c043eaa27f",
+        "record_sha256": "e0a1f177055a83c3de1e3317bc44eaf74bbcd4be9eeee98031286b72ae926f4b",
+        "retrieved_at": "2026-10-01T16:44:22+00:00",
+        "set_id": "0b59e98c-5b34-4b93-90f6-20526f4d4f88",
+        "spl_version": "2",
+        "effective_time": "20260721",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0b59e98c-5b34-4b93-90f6-20526f4d4f88",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22CAPECITABINE%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_capecitabine_phenytoin",
+      "source_number": 111,
+      "alert_title_zh": "卡培他滨与苯妥英：需要复核血药浓度和不良反应",
+      "clinical_category": "monitoring_required",
+      "severity": "label_monitoring_review",
+      "mechanism_category": "increased_phenytoin_exposure",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "请医生或药师核对苯妥英血药浓度及神经系统不适，确认后续监测安排；不要自行调整抗癫痫药或抗肿瘤药剂量。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_capecitabine_phenytoin_left",
+      "right_group_id": "label_v2_capecitabine_phenytoin_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "capecitabine",
+        "section": "drug_interactions",
+        "excerpt": "Closely monitor phenytoin levels",
+        "section_sha256": "bd0c672bfdc3f4f074c244f72b2af54aca7329b2e6e18dcfe6493298da1095e1",
+        "record_sha256": "e0a1f177055a83c3de1e3317bc44eaf74bbcd4be9eeee98031286b72ae926f4b",
+        "retrieved_at": "2026-10-01T16:44:22+00:00",
+        "set_id": "0b59e98c-5b34-4b93-90f6-20526f4d4f88",
+        "spl_version": "2",
+        "effective_time": "20260721",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0b59e98c-5b34-4b93-90f6-20526f4d4f88",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22CAPECITABINE%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_capecitabine_allopurinol",
+      "source_number": 112,
+      "alert_title_zh": "卡培他滨与别嘌醇：抗肿瘤作用可能降低",
+      "clinical_category": "avoid_combination",
+      "severity": "high_priority_label_review",
+      "mechanism_category": "reduced_active_metabolite_exposure",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "说明书建议避免这一组合。请肿瘤科医生或药师核对降尿酸目的及治疗方案，不要自行停药或换药。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_capecitabine_allopurinol_left",
+      "right_group_id": "label_v2_capecitabine_allopurinol_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "capecitabine",
+        "section": "drug_interactions",
+        "excerpt": "Avoid concomitant use of allopurinol with capecitabine.",
+        "section_sha256": "bd0c672bfdc3f4f074c244f72b2af54aca7329b2e6e18dcfe6493298da1095e1",
+        "record_sha256": "e0a1f177055a83c3de1e3317bc44eaf74bbcd4be9eeee98031286b72ae926f4b",
+        "retrieved_at": "2026-10-01T16:44:22+00:00",
+        "set_id": "0b59e98c-5b34-4b93-90f6-20526f4d4f88",
+        "spl_version": "2",
+        "effective_time": "20260721",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0b59e98c-5b34-4b93-90f6-20526f4d4f88",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22CAPECITABINE%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_fluorouracil_warfarin",
+      "source_number": 113,
+      "alert_title_zh": "静脉氟尿嘧啶与华法林：需要复核凝血变化",
+      "clinical_category": "monitoring_required",
+      "severity": "label_monitoring_review",
+      "mechanism_category": "increased_anticoagulant_effect",
+      "route_constraints": {
+        "left": [
+          "INTRAVENOUS"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "请医生或药师复核凝血结果和出血表现，并核对具体产品；本规则依据静脉制剂说明书，不直接用于外用氟尿嘧啶。不要自行改药。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_fluorouracil_warfarin_left",
+      "right_group_id": "label_v2_fluorouracil_warfarin_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "fluorouracil",
+        "section": "drug_interactions",
+        "excerpt": "Elevated coagulation times have been reported in patients taking fluorouracil concomitantly with warfarin.",
+        "section_sha256": "544bc7629b4991295d3ca8e8d0505c875a9cab226048121ebc6a5447bb6b2860",
+        "record_sha256": "c2158c49ab8cf6a04397c7441f49a063a20720e24a1d96be6ed6b6010fabed73",
+        "retrieved_at": "2026-10-01T16:44:32+00:00",
+        "set_id": "f0b60247-89ff-42b5-a55b-61980c282749",
+        "spl_version": "1",
+        "effective_time": "20260814",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f0b60247-89ff-42b5-a55b-61980c282749",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22FLUOROURACIL%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_venetoclax_posaconazole",
+      "source_number": 114,
+      "alert_title_zh": "维奈克拉与泊沙康唑：处理取决于疾病类型和治疗阶段",
+      "clinical_category": "context_dependent_review",
+      "severity": "high_priority_label_review",
+      "mechanism_category": "cyp3a_pgp_inhibition",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "clinical_context_required": [
+        "CLL_SLL_versus_AML",
+        "initiation_or_ramp_up_versus_maintenance",
+        "tumor_lysis_risk"
+      ],
+      "action_zh": "请血液科医生或药师先确认疾病类型及是否处于起始递增阶段。说明书对 CLL/SLL 起始递增阶段列为禁忌，其他情境处理不同；本系统不判断患者属于哪一情境，也不生成剂量或停药指令。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_venetoclax_posaconazole_left",
+      "right_group_id": "label_v2_venetoclax_posaconazole_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "venetoclax",
+        "section": "dosage_and_administration",
+        "excerpt": "Posaconazole CLL/SLL Contraindicated",
+        "section_sha256": "d4ef6f14b575c1ab70a4aa76a80a7d3d85f074c033d9a1c0d4d6287bda4fb540",
+        "record_sha256": "ff43de315ca785288782f585fa81e1a598a51b5512a3c5378174399ba2047e97",
+        "retrieved_at": "2026-10-01T16:47:01+00:00",
+        "set_id": "b118a40d-6b56-cee3-10f6-ded821a97018",
+        "spl_version": "283",
+        "effective_time": "20260520",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b118a40d-6b56-cee3-10f6-ded821a97018",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22VENETOCLAX%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_venetoclax_warfarin",
+      "source_number": 115,
+      "alert_title_zh": "维奈克拉与华法林：需要复核出血风险与凝血监测",
+      "clinical_category": "monitoring_required",
+      "severity": "label_monitoring_review",
+      "mechanism_category": "increased_warfarin_exposure",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "请医生或药师核对凝血监测结果和出血表现，确认联合治疗期间的复查安排；不要自行改变抗凝或抗肿瘤治疗。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_venetoclax_warfarin_left",
+      "right_group_id": "label_v2_venetoclax_warfarin_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "venetoclax",
+        "section": "drug_interactions",
+        "excerpt": "Monitor international normalized ratio (INR) more frequently in patients using warfarin concomitantly with VENCLEXTA.",
+        "section_sha256": "855feb53261cbf36ba0399cb5909357075303fa88bcac0dfcc60eaad5ab09b01",
+        "record_sha256": "ff43de315ca785288782f585fa81e1a598a51b5512a3c5378174399ba2047e97",
+        "retrieved_at": "2026-10-01T16:47:01+00:00",
+        "set_id": "b118a40d-6b56-cee3-10f6-ded821a97018",
+        "spl_version": "283",
+        "effective_time": "20260520",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b118a40d-6b56-cee3-10f6-ded821a97018",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22VENETOCLAX%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_ibrutinib_azoles",
+      "source_number": 116,
+      "alert_title_zh": "伊布替尼与指定唑类抗真菌药：需要核对具体治疗方案",
+      "clinical_category": "context_dependent_review",
+      "severity": "high_priority_label_review",
+      "mechanism_category": "cyp3a_inhibition",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "clinical_context_required": [
+        "indication",
+        "antifungal_formulation",
+        "current_regimen"
+      ],
+      "action_zh": "请医生或药师核对抗真菌药剂型、治疗目的及伊布替尼方案。说明书要求按情境处理，不是一概禁用；本系统不提供调整剂量或停药建议。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_ibrutinib_azoles_left",
+      "right_group_id": "label_v2_ibrutinib_azoles_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "ibrutinib",
+        "section": "drug_interactions",
+        "excerpt": "Dose modifications of IMBRUVICA are recommended when used concomitantly with posaconazole, voriconazole and moderate CYP3A inhibitors",
+        "section_sha256": "9e77b06cccd13564d3d2fa66c7c779fbd36faa4fcf7e7de22e1885590582bcd1",
+        "record_sha256": "bc0de8b72b5e42c090b1920517491f37b151737acaf6219f37141de190353011",
+        "retrieved_at": "2026-10-01T16:47:12+00:00",
+        "set_id": "0dfd0279-ff17-4ea9-89be-9803c71bab44",
+        "spl_version": "65",
+        "effective_time": "20251021",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0dfd0279-ff17-4ea9-89be-9803c71bab44",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22IBRUTINIB%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_palbociclib_inhibitors",
+      "source_number": 117,
+      "alert_title_zh": "哌柏西利与指定强酶抑制药：药物暴露可能增加",
+      "clinical_category": "avoid_combination",
+      "severity": "high_priority_label_review",
+      "mechanism_category": "cyp3a_inhibition",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "说明书建议避免与指定强酶抑制药联用。请肿瘤科医生或药师复核完整方案和毒性监测；确需联用时也应由专业人员决定，不要自行调整剂量。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_palbociclib_inhibitors_left",
+      "right_group_id": "label_v2_palbociclib_inhibitors_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "palbociclib",
+        "section": "drug_interactions",
+        "excerpt": "Avoid concomitant use of strong CYP3A inhibitors",
+        "section_sha256": "93d26eed8428bc42d7994170fa22968144fdb222014e0d0e740eded1bdd17958",
+        "record_sha256": "bfb43d2a7955483c45773722da004bd562135da1da0ca52227325cad15136263",
+        "retrieved_at": "2026-10-01T16:47:23+00:00",
+        "set_id": "89a142d5-7e61-48bf-9e77-e2cd124c4792",
+        "spl_version": "11",
+        "effective_time": "20260706",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=89a142d5-7e61-48bf-9e77-e2cd124c4792",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22PALBOCICLIB%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_palbociclib_inducers",
+      "source_number": 118,
+      "alert_title_zh": "哌柏西利与指定强酶诱导药：药物暴露可能降低",
+      "clinical_category": "avoid_combination",
+      "severity": "high_priority_label_review",
+      "mechanism_category": "cyp3a_induction",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "请肿瘤科医生或药师核对强酶诱导药的使用原因及治疗方案，说明书建议避免这一组合；不要自行停药或替换药物。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_palbociclib_inducers_left",
+      "right_group_id": "label_v2_palbociclib_inducers_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "palbociclib",
+        "section": "drug_interactions",
+        "excerpt": "Avoid concomitant use of strong CYP3A inducers",
+        "section_sha256": "93d26eed8428bc42d7994170fa22968144fdb222014e0d0e740eded1bdd17958",
+        "record_sha256": "bfb43d2a7955483c45773722da004bd562135da1da0ca52227325cad15136263",
+        "retrieved_at": "2026-10-01T16:47:23+00:00",
+        "set_id": "89a142d5-7e61-48bf-9e77-e2cd124c4792",
+        "spl_version": "11",
+        "effective_time": "20260706",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=89a142d5-7e61-48bf-9e77-e2cd124c4792",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22PALBOCICLIB%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_palbociclib_calcineurin",
+      "source_number": 119,
+      "alert_title_zh": "哌柏西利与指定免疫抑制剂：需要复核血药浓度",
+      "clinical_category": "context_dependent_review",
+      "severity": "high_priority_label_review",
+      "mechanism_category": "cyp3a_substrate_exposure",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "请医生或药师确认使用的是口服免疫抑制剂，并结合血药浓度、肝肾功能及原治疗目的复核方案；不要自行改变剂量。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_palbociclib_calcineurin_left",
+      "right_group_id": "label_v2_palbociclib_calcineurin_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "palbociclib",
+        "section": "drug_interactions",
+        "excerpt": "as IBRANCE may increase its exposure",
+        "section_sha256": "93d26eed8428bc42d7994170fa22968144fdb222014e0d0e740eded1bdd17958",
+        "record_sha256": "bfb43d2a7955483c45773722da004bd562135da1da0ca52227325cad15136263",
+        "retrieved_at": "2026-10-01T16:47:23+00:00",
+        "set_id": "89a142d5-7e61-48bf-9e77-e2cd124c4792",
+        "spl_version": "11",
+        "effective_time": "20260706",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=89a142d5-7e61-48bf-9e77-e2cd124c4792",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22PALBOCICLIB%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_aprepitant_dexamethasone",
+      "source_number": 120,
+      "alert_title_zh": "阿瑞匹坦与口服地塞米松：应复核已设计的止吐方案",
+      "clinical_category": "context_dependent_review",
+      "severity": "label_monitoring_review",
+      "mechanism_category": "regimen_dependent_cyp3a_inhibition",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "clinical_context_required": [
+        "aprepitant_regimen",
+        "existing_antiemetic_protocol"
+      ],
+      "action_zh": "这两种药可能按规范联合用于止吐，并非一律禁用。请医生或药师核对所用阿瑞匹坦方案及是否已考虑相互作用，不要自行改动地塞米松用法。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_aprepitant_dexamethasone_left",
+      "right_group_id": "label_v2_aprepitant_dexamethasone_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "aprepitant",
+        "section": "drug_interactions",
+        "excerpt": "Dexamethasone Clinical Impact Increased dexamethasone exposure",
+        "section_sha256": "c29a03090eea0543b00d6eb34b7274d778cd1617b156f4179161cbf5b7372fe8",
+        "record_sha256": "4e82c9f5943c6f0b1cedfb0a9cf17883a472875623121072c6f413d2d4558ad8",
+        "retrieved_at": "2026-10-01T16:49:14+00:00",
+        "set_id": "af9b6086-4bf2-472c-8740-4134eaaebace",
+        "spl_version": "9",
+        "effective_time": "20260611",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=af9b6086-4bf2-472c-8740-4134eaaebace",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22APREPITANT%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_aprepitant_warfarin",
+      "source_number": 121,
+      "alert_title_zh": "阿瑞匹坦与华法林：凝血指标可能发生变化",
+      "clinical_category": "monitoring_required",
+      "severity": "label_monitoring_review",
+      "mechanism_category": "cyp2c9_induction",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "请医生或药师结合化疗或止吐用药时间核对凝血监测安排及既往结果；不要自行增减华法林。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_aprepitant_warfarin_left",
+      "right_group_id": "label_v2_aprepitant_warfarin_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "aprepitant",
+        "section": "drug_interactions",
+        "excerpt": "Decreased warfarin exposure and decreased prothrombin time (INR)",
+        "section_sha256": "c29a03090eea0543b00d6eb34b7274d778cd1617b156f4179161cbf5b7372fe8",
+        "record_sha256": "4e82c9f5943c6f0b1cedfb0a9cf17883a472875623121072c6f413d2d4558ad8",
+        "retrieved_at": "2026-10-01T16:49:14+00:00",
+        "set_id": "af9b6086-4bf2-472c-8740-4134eaaebace",
+        "spl_version": "9",
+        "effective_time": "20260611",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=af9b6086-4bf2-472c-8740-4134eaaebace",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22APREPITANT%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_allopurinol_thiopurines",
+      "source_number": 122,
+      "alert_title_zh": "别嘌醇与硫嘌呤类药物：需要专业复核骨髓抑制风险",
+      "clinical_category": "context_dependent_review",
+      "severity": "high_priority_label_review",
+      "mechanism_category": "xanthine_oxidase_inhibition",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "请医生或药师确认是否属于已专门设计和监测的联合方案，核对血常规及药物暴露风险；不能把此提示当成一律禁忌，也不要自行停药或按网页调整剂量。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_allopurinol_thiopurines_left",
+      "right_group_id": "label_v2_allopurinol_thiopurines_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "allopurinol",
+        "section": "drug_interactions",
+        "excerpt": "Allopurinol inhibits xanthine oxidase mediated metabolism of mercaptopurine and azathioprine.",
+        "section_sha256": "7f3daa86a3bcb3952af435ca6fca6f13b69470a9a88e7f07abe0df7ca2d383bf",
+        "record_sha256": "c8e02a8eba763e5cf86cf030b3218f9b31114a519ff9ff3cfae7f2d031073fc9",
+        "retrieved_at": "2026-10-01T16:50:01+00:00",
+        "set_id": "8f50e91e-66a7-4fd4-888a-9f1986aa661c",
+        "spl_version": "3",
+        "effective_time": "20260910",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f50e91e-66a7-4fd4-888a-9f1986aa661c",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22ALLOPURINOL%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_dabigatran_rifampin",
+      "source_number": 123,
+      "alert_title_zh": "达比加群与利福平：抗凝药物暴露可能降低",
+      "clinical_category": "avoid_combination",
+      "severity": "high_priority_label_review",
+      "mechanism_category": "pgp_induction",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "说明书通常建议避免这一组合。请医生或药师结合抗凝目的、完整方案和肾功能复核；不要自行增量、停药或换药。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_dabigatran_rifampin_left",
+      "right_group_id": "label_v2_dabigatran_rifampin_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "dabigatran",
+        "section": "drug_interactions",
+        "excerpt": "reduces exposure to dabigatran and should generally be avoided",
+        "section_sha256": "63dd00bdd1814ea047bcf0ec3e1418a50314994e2192d2b05333276eaefb6143",
+        "record_sha256": "2483524f5be73f2b483de5a5ddc2a8263195826e0496d0c3706dc1ef6009d7af",
+        "retrieved_at": "2026-10-01T16:52:48+00:00",
+        "set_id": "ba74e3cd-b06f-4145-b284-5fd6b84ff3c9",
+        "spl_version": "48",
+        "effective_time": "20250625",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ba74e3cd-b06f-4145-b284-5fd6b84ff3c9",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22DABIGATRAN+ETEXILATE+MESYLATE%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_edoxaban_rifampin",
+      "source_number": 124,
+      "alert_title_zh": "艾多沙班与利福平：说明书建议避免联用",
+      "clinical_category": "avoid_combination",
+      "severity": "high_priority_label_review",
+      "mechanism_category": "pgp_induction",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "请医生或药师核对抗凝和抗感染治疗目的，结合当前说明书复核完整方案；不要自行停药、换药或改变剂量。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_edoxaban_rifampin_left",
+      "right_group_id": "label_v2_edoxaban_rifampin_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "edoxaban",
+        "section": "drug_interactions",
+        "excerpt": "Avoid the concomitant use of SAVAYSA with rifampin",
+        "section_sha256": "fd95e0f8fbabcef24bd8896966b295e347bcdefd05762181a5659ab58d868ba3",
+        "record_sha256": "4f463cead481d6d171138f9da56bfbe7e00895166548cceacc71cce883d43a26",
+        "retrieved_at": "2026-10-01T16:52:57+00:00",
+        "set_id": "e77d3400-56ad-11e3-949a-0800200c9a66",
+        "spl_version": "28",
+        "effective_time": "20250710",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e77d3400-56ad-11e3-949a-0800200c9a66",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22EDOXABAN+TOSYLATE%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_ticagrelor_inhibitors",
+      "source_number": 125,
+      "alert_title_zh": "替格瑞洛与指定强酶抑制药：不良反应风险可能增加",
+      "clinical_category": "avoid_combination",
+      "severity": "high_priority_label_review",
+      "mechanism_category": "cyp3a_inhibition",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "说明书建议避免这一组合。请医生或药师复核出血、呼吸不适及完整治疗方案；不要自行停药或调整剂量。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_ticagrelor_inhibitors_left",
+      "right_group_id": "label_v2_ticagrelor_inhibitors_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "ticagrelor",
+        "section": "drug_interactions",
+        "excerpt": "Avoid use of strong inhibitors of CYP3A",
+        "section_sha256": "9f89b60f10eaf3359689d960596af078ef3704a094f8aaa12b642a387ed9d329",
+        "record_sha256": "90e401927f3a192356b4e95d03753059d8e380428e6c19f994d72a4f515df604",
+        "retrieved_at": "2026-10-01T16:53:21+00:00",
+        "set_id": "557351f1-47b7-216d-e063-6394a90afb51",
+        "spl_version": "2",
+        "effective_time": "20260901",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=557351f1-47b7-216d-e063-6394a90afb51",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22TICAGRELOR%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_ticagrelor_inducers",
+      "source_number": 126,
+      "alert_title_zh": "替格瑞洛与指定强酶诱导药：抗血小板作用可能降低",
+      "clinical_category": "avoid_combination",
+      "severity": "high_priority_label_review",
+      "mechanism_category": "cyp3a_induction",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "请医生或药师核对抗血小板治疗目的及合用药物；说明书建议避免这一组合，不要自行改变治疗。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_ticagrelor_inducers_left",
+      "right_group_id": "label_v2_ticagrelor_inducers_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "ticagrelor",
+        "section": "drug_interactions",
+        "excerpt": "Avoid use with strong inducers of CYP3A",
+        "section_sha256": "9f89b60f10eaf3359689d960596af078ef3704a094f8aaa12b642a387ed9d329",
+        "record_sha256": "90e401927f3a192356b4e95d03753059d8e380428e6c19f994d72a4f515df604",
+        "retrieved_at": "2026-10-01T16:53:21+00:00",
+        "set_id": "557351f1-47b7-216d-e063-6394a90afb51",
+        "spl_version": "2",
+        "effective_time": "20260901",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=557351f1-47b7-216d-e063-6394a90afb51",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22TICAGRELOR%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_ticagrelor_rosuvastatin",
+      "source_number": 127,
+      "alert_title_zh": "替格瑞洛与瑞舒伐他汀：需要关注他汀相关不良反应",
+      "clinical_category": "monitoring_required",
+      "severity": "label_monitoring_review",
+      "mechanism_category": "bcrp_substrate_exposure",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "请医生或药师结合他汀相关不适、现用方案及肝肾功能复核监测需要；这是监测提示，不是一律禁用，不要自行停药或改量。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_ticagrelor_rosuvastatin_left",
+      "right_group_id": "label_v2_ticagrelor_rosuvastatin_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "ticagrelor",
+        "section": "drug_interactions",
+        "excerpt": "Rosuvastatin plasma concentrations may increase. Monitor for statin-related adverse effects.",
+        "section_sha256": "9f89b60f10eaf3359689d960596af078ef3704a094f8aaa12b642a387ed9d329",
+        "record_sha256": "90e401927f3a192356b4e95d03753059d8e380428e6c19f994d72a4f515df604",
+        "retrieved_at": "2026-10-01T16:53:21+00:00",
+        "set_id": "557351f1-47b7-216d-e063-6394a90afb51",
+        "spl_version": "2",
+        "effective_time": "20260901",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=557351f1-47b7-216d-e063-6394a90afb51",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22TICAGRELOR%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    },
+    {
+      "rule_id": "label_v2_gabapentin_opioids",
+      "source_number": 128,
+      "alert_title_zh": "加巴喷丁与指定阿片类镇痛药：需要关注呼吸抑制和过度镇静",
+      "clinical_category": "monitoring_required",
+      "severity": "high_priority_label_review",
+      "mechanism_category": "additive_cns_respiratory_depression",
+      "route_constraints": {
+        "left": [
+          "ORAL"
+        ],
+        "right": [
+          "ORAL"
+        ]
+      },
+      "action_zh": "请医生或药师核对镇痛目的、呼吸情况、嗜睡表现及其他镇静药物，确认观察和监测安排；不要自行停药或加减量。若已经出现明显呼吸困难或意识异常，应及时就医。",
+      "screening_supported": true,
+      "left_group_id": "label_v2_gabapentin_opioids_left",
+      "right_group_id": "label_v2_gabapentin_opioids_right",
+      "evidence": {
+        "source_id": "LABEL_BACKED_DDI_V2",
+        "drug_id": "gabapentin",
+        "section": "drug_interactions",
+        "excerpt": "Respiratory depression and sedation, sometimes resulting in death, have been reported following coadministration of gabapentin with opioids",
+        "section_sha256": "a7f054816ae907b1d590daf5a9bf44cfab9928d78b74f029495c54a35ac46c00",
+        "record_sha256": "620294e574dccbb149cca0482a5e35bbd7e831eff6de4548b6c0e95587c5433e",
+        "retrieved_at": "2026-10-01T16:54:31+00:00",
+        "set_id": "4a975ebe-ae0a-446a-8a3d-2ca325e28f93",
+        "spl_version": "2",
+        "effective_time": "20260911",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4a975ebe-ae0a-446a-8a3d-2ca325e28f93",
+        "query_url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact%3A%22GABAPENTIN%22+AND+openfda.product_type.exact%3A%22HUMAN+PRESCRIPTION+DRUG%22&sort=effective_time%3Adesc&limit=10"
+      }
+    }
+  ],
+  "generated_at": "2026-10-01T16:59:53+00:00",
+  "additional_source": {
+    "source_id": "LABEL_BACKED_DDI_V2",
+    "url": "https://open.fda.gov/apis/drug/label/",
+    "title": "Individually reviewed product-label interactions"
+  },
+  "rule_failures": [],
+  "coverage": {
+    "preserved_v1_rule_count": 15,
+    "new_label_backed_rule_count": 28,
+    "failure_count": 0
+  },
+  "rules_sha256": "7c148d64fb8290c859ff130ecfc453646be93067bdbeb015436c8a156db331d3",
+  "drug_groups_sha256": "94ae4512c1ca784b08267ec194f8fbb20b6539eb2fc9f350eaaff50ff66d696c"
+}

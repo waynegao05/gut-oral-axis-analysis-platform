@@ -1,0 +1,2385 @@
+{
+  "version": "3.0",
+  "checked_on": "2026-12-17",
+  "products": [
+    {
+      "drug_id": "chlorhexidine",
+      "name_zh": "葡萄糖酸氯己定含漱液",
+      "product": "CHLORHEXIDINE GLUCONATE 0.12% ORAL RINSE- chlorhexidine gluconate liquid",
+      "aliases": [
+        "氯己定",
+        "洗必泰",
+        "chlorhexidine gluconate"
+      ],
+      "category": "oral_care",
+      "route": "ORAL_RINSE",
+      "set_id": "1039435d-e249-4c25-9b26-deb8e0314a37",
+      "updated": "2026-09-01",
+      "review_prompt": "请核对是否为口腔含漱液，皮肤消毒液不在该产品范围内。",
+      "version": 1,
+      "effective_time": "20260901",
+      "xml_sha256": "ee50eda587a62ab7a1fb8c603c6083064a6ff6e28340d4e197f7e265ef229db7",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "CHLORHEXIDINE GLUCONATE"
+      ],
+      "retrieved_at": "2026-12-17T22:36:58+08:00"
+    },
+    {
+      "drug_id": "nystatin",
+      "name_zh": "制霉菌素",
+      "product": "NYSTATIN suspension",
+      "aliases": [
+        "制霉素"
+      ],
+      "category": "oral_care",
+      "route": "ORAL",
+      "set_id": "8211a0ef-98a8-4136-986c-23c306db1159",
+      "updated": "2026-10-09",
+      "review_prompt": "请核对是否为口服混悬液，明确实际使用部位和剂型。",
+      "version": 4,
+      "effective_time": "20261009",
+      "xml_sha256": "941ef2f3dfd249eb911327cdc1163b7a325164a860de507a244358af8d851c81",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "NYSTATIN"
+      ],
+      "retrieved_at": "2026-12-17T22:37:00+08:00"
+    },
+    {
+      "drug_id": "clotrimazole",
+      "name_zh": "克霉唑含片",
+      "product": "CLOTRIMAZOLE lozenge",
+      "aliases": [
+        "克霉唑"
+      ],
+      "category": "oral_care",
+      "route": "LOZENGE",
+      "set_id": "a0829286-e9fc-442c-82d1-8268e1110109",
+      "updated": "2008-10-03",
+      "review_prompt": "请核对是否为口腔含片，不能用此索引替代外用或其他剂型说明书。",
+      "version": 1,
+      "effective_time": "20081003",
+      "xml_sha256": "749581e0656c60c3711f2e78b6b9265404225741cf2a50944dbfe1c913d49160",
+      "routes": [
+        "ORAL",
+        "TOPICAL"
+      ],
+      "generic_names": [
+        "Clotrimazole"
+      ],
+      "retrieved_at": "2026-12-17T22:40:22+08:00"
+    },
+    {
+      "drug_id": "pilocarpine",
+      "name_zh": "毛果芸香碱",
+      "product": "PILOCARPINE HYDROCHLORIDE tablet",
+      "aliases": [
+        "匹鲁卡品"
+      ],
+      "category": "oral_care",
+      "route": "ORAL",
+      "set_id": "438cfaa3-b5f6-4d75-ac22-b0b4e07bb118",
+      "updated": "2025-10-03",
+      "review_prompt": "请核对是否为口服片剂；滴眼液不属于此条目。",
+      "version": 5,
+      "effective_time": "20251003",
+      "xml_sha256": "9b4588cd4c2f5eb48dc458bd2b86d075233fd3a616f9fc4ee5cfe3d64edf07db",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "pilocarpine hydrochloride"
+      ],
+      "retrieved_at": "2026-12-17T22:37:03+08:00"
+    },
+    {
+      "drug_id": "cevimeline",
+      "name_zh": "西维美林",
+      "product": "CEVIMELINE HYDROCHLORIDE capsule",
+      "aliases": [],
+      "category": "oral_care",
+      "route": "ORAL",
+      "set_id": "ca0409bc-2685-4ffd-b806-04898902a597",
+      "updated": "2025-07-14",
+      "review_prompt": "请核对口服胶囊的具体规格、使用目的与合用药。",
+      "version": 1,
+      "effective_time": "20250714",
+      "xml_sha256": "02eff9c72671fa82c95b089e31187abe2ef4c36b3effea7f973ceb1752d50123",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Cevimeline Hydrochloride"
+      ],
+      "retrieved_at": "2026-12-17T22:37:05+08:00"
+    },
+    {
+      "drug_id": "triamcinolone",
+      "name_zh": "曲安奈德口腔糊剂",
+      "product": "TRIAMCINOLONE ACETONIDE paste",
+      "aliases": [
+        "曲安奈德",
+        "triamcinolone acetonide"
+      ],
+      "category": "oral_care",
+      "route": "DENTAL",
+      "set_id": "b353c8b1-9088-4969-8199-37876f2461cc",
+      "updated": "2025-09-15",
+      "review_prompt": "请区分口腔糊剂、皮肤用制剂和注射剂；本条仅对应口腔糊剂。",
+      "version": 6,
+      "effective_time": "20250915",
+      "xml_sha256": "e4b6293a15f185f330a689f5043d4dd42d1812a24b2c3d6fe06bbf5c53ae7a96",
+      "routes": [
+        "DENTAL"
+      ],
+      "generic_names": [
+        "Triamcinolone Acetonide"
+      ],
+      "retrieved_at": "2026-12-17T22:37:08+08:00"
+    },
+    {
+      "drug_id": "lidocaine",
+      "name_zh": "利多卡因口腔黏稠液",
+      "product": "LIDOCAINE HYDROCHLORIDE solution",
+      "aliases": [
+        "利多卡因",
+        "lidocaine viscous"
+      ],
+      "category": "oral_care",
+      "route": "ORAL_TOPICAL",
+      "set_id": "adc4dd69-45f3-48fe-bf85-f014b384c38e",
+      "updated": "2026-11-27",
+      "review_prompt": "请确认是口腔局部用黏稠液，注明实际使用部位和其他含利多卡因的制剂。",
+      "version": 5,
+      "effective_time": "20261127",
+      "xml_sha256": "eaac21559a8698feb5f826be6a5d650646deb464cd362aec4066c99887466c24",
+      "routes": [
+        "ORAL",
+        "TOPICAL"
+      ],
+      "generic_names": [
+        "Lidocaine hydrochloride"
+      ],
+      "retrieved_at": "2026-12-17T22:37:12+08:00"
+    },
+    {
+      "drug_id": "sodium_fluoride",
+      "name_zh": "氟化钠牙用凝胶",
+      "product": "SODIUM FLUORIDE 1.1% GEL- sodium fluoride gel",
+      "aliases": [
+        "氟化钠"
+      ],
+      "category": "oral_care",
+      "route": "DENTAL",
+      "set_id": "1822c957-0bd6-4e86-a030-80e6e428063a",
+      "updated": "2026-09-08",
+      "review_prompt": "请带上包装，核对用在口腔的具体剂型、用法、使用时长及其他局部制剂。",
+      "version": 8,
+      "effective_time": "20260908",
+      "xml_sha256": "dffad00eb0962bff9028da784780f05719e4c3b8b13d89997ae815ff2e20f570",
+      "routes": [
+        "DENTAL"
+      ],
+      "generic_names": [
+        "Sodium Fluoride"
+      ],
+      "retrieved_at": "2026-12-17T22:37:14+08:00"
+    },
+    {
+      "drug_id": "miconazole",
+      "name_zh": "咪康唑颊黏膜片",
+      "product": "ORAVIG- miconazole tablet",
+      "aliases": [
+        "咪康唑",
+        "Oravig"
+      ],
+      "category": "oral_care",
+      "route": "BUCCAL",
+      "set_id": "dc2427ff-e566-4b48-b289-9e51c011250a",
+      "updated": "2026-01-08",
+      "review_prompt": "请核对是否为颊黏膜片；皮肤乳膏和其他剂型不能按此产品核对。请一并提供抗凝药清单。",
+      "version": 3,
+      "effective_time": "20260108",
+      "xml_sha256": "8c4489b8abaa16d0c0c9ba97ce22594f3a5cd31c41f28cb9c436cbb81ba3af38",
+      "routes": [
+        "BUCCAL"
+      ],
+      "generic_names": [
+        "Miconazole"
+      ],
+      "retrieved_at": "2026-12-17T22:40:24+08:00"
+    },
+    {
+      "drug_id": "benzocaine",
+      "name_zh": "苯佐卡因口腔凝胶",
+      "product": "ORAL PAIN RELIEF- benzocaine gel",
+      "aliases": [
+        "苯佐卡因"
+      ],
+      "category": "oral_care",
+      "route": "ORAL_TOPICAL",
+      "set_id": "e276ba37-46fb-4ed9-9ee1-c08a2a89704a",
+      "updated": "2026-01-20",
+      "review_prompt": "请带上包装，核对用在口腔的具体剂型、用法、使用时长及其他局部制剂。",
+      "version": 1,
+      "effective_time": "20260120",
+      "xml_sha256": "c4ce8563b88e3f267fdb0d3d3ec0c080d64ff8a932f410683cefbc54bd62f22f",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Benzocaine"
+      ],
+      "retrieved_at": "2026-12-17T22:37:18+08:00"
+    },
+    {
+      "drug_id": "amoxicillin_clavulanate",
+      "name_zh": "阿莫西林克拉维酸钾",
+      "product": "AMOXICILLIN AND CLAVULANATE POTASSIUM tablet",
+      "aliases": [
+        "阿莫西林克拉维酸",
+        "amoxicillin and clavulanate potassium",
+        "amoxicillin clavulanic acid",
+        "co-amoxiclav",
+        "Augmentin",
+        "amoxicillin clavulanate potassium",
+        "amoxicillin potassium clavulanate"
+      ],
+      "category": "anti_infective",
+      "route": "ORAL",
+      "set_id": "77b82fac-3f6e-44c9-8dcc-362f01ad7a4b",
+      "updated": "2026-09-24",
+      "review_prompt": "请核对两种成分及各自规格，并说明有无相关过敏史。",
+      "ingredients": [
+        "amoxicillin",
+        "clavulanate"
+      ],
+      "version": 24,
+      "effective_time": "20260924",
+      "xml_sha256": "fcaddd962b1754599bd2fb71ad02a02789f46fa2bb30c52c6e1e43bf1fc6d4d5",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Amoxicillin and Clavulanate Potassium"
+      ],
+      "retrieved_at": "2026-12-17T22:40:28+08:00"
+    },
+    {
+      "drug_id": "penicillin_v",
+      "name_zh": "青霉素V钾",
+      "product": "PENICILLIN V POTASSIUM tablet",
+      "aliases": [
+        "青霉素V",
+        "phenoxymethylpenicillin"
+      ],
+      "category": "anti_infective",
+      "route": "ORAL",
+      "set_id": "dc33f7a4-348b-4b4c-a5f2-c4f908fda4aa",
+      "updated": "2024-06-25",
+      "review_prompt": "请核对药盒、给药途径、开始和结束时间，以及既往药物过敏反应。",
+      "version": 17,
+      "effective_time": "20240625",
+      "xml_sha256": "28d4ee79631d65fe0f709deef00266096c89b7a1ba7c45c2fd9b4c882a166b14",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Penicillin V Potassium"
+      ],
+      "retrieved_at": "2026-12-17T22:37:26+08:00"
+    },
+    {
+      "drug_id": "ampicillin",
+      "name_zh": "氨苄西林",
+      "product": "AMPICILLIN capsule",
+      "aliases": [],
+      "category": "anti_infective",
+      "route": "ORAL",
+      "set_id": "4134cd79-c895-4e6e-b1d5-8e01c38bf2d1",
+      "updated": "2026-07-27",
+      "review_prompt": "请核对药盒、给药途径、开始和结束时间，以及既往药物过敏反应。",
+      "version": 14,
+      "effective_time": "20260727",
+      "xml_sha256": "36b9729efe62582ba5dcf93afbcd5dcdc92c9e9fd5ab4ab7b4e1f464535f8a1b",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Ampicillin"
+      ],
+      "retrieved_at": "2026-12-17T22:37:28+08:00"
+    },
+    {
+      "drug_id": "minocycline",
+      "name_zh": "米诺环素",
+      "product": "MINOCYCLINE HYDROCHLORIDE capsule",
+      "aliases": [
+        "美满霉素"
+      ],
+      "category": "anti_infective",
+      "route": "ORAL",
+      "set_id": "caa99901-467c-4e99-b7e9-fbabdf5d118c",
+      "updated": "2026-07-08",
+      "review_prompt": "请核对药盒、给药途径、开始和结束时间，以及既往药物过敏反应。",
+      "version": 9,
+      "effective_time": "20260708",
+      "xml_sha256": "6e01e39df709ccf805cfe67ce58ea227587ad7962aa2c0fb0e8407c9a0897a5c",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Minocycline Hydrochloride"
+      ],
+      "retrieved_at": "2026-12-17T22:37:30+08:00"
+    },
+    {
+      "drug_id": "tetracycline",
+      "name_zh": "四环素",
+      "product": "TETRACYCLINE HYDROCHLORIDE capsule",
+      "aliases": [],
+      "category": "anti_infective",
+      "route": "ORAL",
+      "set_id": "00acf413-c5d2-4a54-9d0d-56266cbc9edc",
+      "updated": "2026-05-22",
+      "review_prompt": "请核对药盒、给药途径、开始和结束时间，以及既往药物过敏反应。",
+      "version": 9,
+      "effective_time": "20260522",
+      "xml_sha256": "1f5d9a84e2ff6ccb36019b35ab39c1e2995f4ca99e0664586b7d19bcaad02f50",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Tetracycline Hydrochloride"
+      ],
+      "retrieved_at": "2026-12-17T22:37:33+08:00"
+    },
+    {
+      "drug_id": "erythromycin",
+      "name_zh": "红霉素",
+      "product": "ERYTHROMYCIN tablet",
+      "aliases": [],
+      "category": "anti_infective",
+      "route": "ORAL",
+      "set_id": "bb641ed4-8093-4e15-9cb9-8921b1093d50",
+      "updated": "2024-12-10",
+      "review_prompt": "请核对药盒、给药途径、开始和结束时间，以及既往药物过敏反应。",
+      "version": 10,
+      "effective_time": "20241210",
+      "xml_sha256": "c83e7e451b8a5fa290bf527d0ef90dceeef5e8877cd9d4f43eac7b9c06a6038c",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Erythromycin"
+      ],
+      "retrieved_at": "2026-12-17T22:37:36+08:00"
+    },
+    {
+      "drug_id": "moxifloxacin",
+      "name_zh": "莫西沙星",
+      "product": "MOXIFLOXACIN tablet",
+      "aliases": [],
+      "category": "anti_infective",
+      "route": "ORAL",
+      "set_id": "182ecd0f-714f-42f0-9b16-fb604cf15786",
+      "updated": "2026-03-17",
+      "review_prompt": "请核对药盒、给药途径、开始和结束时间，以及既往药物过敏反应。",
+      "version": 2,
+      "effective_time": "20260317",
+      "xml_sha256": "76efd76dbd47d5c634630b8860374dcc0f090c591fa2dc7919345a8f2f338195",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Moxifloxacin"
+      ],
+      "retrieved_at": "2026-12-17T22:42:55+08:00"
+    },
+    {
+      "drug_id": "cefuroxime",
+      "name_zh": "头孢呋辛酯",
+      "product": "CEFUROXIME AXETIL tablet",
+      "aliases": [
+        "cefuroxime axetil",
+        "头孢呋辛"
+      ],
+      "category": "anti_infective",
+      "route": "ORAL",
+      "set_id": "e9a020ec-e446-469a-b1d1-07e82eefa305",
+      "updated": "2023-07-01",
+      "review_prompt": "请核对药盒、给药途径、开始和结束时间，以及既往药物过敏反应。",
+      "version": 5,
+      "effective_time": "20230701",
+      "xml_sha256": "5fd247e192f2c647a91a875cbf8b1bb19eedae0fe5c30e339241589a11b35dd5",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Cefuroxime axetil"
+      ],
+      "retrieved_at": "2026-12-17T22:37:42+08:00"
+    },
+    {
+      "drug_id": "cefdinir",
+      "name_zh": "头孢地尼",
+      "product": "CEFDINIR capsule",
+      "aliases": [],
+      "category": "anti_infective",
+      "route": "ORAL",
+      "set_id": "792814f5-aad0-45f9-84b5-02ca3cf0e9f4",
+      "updated": "2026-11-01",
+      "review_prompt": "请核对药盒、给药途径、开始和结束时间，以及既往药物过敏反应。",
+      "version": 2,
+      "effective_time": "20261101",
+      "xml_sha256": "123585d0fa4ff4d5e462b015b4dce9d05e512997d00af8baf02ec7b94b7c067a",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Cefdinir"
+      ],
+      "retrieved_at": "2026-12-17T22:37:46+08:00"
+    },
+    {
+      "drug_id": "fosfomycin",
+      "name_zh": "磷霉素氨丁三醇",
+      "product": "FOSFOMYCIN TROMETHAMINE granule",
+      "aliases": [
+        "磷霉素",
+        "fosfomycin tromethamine"
+      ],
+      "category": "anti_infective",
+      "route": "ORAL",
+      "set_id": "f44b79d0-a789-46cb-ab70-7eb33a7debaf",
+      "updated": "2025-12-23",
+      "review_prompt": "请核对药盒、给药途径、开始和结束时间，以及既往药物过敏反应。",
+      "version": 1,
+      "effective_time": "20251223",
+      "xml_sha256": "580bcef80e0b2dc97c057f05126b5e2bb741e8c54ee007ddf643b337f6b2392b",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Fosfomycin Tromethamine"
+      ],
+      "retrieved_at": "2026-12-17T22:43:01+08:00"
+    },
+    {
+      "drug_id": "tinidazole",
+      "name_zh": "替硝唑",
+      "product": "TINIDAZOLE tablet",
+      "aliases": [],
+      "category": "anti_infective",
+      "route": "ORAL",
+      "set_id": "f55bcc41-2e8d-4ee5-9993-05c7d86f2d2c",
+      "updated": "2026-12-03",
+      "review_prompt": "请核对药盒、给药途径、开始和结束时间，以及既往药物过敏反应。",
+      "version": 6,
+      "effective_time": "20261203",
+      "xml_sha256": "0d9c89e49c641fd7979061deeb958723603ca622a57562dca83cff0f17206c26",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "tinidazole"
+      ],
+      "retrieved_at": "2026-12-17T22:43:06+08:00"
+    },
+    {
+      "drug_id": "loperamide",
+      "name_zh": "洛哌丁胺",
+      "product": "LOPERAMIDE HYDROCHLORIDE capsule",
+      "aliases": [],
+      "category": "gastrointestinal",
+      "route": "ORAL",
+      "set_id": "74b9893a-18c3-4117-85c2-edab8e7b3b3b",
+      "updated": "2026-07-09",
+      "review_prompt": "请列出最近的服用时间、实际总用量和全部合用药，包括非处方止泻药。",
+      "version": 1,
+      "effective_time": "20260709",
+      "xml_sha256": "f786372715ebaac6cc5c049c585dfbe7163e159d7f018461e53c33a95fda33ff",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "loperamide hydrochloride"
+      ],
+      "retrieved_at": "2026-12-17T22:43:11+08:00"
+    },
+    {
+      "drug_id": "bismuth_subsalicylate",
+      "name_zh": "次水杨酸铋",
+      "product": "STOMACH RELIEVER- bismuth subsalicylate tablet",
+      "aliases": [
+        "碱式水杨酸铋"
+      ],
+      "category": "gastrointestinal",
+      "route": "ORAL",
+      "set_id": "44ead6e1-cd88-4602-e063-6394a90aed9f",
+      "updated": "2026-06-16",
+      "review_prompt": "请记录具体剂型、使用原因、服用时间和同用的处方药及非处方药。",
+      "version": 2,
+      "effective_time": "20260616",
+      "xml_sha256": "5610325e4c6e242ceedc44d90edf1893b3ecc2c6b1bc4d9d32ade940ee7e9bb8",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Bismuth subsalicylate"
+      ],
+      "retrieved_at": "2026-12-17T22:37:57+08:00"
+    },
+    {
+      "drug_id": "bisacodyl",
+      "name_zh": "比沙可啶",
+      "product": "BISACODYL tablet",
+      "aliases": [],
+      "category": "gastrointestinal",
+      "route": "ORAL",
+      "set_id": "6b85af55-35db-4630-8bc0-9ff4fbf5990a",
+      "updated": "2026-10-14",
+      "review_prompt": "请记录具体剂型、使用原因、服用时间和同用的处方药及非处方药。",
+      "version": 15,
+      "effective_time": "20261014",
+      "xml_sha256": "e451bf2de729a2359dced44703d89bb70d04baf8eebbd0ba8c343ed1857ff23e",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Bisacodyl"
+      ],
+      "retrieved_at": "2026-12-17T22:37:58+08:00"
+    },
+    {
+      "drug_id": "polyethylene_glycol_3350",
+      "name_zh": "聚乙二醇3350",
+      "product": "POLYETHYLENE GLYCOL 3350 powder",
+      "aliases": [
+        "PEG 3350",
+        "聚乙二醇 3350",
+        "polyethylene glycol 3350"
+      ],
+      "category": "gastrointestinal",
+      "route": "ORAL",
+      "set_id": "81374641-e54c-4b41-a3ad-49b19a097666",
+      "updated": "2026-02-18",
+      "review_prompt": "请确认成分为聚乙二醇 3350，含电解质复方请另行核对具体产品。",
+      "version": 6,
+      "effective_time": "20260218",
+      "xml_sha256": "75f54a3a4eb0e39beebfe90c0e56af13fdb255164893877698fb5952f60ae612",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Polyethylene Glycol 3350"
+      ],
+      "retrieved_at": "2026-12-17T22:38:02+08:00"
+    },
+    {
+      "drug_id": "senna",
+      "name_zh": "番泻苷",
+      "product": "SENNOSIDES tablet",
+      "aliases": [
+        "sennosides"
+      ],
+      "category": "gastrointestinal",
+      "route": "ORAL",
+      "set_id": "e3c7ece8-82f3-cd0c-e053-2995a90ad800",
+      "updated": "2026-08-04",
+      "review_prompt": "请记录具体剂型、使用原因、服用时间和同用的处方药及非处方药。",
+      "version": 4,
+      "effective_time": "20260804",
+      "xml_sha256": "846b5957f28b661324cb54201393ef3ee8423ccf3e8c2fd458e4cd9a6cd0eb69",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Sennosides"
+      ],
+      "retrieved_at": "2026-12-17T22:38:04+08:00"
+    },
+    {
+      "drug_id": "docusate",
+      "name_zh": "多库酯钠",
+      "product": "DOCUSATE SODIUM capsule",
+      "aliases": [
+        "多库酯",
+        "docusate sodium"
+      ],
+      "category": "gastrointestinal",
+      "route": "ORAL",
+      "set_id": "be7cab51-ce7e-465d-95db-083e69288cfd",
+      "updated": "2026-06-25",
+      "review_prompt": "请记录具体剂型、使用原因、服用时间和同用的处方药及非处方药。",
+      "version": 9,
+      "effective_time": "20260625",
+      "xml_sha256": "2ba4f7ff07aad4fff7fe3b6536f01888cab76041f929c6221f99701bb33321bb",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Docusate Sodium"
+      ],
+      "retrieved_at": "2026-12-17T22:38:06+08:00"
+    },
+    {
+      "drug_id": "dicyclomine",
+      "name_zh": "双环维林",
+      "product": "DICYCLOMINE HYDROCHLORIDE capsule",
+      "aliases": [
+        "双环胺"
+      ],
+      "category": "gastrointestinal",
+      "route": "ORAL",
+      "set_id": "708bcd61-8737-40fa-8970-08fc0f719f83",
+      "updated": "2026-09-15",
+      "review_prompt": "请记录具体剂型、使用原因、服用时间和同用的处方药及非处方药。",
+      "version": 2,
+      "effective_time": "20260915",
+      "xml_sha256": "3014660c1e73fea20d7e4e11f0ea1a1909f03e4b172ee72409d0e7eb97d278a4",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "dicyclomine hydrochloride"
+      ],
+      "retrieved_at": "2026-12-17T22:38:07+08:00"
+    },
+    {
+      "drug_id": "rabeprazole",
+      "name_zh": "雷贝拉唑",
+      "product": "RABEPRAZOLE SODIUM tablet",
+      "aliases": [],
+      "category": "gastrointestinal",
+      "route": "ORAL",
+      "set_id": "0e2e00fa-c4c5-4de7-adf9-cd9786b97016",
+      "updated": "2026-08-04",
+      "review_prompt": "请记录具体剂型、使用原因、服用时间和同用的处方药及非处方药。",
+      "version": 8,
+      "effective_time": "20260804",
+      "xml_sha256": "4c2dd3a2c67917df416a37e57e5873a3adcab7fd3d9983c52f5dacd298481a93",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "rabeprazole sodium"
+      ],
+      "retrieved_at": "2026-12-17T22:40:31+08:00"
+    },
+    {
+      "drug_id": "dexlansoprazole",
+      "name_zh": "右兰索拉唑",
+      "product": "DEXLANSOPRAZOLE capsule",
+      "aliases": [],
+      "category": "gastrointestinal",
+      "route": "ORAL",
+      "set_id": "d7452a26-db20-42fc-868a-a3e3606ca895",
+      "updated": "2026-04-13",
+      "review_prompt": "请记录具体剂型、使用原因、服用时间和同用的处方药及非处方药。",
+      "version": 25,
+      "effective_time": "20260413",
+      "xml_sha256": "42966e0448bf9dca8e7865555b795215a347082e129205280de275e80196add9",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Dexlansoprazole"
+      ],
+      "retrieved_at": "2026-12-17T22:41:04+08:00"
+    },
+    {
+      "drug_id": "pancrelipase",
+      "name_zh": "胰酶肠溶胶囊",
+      "product": "CREON- pancrelipase capsule",
+      "aliases": [
+        "Creon"
+      ],
+      "category": "gastrointestinal",
+      "route": "ORAL",
+      "set_id": "073201aa-556d-4a70-918e-84e9616fd88d",
+      "updated": "2024-02-28",
+      "review_prompt": "请记录具体剂型、使用原因、服用时间和同用的处方药及非处方药。",
+      "version": 109,
+      "effective_time": "20240228",
+      "xml_sha256": "fd612b8c92f874d806b25e600f106e1989c6087b60a903dc10f6e0cc387cf5f8",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Pancrelipase"
+      ],
+      "retrieved_at": "2026-12-17T22:43:14+08:00"
+    },
+    {
+      "drug_id": "cholestyramine",
+      "name_zh": "考来烯胺",
+      "product": "CHOLESTYRAMINE powder",
+      "aliases": [
+        "消胆胺"
+      ],
+      "category": "gastrointestinal",
+      "route": "ORAL",
+      "set_id": "c41529f1-16d2-4ca3-91eb-f809571f5ae3",
+      "updated": "2025-01-30",
+      "review_prompt": "请记录具体剂型、使用原因、服用时间和同用的处方药及非处方药。",
+      "version": 1,
+      "effective_time": "20250130",
+      "xml_sha256": "25b4a04db4887cf0738e54f2f7619d0ccb0d85c3c7bfac2c47aeda6e3ca02093",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Cholestyramine"
+      ],
+      "retrieved_at": "2026-12-17T22:38:19+08:00"
+    },
+    {
+      "drug_id": "balsalazide",
+      "name_zh": "巴柳氮",
+      "product": "BALSALAZIDE DISODIUM capsule",
+      "aliases": [],
+      "category": "gastrointestinal",
+      "route": "ORAL",
+      "set_id": "0ed73067-e2ca-4184-a93a-5a2141bb4898",
+      "updated": "2026-11-03",
+      "review_prompt": "请记录具体剂型、使用原因、服用时间和同用的处方药及非处方药。",
+      "version": 5,
+      "effective_time": "20261103",
+      "xml_sha256": "96eb2cf6b4f05372ae1ec0bde41bd34b79e3781bd5b8b292a470050ef6c8e62f",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "balsalazide disodium"
+      ],
+      "retrieved_at": "2026-12-17T22:38:21+08:00"
+    },
+    {
+      "drug_id": "rifabutin",
+      "name_zh": "利福布汀",
+      "product": "RIFABUTIN capsule",
+      "aliases": [],
+      "category": "anti_infective",
+      "route": "ORAL",
+      "set_id": "c2026b67-4755-4236-96b6-a6b5e7399707",
+      "updated": "2026-07-20",
+      "review_prompt": "请提供治疗方案和完整用药清单，核对药品成分和最近用药时间。",
+      "version": 14,
+      "effective_time": "20260720",
+      "xml_sha256": "7dc73dcc6a6af5fb0dfe3e83415400ae8df99f060118ca3727bd0ea3ba6fbd01",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "rifabutin"
+      ],
+      "retrieved_at": "2026-12-17T22:43:18+08:00"
+    },
+    {
+      "drug_id": "adalimumab",
+      "name_zh": "阿达木单抗",
+      "product": "HUMIRA- adalimumab kit",
+      "aliases": [
+        "Humira"
+      ],
+      "category": "immunomodulator",
+      "route": "SUBCUTANEOUS",
+      "set_id": "4977567e-3525-44ac-9ff5-f1e74b053950",
+      "updated": "2025-12-23",
+      "review_prompt": "请核对注射或输注方式、最近一次用药日期和其他免疫相关用药。",
+      "version": 4,
+      "effective_time": "20251223",
+      "xml_sha256": "988b12bd95f33498698e71d978a63f007b99132689d475b88d724eae9ab5e4a0",
+      "routes": [
+        "SUBCUTANEOUS",
+        "TOPICAL"
+      ],
+      "generic_names": [
+        "Adalimumab",
+        "isopropyl alcohol"
+      ],
+      "retrieved_at": "2026-12-17T22:38:27+08:00"
+    },
+    {
+      "drug_id": "infliximab",
+      "name_zh": "英夫利西单抗",
+      "product": "REMICADE- infliximab injection",
+      "aliases": [
+        "Remicade"
+      ],
+      "category": "immunomodulator",
+      "route": "INTRAVENOUS",
+      "set_id": "a0a046c1-056d-45a9-bfd9-13b47c24f257",
+      "updated": "2025-06-03",
+      "review_prompt": "请核对注射或输注方式、最近一次用药日期和其他免疫相关用药。",
+      "version": 37,
+      "effective_time": "20250603",
+      "xml_sha256": "801d858f46440c1a5ec5e9782717ba73c6547e8c4bab158bd518d86825cb2db2",
+      "routes": [
+        "INTRAVENOUS"
+      ],
+      "generic_names": [
+        "INFLIXIMAB"
+      ],
+      "retrieved_at": "2026-12-17T22:38:33+08:00"
+    },
+    {
+      "drug_id": "vedolizumab",
+      "name_zh": "维得利珠单抗",
+      "product": "ENTYVIO- vedolizumab injection",
+      "aliases": [
+        "Entyvio"
+      ],
+      "category": "immunomodulator",
+      "route": "INTRAVENOUS",
+      "set_id": "6e94621c-1a95-4af9-98d1-52b9e6f1949c",
+      "updated": "2026-04-29",
+      "review_prompt": "请核对注射或输注方式、最近一次用药日期和其他免疫相关用药。",
+      "version": 26,
+      "effective_time": "20260429",
+      "xml_sha256": "3f0ba60cbfc12bc457ffe8f78845ba2fa9c9dfd517fc3cf710764bd719db4e41",
+      "routes": [
+        "INTRAVENOUS",
+        "SUBCUTANEOUS"
+      ],
+      "generic_names": [
+        "vedolizumab"
+      ],
+      "retrieved_at": "2026-12-17T22:38:38+08:00"
+    },
+    {
+      "drug_id": "ustekinumab",
+      "name_zh": "乌司奴单抗",
+      "product": "STELARA- ustekinumab injection",
+      "aliases": [
+        "Stelara"
+      ],
+      "category": "immunomodulator",
+      "route": "SUBCUTANEOUS",
+      "set_id": "c77a9664-e3bb-4023-b400-127aa53bca2b",
+      "updated": "2026-09-08",
+      "review_prompt": "请核对注射或输注方式、最近一次用药日期和其他免疫相关用药。",
+      "version": 49,
+      "effective_time": "20260908",
+      "xml_sha256": "056b81b3f8acddf36b1bc468d41af1852a91e8206c164d0dde244cb99f0017d5",
+      "routes": [
+        "INTRAVENOUS",
+        "SUBCUTANEOUS"
+      ],
+      "generic_names": [
+        "ustekinumab"
+      ],
+      "retrieved_at": "2026-12-17T22:38:41+08:00"
+    },
+    {
+      "drug_id": "acetaminophen",
+      "name_zh": "对乙酰氨基酚",
+      "product": "ACETAMINOPHEN tablet",
+      "aliases": [
+        "扑热息痛",
+        "paracetamol"
+      ],
+      "category": "analgesic",
+      "route": "ORAL",
+      "set_id": "1ddb8a2b-3081-3eda-e063-6294a90ab82b",
+      "updated": "2026-12-10",
+      "review_prompt": "请列出所有止痛、感冒及复方制剂的成分、用法和上次使用时间，请药师排查重复用药。",
+      "version": 6,
+      "effective_time": "20261210",
+      "xml_sha256": "118cfee8bfd6b82b484c4cef0aee3c2155cbe8ff5723edfbdac6ae05bd0666fa",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Acetaminophen"
+      ],
+      "retrieved_at": "2026-12-17T22:38:44+08:00"
+    },
+    {
+      "drug_id": "diclofenac",
+      "name_zh": "双氯芬酸钠",
+      "product": "DICLOFENAC SODIUM tablet",
+      "aliases": [
+        "双氯芬酸"
+      ],
+      "category": "analgesic",
+      "route": "ORAL",
+      "set_id": "8825dc2c-3497-455f-b5e1-2aa667291957",
+      "updated": "2026-01-08",
+      "review_prompt": "请区分口服肠溶片、外用和注射制剂，并列出同用的其他止痛药。",
+      "version": 7,
+      "effective_time": "20260108",
+      "xml_sha256": "c78a05bf9eee1d0a9a8f60071c901cba032563c49f425fa6a1cd12a24404bd70",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Diclofenac Sodium"
+      ],
+      "retrieved_at": "2026-12-17T22:38:46+08:00"
+    },
+    {
+      "drug_id": "meloxicam",
+      "name_zh": "美洛昔康",
+      "product": "MELOXICAM tablet",
+      "aliases": [],
+      "category": "analgesic",
+      "route": "ORAL",
+      "set_id": "548ec3b7-2b6d-cd9e-e063-6394a90a78ff",
+      "updated": "2026-07-20",
+      "review_prompt": "请列出所有止痛、感冒及复方制剂的成分、用法和上次使用时间，请药师排查重复用药。",
+      "version": 3,
+      "effective_time": "20260720",
+      "xml_sha256": "3947c9cff00044da11a0156033b2246777084974d6404f83caab22840a5824be",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Meloxicam"
+      ],
+      "retrieved_at": "2026-12-17T22:41:12+08:00"
+    },
+    {
+      "drug_id": "ketorolac",
+      "name_zh": "酮咯酸",
+      "product": "KETOROLAC TROMETHAMINE tablet",
+      "aliases": [],
+      "category": "analgesic",
+      "route": "ORAL",
+      "set_id": "04d5114e-332b-4ed0-85df-b276c1dc296c",
+      "updated": "2026-08-28",
+      "review_prompt": "请列出所有止痛、感冒及复方制剂的成分、用法和上次使用时间，请药师排查重复用药。",
+      "version": 6,
+      "effective_time": "20260828",
+      "xml_sha256": "bac3838ebba0777f2e7db6c332983cb602fb191149023793ae17036b9a1c379a",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Ketorolac Tromethamine"
+      ],
+      "retrieved_at": "2026-12-17T22:38:52+08:00"
+    },
+    {
+      "drug_id": "codeine",
+      "name_zh": "可待因",
+      "product": "CODEINE SULFATE tablet",
+      "aliases": [],
+      "category": "analgesic",
+      "route": "ORAL",
+      "set_id": "5819bdf7-300e-45b8-8f3a-447b53656293",
+      "updated": "2026-01-16",
+      "review_prompt": "请列出所有止痛、感冒及复方制剂的成分、用法和上次使用时间，请药师排查重复用药。",
+      "version": 29,
+      "effective_time": "20260116",
+      "xml_sha256": "6027abdb819c770c44285116085af7e0353ac6d0727c337b30a2db4b1a17f80a",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Codeine Sulfate"
+      ],
+      "retrieved_at": "2026-12-17T22:38:55+08:00"
+    },
+    {
+      "drug_id": "fentanyl",
+      "name_zh": "芬太尼透皮贴剂",
+      "product": "FENTANYL patch",
+      "aliases": [
+        "芬太尼"
+      ],
+      "category": "analgesic",
+      "route": "TRANSDERMAL",
+      "set_id": "2a2238e9-4b5d-c56d-8663-dd354ff9ae0c",
+      "updated": "2025-12-15",
+      "review_prompt": "请核对是否为透皮贴剂，记录最近贴敷时间和其他镇痛、镇静药物。",
+      "version": 27,
+      "effective_time": "20251215",
+      "xml_sha256": "585b62c5f676ca09ec00bf06e937663ebe7e7974120b0df58513f14b006e5f37",
+      "routes": [
+        "TRANSDERMAL"
+      ],
+      "generic_names": [
+        "FENTANYL"
+      ],
+      "retrieved_at": "2026-12-17T22:43:24+08:00"
+    },
+    {
+      "drug_id": "paroxetine",
+      "name_zh": "帕罗西汀",
+      "product": "PAROXETINE tablet",
+      "aliases": [],
+      "category": "mental_health",
+      "route": "ORAL",
+      "set_id": "c002508e-f96c-413b-b232-5d55fceeffe0",
+      "updated": "2026-08-07",
+      "review_prompt": "请提供近期新增、停用和仍在使用的药物清单，注明用药时间及剂型。",
+      "version": 9,
+      "effective_time": "20260807",
+      "xml_sha256": "2a3b8539b95916bae08af793d1ec0a1c5a9e69fe3a52cc31c5759bd117e0357d",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Paroxetine"
+      ],
+      "retrieved_at": "2026-12-17T22:41:14+08:00"
+    },
+    {
+      "drug_id": "duloxetine",
+      "name_zh": "度洛西汀",
+      "product": "DULOXETINE capsule",
+      "aliases": [],
+      "category": "mental_health",
+      "route": "ORAL",
+      "set_id": "829a4f51-c882-4b64-81f3-abfb03a52ebe",
+      "updated": "2026-05-20",
+      "review_prompt": "请提供近期新增、停用和仍在使用的药物清单，注明用药时间及剂型。",
+      "version": 26,
+      "effective_time": "20260520",
+      "xml_sha256": "941318c0d59adf478e921bc38c6dd097a2f1a0d595314716e78146a79d0f5f60",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Duloxetine"
+      ],
+      "retrieved_at": "2026-12-17T22:43:33+08:00"
+    },
+    {
+      "drug_id": "escitalopram",
+      "name_zh": "艾司西酞普兰",
+      "product": "ESCITALOPRAM tablet",
+      "aliases": [],
+      "category": "mental_health",
+      "route": "ORAL",
+      "set_id": "1d2f83c1-8ffe-48f3-a084-150289001743",
+      "updated": "2026-06-12",
+      "review_prompt": "请提供近期新增、停用和仍在使用的药物清单，注明用药时间及剂型。",
+      "version": 101,
+      "effective_time": "20260612",
+      "xml_sha256": "fd622cbd5b4a93905105b59c49b90ff04e8b83bd913f12915c8825a3eb016110",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "escitalopram"
+      ],
+      "retrieved_at": "2026-12-17T22:41:24+08:00"
+    },
+    {
+      "drug_id": "mirtazapine",
+      "name_zh": "米氮平",
+      "product": "MIRTAZAPINE tablet",
+      "aliases": [],
+      "category": "mental_health",
+      "route": "ORAL",
+      "set_id": "9135e7db-cba4-4150-a69c-fdf2a347a785",
+      "updated": "2026-07-15",
+      "review_prompt": "请提供近期新增、停用和仍在使用的药物清单，注明用药时间及剂型。",
+      "version": 19,
+      "effective_time": "20260715",
+      "xml_sha256": "5922a325fa306ab33977e3572f191851b623ebd200213a59c90dda140b29192c",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Mirtazapine"
+      ],
+      "retrieved_at": "2026-12-17T22:39:08+08:00"
+    },
+    {
+      "drug_id": "lithium",
+      "name_zh": "碳酸锂",
+      "product": "LITHIUM CARBONATE capsule",
+      "aliases": [
+        "lithium carbonate"
+      ],
+      "category": "mental_health",
+      "route": "ORAL",
+      "set_id": "5102eb69-4872-53fb-e063-6394a90a8275",
+      "updated": "2026-05-04",
+      "review_prompt": "请准备近期血锂、肾功能检查和合用药记录，供药师复核。",
+      "version": 1,
+      "effective_time": "20260504",
+      "xml_sha256": "595804fb75dfee3da4144c1e09adb41ec52d25c9fbf2770e1c508e92eb6d4395",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Lithium Carbonate"
+      ],
+      "retrieved_at": "2026-12-17T22:39:10+08:00"
+    },
+    {
+      "drug_id": "gemfibrozil",
+      "name_zh": "吉非贝齐",
+      "product": "GEMFIBROZIL- gemfibrozil tablet",
+      "aliases": [],
+      "category": "cardiometabolic",
+      "route": "ORAL",
+      "set_id": "cf32b795-bf42-4861-b273-06d27de3f21d",
+      "updated": "2026-09-24",
+      "review_prompt": "请提供药品规格、每天用法和近期相关检查记录，供药师核对合用药。",
+      "version": 1,
+      "effective_time": "20260924",
+      "xml_sha256": "e882d356fcbfc0981a5ca796e8e11a6801cca404f7a963030fc9c8d22bcb9a84",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Gemfibrozil"
+      ],
+      "retrieved_at": "2026-12-17T22:39:12+08:00"
+    },
+    {
+      "drug_id": "ezetimibe",
+      "name_zh": "依折麦布",
+      "product": "EZETIMIBE tablet",
+      "aliases": [],
+      "category": "cardiometabolic",
+      "route": "ORAL",
+      "set_id": "726b1e63-437a-4b3b-b773-3ac47a5c0f38",
+      "updated": "2026-10-29",
+      "review_prompt": "请提供药品规格、每天用法和近期相关检查记录，供药师核对合用药。",
+      "version": 11,
+      "effective_time": "20261029",
+      "xml_sha256": "222390a1b850a5296405b9f700f8493a1b28b61eb4a68e8a298bcafb14a24cda",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Ezetimibe"
+      ],
+      "retrieved_at": "2026-12-17T22:39:14+08:00"
+    },
+    {
+      "drug_id": "colchicine",
+      "name_zh": "秋水仙碱",
+      "product": "COLCHICINE tablet",
+      "aliases": [],
+      "category": "cardiometabolic",
+      "route": "ORAL",
+      "set_id": "9111bbad-b020-44fb-b276-d7853e5acd2c",
+      "updated": "2026-04-16",
+      "review_prompt": "请提供药品规格、每天用法和近期相关检查记录，供药师核对合用药。",
+      "version": 1,
+      "effective_time": "20260416",
+      "xml_sha256": "9a163dcba58861cc8be7a545ae86eac6f62cfd48bff5f9f96a9481690fa5c36c",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Colchicine"
+      ],
+      "retrieved_at": "2026-12-17T22:43:38+08:00"
+    },
+    {
+      "drug_id": "glipizide",
+      "name_zh": "格列吡嗪",
+      "product": "GLIPIZIDE tablet",
+      "aliases": [],
+      "category": "cardiometabolic",
+      "route": "ORAL",
+      "set_id": "84794a52-b717-488c-8533-6425c83d405f",
+      "updated": "2026-11-12",
+      "review_prompt": "请提供药品规格、每天用法和近期相关检查记录，供药师核对合用药。",
+      "version": 3,
+      "effective_time": "20261112",
+      "xml_sha256": "d46bf72a80f42f48db1c3147687f5c585a437600fdf09df885ab7d3b38b43ff1",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Glipizide"
+      ],
+      "retrieved_at": "2026-12-17T22:41:28+08:00"
+    },
+    {
+      "drug_id": "glyburide",
+      "name_zh": "格列本脲",
+      "product": "GLYBURIDE tablet",
+      "aliases": [
+        "glibenclamide"
+      ],
+      "category": "cardiometabolic",
+      "route": "ORAL",
+      "set_id": "9cdd30e7-512a-4f00-a4de-0a154d143ce9",
+      "updated": "2026-05-18",
+      "review_prompt": "请提供药品规格、每天用法和近期相关检查记录，供药师核对合用药。",
+      "version": 9,
+      "effective_time": "20260518",
+      "xml_sha256": "83288c0a5d5e6f59aad3bf4116906fbb605a16c42f0d065c0dd9d8ccc44c4b9c",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "GLYBURIDE"
+      ],
+      "retrieved_at": "2026-12-17T22:39:20+08:00"
+    },
+    {
+      "drug_id": "glimepiride",
+      "name_zh": "格列美脲",
+      "product": "GLIMEPIRIDE tablet",
+      "aliases": [],
+      "category": "cardiometabolic",
+      "route": "ORAL",
+      "set_id": "aa533cde-4b32-450e-b080-127351524678",
+      "updated": "2026-09-24",
+      "review_prompt": "请提供药品规格、每天用法和近期相关检查记录，供药师核对合用药。",
+      "version": 1,
+      "effective_time": "20260924",
+      "xml_sha256": "64b9f83e197f83c9a17288f14d74ec1faf4f7b3593d5a9f6ad64703ea9ec8dce",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Glimepiride"
+      ],
+      "retrieved_at": "2026-12-17T22:43:41+08:00"
+    },
+    {
+      "drug_id": "repaglinide",
+      "name_zh": "瑞格列奈",
+      "product": "REPAGLINIDE tablet",
+      "aliases": [],
+      "category": "cardiometabolic",
+      "route": "ORAL",
+      "set_id": "cb995e92-295e-4638-a064-978211f5afe1",
+      "updated": "2025-05-02",
+      "review_prompt": "请提供药品规格、每天用法和近期相关检查记录，供药师核对合用药。",
+      "version": 1,
+      "effective_time": "20250502",
+      "xml_sha256": "1a7a962215e12812fd577af9b123efd341897388e2436d959ebd080a07769ed7",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Repaglinide"
+      ],
+      "retrieved_at": "2026-12-17T22:43:44+08:00"
+    },
+    {
+      "drug_id": "canagliflozin",
+      "name_zh": "卡格列净",
+      "product": "INVOKANA- canagliflozin tablet",
+      "aliases": [
+        "Invokana"
+      ],
+      "category": "cardiometabolic",
+      "route": "ORAL",
+      "set_id": "b9057d3b-b104-4f09-8a61-c61ef9d4a3f3",
+      "updated": "2026-06-11",
+      "review_prompt": "请提供药品规格、每天用法和近期相关检查记录，供药师核对合用药。",
+      "version": 32,
+      "effective_time": "20260611",
+      "xml_sha256": "8494c2bda82ffa8aaaf7b962f02a76b15d0ecea872e746b0c5f79f36e5411008",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "canagliflozin"
+      ],
+      "retrieved_at": "2026-12-17T22:43:47+08:00"
+    },
+    {
+      "drug_id": "liraglutide",
+      "name_zh": "利拉鲁肽",
+      "product": "VICTOZA- liraglutide injection",
+      "aliases": [
+        "Victoza"
+      ],
+      "category": "cardiometabolic",
+      "route": "SUBCUTANEOUS",
+      "set_id": "5a9ef4ea-c76a-4d34-a604-27c5b505f5a4",
+      "updated": "2025-10-14",
+      "review_prompt": "请提供药品规格、每天用法和近期相关检查记录，供药师核对合用药。",
+      "version": 31,
+      "effective_time": "20251014",
+      "xml_sha256": "b14adc782ac8eaf1e871bdc936480c5d5d23ca1edc49306020c978d4fa5ee500",
+      "routes": [
+        "SUBCUTANEOUS"
+      ],
+      "generic_names": [
+        "liraglutide"
+      ],
+      "retrieved_at": "2026-12-17T22:39:30+08:00"
+    },
+    {
+      "drug_id": "verapamil",
+      "name_zh": "维拉帕米",
+      "product": "VERAPAMIL HYDROCHLORIDE tablet",
+      "aliases": [],
+      "category": "cardiometabolic",
+      "route": "ORAL",
+      "set_id": "e19ab8d8-dae5-489d-9805-7e7407bea06d",
+      "updated": "2026-04-06",
+      "review_prompt": "请提供药品规格、每天用法和近期相关检查记录，供药师核对合用药。",
+      "version": 1,
+      "effective_time": "20260406",
+      "xml_sha256": "38722d77f61211ba35d1ba09dae6db04009b2e657bb05ebf99fa5110ac43607a",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Verapamil hydrochloride"
+      ],
+      "retrieved_at": "2026-12-17T22:39:33+08:00"
+    },
+    {
+      "drug_id": "diltiazem",
+      "name_zh": "地尔硫卓",
+      "product": "DILTIAZEM HYDROCHLORIDE tablet",
+      "aliases": [
+        "地尔硫䓬"
+      ],
+      "category": "cardiometabolic",
+      "route": "ORAL",
+      "set_id": "196fc367-330e-4d15-b1d6-084ad3f97ae7",
+      "updated": "2025-10-15",
+      "review_prompt": "请提供药品规格、每天用法和近期相关检查记录，供药师核对合用药。",
+      "version": 3,
+      "effective_time": "20251015",
+      "xml_sha256": "b822b5237682aeb771648473a263165f43803bcb565b3292aff8750b76a6cecd",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Diltiazem Hydrochloride",
+        "Diltiazem hydrochloride"
+      ],
+      "retrieved_at": "2026-12-17T22:43:52+08:00"
+    },
+    {
+      "drug_id": "eplerenone",
+      "name_zh": "依普利酮",
+      "product": "EPLERENONE tablet",
+      "aliases": [],
+      "category": "cardiometabolic",
+      "route": "ORAL",
+      "set_id": "b0886e4e-5710-4053-9270-4d7de34068e7",
+      "updated": "2026-04-01",
+      "review_prompt": "请提供药品规格、每天用法和近期相关检查记录，供药师核对合用药。",
+      "version": 9,
+      "effective_time": "20260401",
+      "xml_sha256": "558344353a5427755de2c4b2ef6e1e5a9a64b353841a48bc0e3b37e14bd83cd7",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Eplerenone"
+      ],
+      "retrieved_at": "2026-12-17T22:43:54+08:00"
+    },
+    {
+      "drug_id": "bisoprolol",
+      "name_zh": "比索洛尔",
+      "product": "BISOPROLOL FUMARATE tablet",
+      "aliases": [],
+      "category": "cardiometabolic",
+      "route": "ORAL",
+      "set_id": "7556f457-c4d3-49d6-b383-0ade6d489091",
+      "updated": "2026-10-15",
+      "review_prompt": "请提供药品规格、每天用法和近期相关检查记录，供药师核对合用药。",
+      "version": 4,
+      "effective_time": "20261015",
+      "xml_sha256": "2b5877a94f7bd700aa8feef781575bc8dd2db4ee63bed59fd25f04d7a109e260",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "BISOPROLOL FUMARATE"
+      ],
+      "retrieved_at": "2026-12-17T22:39:42+08:00"
+    },
+    {
+      "drug_id": "ramipril",
+      "name_zh": "雷米普利",
+      "product": "RAMIPRIL capsule",
+      "aliases": [],
+      "category": "cardiometabolic",
+      "route": "ORAL",
+      "set_id": "a8cdec12-81d1-4ef4-82c0-d05d93c37a07",
+      "updated": "2026-08-24",
+      "review_prompt": "请提供药品规格、每天用法和近期相关检查记录，供药师核对合用药。",
+      "version": 21,
+      "effective_time": "20260824",
+      "xml_sha256": "4ad3fc60f13b14a569a78fba9c7faf79f2b739e636bb112522d3f1e9dd1ececb",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Ramipril"
+      ],
+      "retrieved_at": "2026-12-17T22:43:57+08:00"
+    },
+    {
+      "drug_id": "enalapril",
+      "name_zh": "依那普利",
+      "product": "ENALAPRIL MALEATE tablet",
+      "aliases": [],
+      "category": "cardiometabolic",
+      "route": "ORAL",
+      "set_id": "ebd2a62d-a704-4f8a-a104-749a5296502f",
+      "updated": "2020-12-01",
+      "review_prompt": "请提供药品规格、每天用法和近期相关检查记录，供药师核对合用药。",
+      "version": 8,
+      "effective_time": "20201201",
+      "xml_sha256": "edc4a451c0c29b6567df64864abf89011bd3309fc125140adfb4726b0510b826",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Enalapril Maleate"
+      ],
+      "retrieved_at": "2026-12-17T22:39:47+08:00"
+    },
+    {
+      "drug_id": "prednisolone",
+      "name_zh": "泼尼松龙",
+      "product": "PREDNISOLONE SODIUM PHOSPHATE solution",
+      "aliases": [
+        "强的松龙"
+      ],
+      "category": "corticosteroid",
+      "route": "ORAL",
+      "set_id": "d1f937e7-fed5-4079-bd52-5d930b34ae9f",
+      "updated": "2026-06-25",
+      "review_prompt": "请记录给药方式、用药时长和最近调整情况，交由医生或药师核对。",
+      "version": 2,
+      "effective_time": "20260625",
+      "xml_sha256": "d37126447d0b4d9ef8e909e1f0e7e0f576c149b373f63cb92291baf4d61a3b9d",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "PrednisoLONE Sodium Phosphate"
+      ],
+      "retrieved_at": "2026-12-17T22:39:51+08:00"
+    },
+    {
+      "drug_id": "methylprednisolone",
+      "name_zh": "甲泼尼龙",
+      "product": "METHYLPREDNISOLONE tablet",
+      "aliases": [
+        "甲基泼尼松龙",
+        "Medrol"
+      ],
+      "category": "corticosteroid",
+      "route": "ORAL",
+      "set_id": "d2a0e52c-f724-40e6-9d2a-5f1487c104b6",
+      "updated": "2026-08-31",
+      "review_prompt": "请记录给药方式、用药时长和最近调整情况，交由医生或药师核对。",
+      "version": 5,
+      "effective_time": "20260831",
+      "xml_sha256": "6731253140c8b602f7a238d3b7f5f48d28b8c775069e94f201750d10ad5700e5",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "methylprednisolone"
+      ],
+      "retrieved_at": "2026-12-17T22:39:53+08:00"
+    },
+    {
+      "drug_id": "cetuximab",
+      "name_zh": "西妥昔单抗",
+      "product": "ERBITUX- cetuximab solution",
+      "aliases": [
+        "Erbitux"
+      ],
+      "category": "oncology",
+      "route": "INTRAVENOUS",
+      "set_id": "8bc6397e-4bd8-4d37-a007-a327e4da34d9",
+      "updated": "2026-04-16",
+      "review_prompt": "请核对治疗方案、周期、最近给药日期和合用的支持治疗药物，避免把不同周期误作同时用药。",
+      "version": 58,
+      "effective_time": "20260416",
+      "xml_sha256": "22c825e8cf8149cd4253675dc769dfd81c0bdf61337a6995255031e0228f829d",
+      "routes": [
+        "INTRAVENOUS"
+      ],
+      "generic_names": [
+        "cetuximab"
+      ],
+      "retrieved_at": "2026-12-17T22:39:56+08:00"
+    },
+    {
+      "drug_id": "panitumumab",
+      "name_zh": "帕尼单抗",
+      "product": "VECTIBIX- panitumumab solution",
+      "aliases": [
+        "帕尼图单抗",
+        "Vectibix"
+      ],
+      "category": "oncology",
+      "route": "INTRAVENOUS",
+      "set_id": "e0fa4bca-f245-4d92-ae29-b0c630a315c2",
+      "updated": "2026-06-23",
+      "review_prompt": "请核对治疗方案、周期、最近给药日期和合用的支持治疗药物，避免把不同周期误作同时用药。",
+      "version": 161,
+      "effective_time": "20260623",
+      "xml_sha256": "7665e5a8c75d8b3223e81d55ad9b51fba057875ca0e9ef23cb5e2520a3251ce2",
+      "routes": [
+        "INTRAVENOUS"
+      ],
+      "generic_names": [
+        "panitumumab"
+      ],
+      "retrieved_at": "2026-12-17T22:40:00+08:00"
+    },
+    {
+      "drug_id": "regorafenib",
+      "name_zh": "瑞戈非尼",
+      "product": "STIVARGA- regorafenib tablet",
+      "aliases": [
+        "Stivarga"
+      ],
+      "category": "oncology",
+      "route": "ORAL",
+      "set_id": "824f19c9-0546-4a8a-8d8f-c4055c04f7c7",
+      "updated": "2026-02-09",
+      "review_prompt": "请核对治疗方案、周期、最近给药日期和合用的支持治疗药物，避免把不同周期误作同时用药。",
+      "version": 36,
+      "effective_time": "20260209",
+      "xml_sha256": "19a136b38f2808cf7566a15470af75e19e8c3d224bec7b3da4ab96d8190cb7a4",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "regorafenib"
+      ],
+      "retrieved_at": "2026-12-17T22:44:00+08:00"
+    },
+    {
+      "drug_id": "fruquintinib",
+      "name_zh": "呋喹替尼",
+      "product": "FRUZAQLA- fruquintinib capsule",
+      "aliases": [
+        "Fruzaqla"
+      ],
+      "category": "oncology",
+      "route": "ORAL",
+      "set_id": "186d786e-dc8a-45f2-b5e1-01ac0201879f",
+      "updated": "2026-07-31",
+      "review_prompt": "请核对治疗方案、周期、最近给药日期和合用的支持治疗药物，避免把不同周期误作同时用药。",
+      "version": 8,
+      "effective_time": "20260731",
+      "xml_sha256": "d51435b94640a3b87b8c966bbbf8fa571d7c1831158bd0a84aeb03ff2131524d",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "fruquintinib"
+      ],
+      "retrieved_at": "2026-12-17T22:40:07+08:00"
+    },
+    {
+      "drug_id": "trifluridine_tipiracil",
+      "name_zh": "曲氟尿苷替匹嘧啶",
+      "product": "LONSURF- trifluridine and tipiracil tablet",
+      "aliases": [
+        "Lonsurf",
+        "trifluridine and tipiracil",
+        "曲氟尿苷替匹嘧啶片"
+      ],
+      "category": "oncology",
+      "route": "ORAL",
+      "set_id": "f5beed22-d71d-4c0d-8dca-2c7317d65d85",
+      "updated": "2026-11-18",
+      "review_prompt": "请核对治疗方案、周期、最近给药日期和合用的支持治疗药物，避免把不同周期误作同时用药。",
+      "ingredients": [
+        "trifluridine",
+        "tipiracil"
+      ],
+      "version": 16,
+      "effective_time": "20261118",
+      "xml_sha256": "ce71998d2c7e7dcab0bf5d0ebcdcebce402caf44078de455da32a18b77281eff",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "trifluridine and tipiracil"
+      ],
+      "retrieved_at": "2026-12-17T22:40:12+08:00"
+    },
+    {
+      "drug_id": "leucovorin",
+      "name_zh": "亚叶酸钙",
+      "product": "LEUCOVORIN CALCIUM injection",
+      "aliases": [
+        "folinic acid",
+        "leucovorin calcium"
+      ],
+      "category": "oncology",
+      "route": "INTRAVENOUS",
+      "set_id": "79d023ab-7d77-48c1-8f47-ea322fd58c2b",
+      "updated": "2025-12-09",
+      "review_prompt": "请核对是否为静脉用亚叶酸钙及其所在的治疗方案。与氟尿嘧啶同用应结合治疗方案复核。",
+      "version": 1,
+      "effective_time": "20251209",
+      "xml_sha256": "ead2128b1a76d87cef67d20aaa0cc38b7206910e1ce07a5643520efcc94c90e3",
+      "routes": [
+        "INTRAMUSCULAR",
+        "INTRAVENOUS"
+      ],
+      "generic_names": [
+        "Leucovorin Calcium"
+      ],
+      "retrieved_at": "2026-12-17T22:40:15+08:00"
+    },
+    {
+      "drug_id": "dostarlimab",
+      "name_zh": "多塔利单抗",
+      "product": "JEMPERLI- dostarlimab injection",
+      "aliases": [
+        "Jemperli"
+      ],
+      "category": "oncology",
+      "route": "INTRAVENOUS",
+      "set_id": "095eab9f-545a-4f12-bfb7-19477fb901a5",
+      "updated": "2026-10-19",
+      "review_prompt": "请核对治疗方案、周期、最近给药日期和合用的支持治疗药物，避免把不同周期误作同时用药。",
+      "version": 15,
+      "effective_time": "20261019",
+      "xml_sha256": "b4b6084902a777a3d72a1a46ef9bd771e2f42deb046af3ab5b594e0cee244e21",
+      "routes": [
+        "INTRAVENOUS"
+      ],
+      "generic_names": [
+        "dostarlimab"
+      ],
+      "retrieved_at": "2026-12-17T22:40:20+08:00"
+    },
+    {
+      "drug_id": "ipilimumab",
+      "name_zh": "伊匹木单抗",
+      "product": "YERVOY- ipilimumab injection",
+      "aliases": [
+        "Yervoy"
+      ],
+      "category": "oncology",
+      "route": "INTRAVENOUS",
+      "set_id": "2265ef30-253e-11df-8a39-0800200c9a66",
+      "updated": "2026-08-20",
+      "review_prompt": "请核对治疗方案、周期、最近给药日期和合用的支持治疗药物，避免把不同周期误作同时用药。",
+      "version": 47,
+      "effective_time": "20260820",
+      "xml_sha256": "08c841f663e5905c2f965d2abc4c8924cdc48c90fe412e21d95921b362b71be4",
+      "routes": [
+        "INTRAVENOUS"
+      ],
+      "generic_names": [
+        "ipilimumab"
+      ],
+      "retrieved_at": "2026-12-17T22:40:29+08:00"
+    },
+    {
+      "drug_id": "encorafenib",
+      "name_zh": "恩考芬尼",
+      "product": "BRAFTOVI- encorafenib capsule",
+      "aliases": [
+        "康奈非尼",
+        "Braftovi",
+        "恩考拉非尼"
+      ],
+      "category": "oncology",
+      "route": "ORAL",
+      "set_id": "235dfc38-0f0b-4037-b501-7a9f4294740c",
+      "updated": "2026-02-26",
+      "review_prompt": "请核对治疗方案、周期、最近给药日期和合用的支持治疗药物，避免把不同周期误作同时用药。",
+      "version": 23,
+      "effective_time": "20260226",
+      "xml_sha256": "107da3e523e877de85ddb801e36f63392c0decc6649fa6ebf16f158ed459498b",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Encorafenib"
+      ],
+      "retrieved_at": "2026-12-17T22:40:42+08:00"
+    },
+    {
+      "drug_id": "binimetinib",
+      "name_zh": "比美替尼",
+      "product": "MEKTOVI- binimetinib tablet",
+      "aliases": [
+        "Mektovi"
+      ],
+      "category": "oncology",
+      "route": "ORAL",
+      "set_id": "6c3408ac-d401-4925-8a03-26591afbc240",
+      "updated": "2025-03-20",
+      "review_prompt": "请核对治疗方案、周期、最近给药日期和合用的支持治疗药物，避免把不同周期误作同时用药。",
+      "version": 12,
+      "effective_time": "20250320",
+      "xml_sha256": "78147c7fdd37c5710da40cb5bb56ab709f42b6dc59e1571c017d5a075bebf222",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "BINIMETINIB"
+      ],
+      "retrieved_at": "2026-12-17T22:40:46+08:00"
+    },
+    {
+      "drug_id": "granisetron",
+      "name_zh": "格拉司琼",
+      "product": "GRANISETRON HYDROCHLORIDE tablet",
+      "aliases": [],
+      "category": "oncology_support",
+      "route": "ORAL",
+      "set_id": "50b713d3-7ca8-465a-aefa-65ddbe17b934",
+      "updated": "2023-12-16",
+      "review_prompt": "请核对最近治疗日期、给药次序与其他支持用药，交由治疗团队复核。",
+      "version": 2,
+      "effective_time": "20231216",
+      "xml_sha256": "7a258d96dab9ed69e4c5114fee6afdf7afd1dadbbfaa089ce5c92cf970370ef7",
+      "routes": [
+        "ORAL"
+      ],
+      "generic_names": [
+        "Granisetron Hydrochloride"
+      ],
+      "retrieved_at": "2026-12-17T22:40:50+08:00"
+    },
+    {
+      "drug_id": "palonosetron",
+      "name_zh": "帕洛诺司琼",
+      "product": "PALONOSETRON injection",
+      "aliases": [],
+      "category": "oncology_support",
+      "route": "INTRAVENOUS",
+      "set_id": "689c953c-2120-2546-67a4-22bb34ba3330",
+      "updated": "2026-11-03",
+      "review_prompt": "请核对最近治疗日期、给药次序与其他支持用药，交由治疗团队复核。",
+      "version": 10,
+      "effective_time": "20261103",
+      "xml_sha256": "c505213d6de166f89e1f5dea3e63f236bf44ae6b492d729642c3323c47b4389b",
+      "routes": [
+        "INTRAVENOUS"
+      ],
+      "generic_names": [
+        "Palonosetron"
+      ],
+      "retrieved_at": "2026-12-17T22:44:06+08:00"
+    },
+    {
+      "drug_id": "pegfilgrastim",
+      "name_zh": "培非格司亭",
+      "product": "NEULASTA- pegfilgrastim kit",
+      "aliases": [
+        "聚乙二醇非格司亭",
+        "Neulasta"
+      ],
+      "category": "oncology_support",
+      "route": "SUBCUTANEOUS",
+      "set_id": "fdfe5d72-6b80-435a-afa4-c5d74dd852ce",
+      "updated": "2026-08-05",
+      "review_prompt": "请核对最近治疗日期、给药次序与其他支持用药，交由治疗团队复核。",
+      "version": 161,
+      "effective_time": "20260805",
+      "xml_sha256": "f85256b46a479759ecad741a8bbfab2da60eb780722d977b5f028eed07e952aa",
+      "routes": [
+        "SUBCUTANEOUS"
+      ],
+      "generic_names": [
+        "pegfilgrastim"
+      ],
+      "retrieved_at": "2026-12-17T22:40:54+08:00"
+    },
+    {
+      "drug_id": "romiplostim",
+      "name_zh": "罗普司亭",
+      "product": "NPLATE- romiplostim injection",
+      "aliases": [
+        "Nplate"
+      ],
+      "category": "oncology_support",
+      "route": "SUBCUTANEOUS",
+      "set_id": "c45f9a58-37c1-4f76-8e36-97d38c577037",
+      "updated": "2026-06-23",
+      "review_prompt": "请核对最近治疗日期、给药次序与其他支持用药，交由治疗团队复核。",
+      "version": 162,
+      "effective_time": "20260623",
+      "xml_sha256": "40abc0e5aa7b7f4424422454e336c7b2c28300edff6bda341653111e2baf03b8",
+      "routes": [
+        "SUBCUTANEOUS"
+      ],
+      "generic_names": [
+        "romiplostim"
+      ],
+      "retrieved_at": "2026-12-17T22:40:57+08:00"
+    }
+  ],
+  "pairs": [
+    {
+      "left": "miconazole",
+      "right": "warfarin",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "monitoring_required",
+      "excerpt": "Warfarin: Miconazole may enhance anticoagulant effect",
+      "title": "合用可能增强抗凝作用",
+      "action": "请药师核对是否为颊黏膜片，结合 INR、凝血酶原时间及有无瘀斑、出血复核。",
+      "section": "DRUG INTERACTIONS SECTION",
+      "section_code": "34073-7",
+      "priority": false
+    },
+    {
+      "left": "amoxicillin_clavulanate",
+      "right": "allopurinol",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "context_dependent_review",
+      "excerpt": "allopurinol increases the risk of rash",
+      "title": "合用时皮疹风险增加",
+      "action": "请药师核对抗感染药成分及用药和皮疹出现的时间，区分反应与既往过敏史。",
+      "section": "DRUG INTERACTIONS SECTION",
+      "section_code": "34073-7",
+      "priority": false
+    },
+    {
+      "left": "ampicillin",
+      "right": "allopurinol",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "context_dependent_review",
+      "excerpt": "Allopurinol: Substantially increased incidence of skin rashes",
+      "title": "合用时皮疹报告增加",
+      "action": "请药师确认合用时间、皮疹表现及既往过敏史。",
+      "section": "DRUG INTERACTIONS SECTION",
+      "section_code": "34073-7",
+      "priority": false
+    },
+    {
+      "left": "erythromycin",
+      "right": "simvastatin",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "contraindicated",
+      "excerpt": "lovastatin or simvastatin",
+      "title": "红霉素与辛伐他汀同用有肌损伤风险",
+      "action": "请尽快联系医生或药师核对口服制剂、用药是否重叠及有无肌痛、无力。该产品说明书将合用列为禁忌。",
+      "section": "CONTRAINDICATIONS SECTION",
+      "section_code": "34070-3",
+      "priority": true
+    },
+    {
+      "left": "moxifloxacin",
+      "right": "warfarin",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "monitoring_required",
+      "excerpt": "enhance the anticoagulant effects of warfarin",
+      "title": "抗凝作用可能增强",
+      "action": "请药师结合感染情况，核对最近的 INR 及有无出血。",
+      "section": "7.2 Warfarin",
+      "section_code": "42229-5",
+      "priority": false
+    },
+    {
+      "left": "fosfomycin",
+      "right": "metoclopramide",
+      "right_routes": [
+        "ORAL",
+        "INTRAVENOUS",
+        "INTRAMUSCULAR"
+      ],
+      "category": "context_dependent_review",
+      "excerpt": "Metoclopramide lowers the serum concentrations and urinary excretion of fosfomycin",
+      "title": "可能减少磷霉素暴露",
+      "action": "请药师核对是否为口服磷霉素氨丁三醇、两药给药时间及症状变化。",
+      "section": "Absorption",
+      "section_code": "42229-5",
+      "priority": false
+    },
+    {
+      "left": "tinidazole",
+      "right": "warfarin",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "monitoring_required",
+      "excerpt": "Warfarin and other oral coumarin anticoagulants",
+      "title": "抗凝作用可能增强",
+      "action": "请药师核对替硝唑用药起止时间和 INR 监测记录，包括疗程结束后。",
+      "section": "DRUG INTERACTIONS SECTION",
+      "section_code": "34073-7",
+      "priority": false
+    },
+    {
+      "left": "loperamide",
+      "right": "ritonavir",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "context_dependent_review",
+      "excerpt": "ritonavir) can increase exposure to loperamide",
+      "title": "洛哌丁胺暴露量可能增加",
+      "action": "请药师核对实际总用量、合用药和心脏病史，评估心脏不良反应风险。",
+      "section": "Metabolism",
+      "section_code": "42229-5",
+      "priority": false
+    },
+    {
+      "left": "loperamide",
+      "right": "itraconazole",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "context_dependent_review",
+      "excerpt": "inhibitors of CYP3A4 (e.g., itraconazole",
+      "title": "洛哌丁胺暴露量可能增加",
+      "action": "请药师核对止泻药用量、抗真菌药疗程和心脏病史。",
+      "section": "Metabolism",
+      "section_code": "42229-5",
+      "priority": false
+    },
+    {
+      "left": "loperamide",
+      "right": "gemfibrozil",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "context_dependent_review",
+      "excerpt": "CYP2C8 (e.g., gemfibrozil",
+      "title": "洛哌丁胺暴露量可能增加",
+      "action": "请药师核对洛哌丁胺实际用量和合用药，评估心脏不良反应风险。",
+      "section": "Metabolism",
+      "section_code": "42229-5",
+      "priority": false
+    },
+    {
+      "left": "rabeprazole",
+      "right": "warfarin",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "monitoring_required",
+      "excerpt": "Warfarin: Monitor for increases in INR",
+      "title": "合用时需核对凝血检查",
+      "action": "请药师复核 INR 和凝血酶原时间的变化，并询问有无出血。",
+      "section": "WARNINGS AND PRECAUTIONS SECTION",
+      "section_code": "43685-7",
+      "priority": false
+    },
+    {
+      "left": "dexlansoprazole",
+      "right": "methotrexate",
+      "right_routes": [
+        "ORAL",
+        "INTRAVENOUS",
+        "SUBCUTANEOUS",
+        "INTRAMUSCULAR"
+      ],
+      "category": "context_dependent_review",
+      "excerpt": "Interaction with Methotrexate",
+      "title": "甲氨蝶呤的暴露时间可能延长",
+      "action": "请药师核对是否为大剂量治疗及给药日期，结合治疗方案复核。",
+      "section": "WARNINGS AND PRECAUTIONS SECTION",
+      "section_code": "43685-7",
+      "priority": false
+    },
+    {
+      "left": "cholestyramine",
+      "right": "warfarin",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "context_dependent_review",
+      "excerpt": "phenylbutazone, warfarin",
+      "title": "考来烯胺可能影响华法林吸收",
+      "action": "请药师核对两种口服药的服用时间和近期抗凝监测记录。",
+      "section": "DRUG INTERACTIONS SECTION",
+      "section_code": "34073-7",
+      "priority": false
+    },
+    {
+      "left": "rifabutin",
+      "right": "fluconazole",
+      "right_routes": [
+        "ORAL",
+        "INTRAVENOUS"
+      ],
+      "category": "monitoring_required",
+      "excerpt": "fluconazole and related compounds",
+      "title": "联用时需关注眼部异常",
+      "action": "请医生或药师核对合用时间，询问有无眼痛、视物异常，评估葡萄膜炎风险。",
+      "section": "Uveitis",
+      "section_code": "42229-5",
+      "priority": false
+    },
+    {
+      "left": "acetaminophen",
+      "right": "warfarin",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "context_dependent_review",
+      "excerpt": "taking the blood thinning drug warfarin",
+      "title": "服用华法林时需先核对止痛药",
+      "action": "请医生或药师核对对乙酰氨基酚的用量、持续时间及复方药中有无相同成分。",
+      "section": "OTC - ASK DOCTOR/PHARMACIST SECTION",
+      "section_code": "50568-5",
+      "priority": false
+    },
+    {
+      "left": "diclofenac",
+      "right": "methotrexate",
+      "right_routes": [
+        "ORAL",
+        "INTRAVENOUS",
+        "SUBCUTANEOUS",
+        "INTRAMUSCULAR"
+      ],
+      "category": "monitoring_required",
+      "excerpt": "methotrexate may increase the risk for methotrexate toxicity",
+      "title": "甲氨蝶呤毒性风险可能增加",
+      "action": "请药师确认口服双氯芬酸的使用时间，并结合血常规和肾功能复核。",
+      "section": "DRUG INTERACTIONS SECTION",
+      "section_code": "34073-7",
+      "priority": false
+    },
+    {
+      "left": "meloxicam",
+      "right": "warfarin",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "monitoring_required",
+      "excerpt": "warfarin, aspirin, SSRIs/SNRIs",
+      "title": "合用时需关注出血",
+      "action": "请药师核对抗凝及止痛药的使用时间，询问出血、瘀斑等情况。",
+      "section": "DRUG INTERACTIONS SECTION",
+      "section_code": "34073-7",
+      "priority": false
+    },
+    {
+      "left": "ketorolac",
+      "right": "aspirin",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "contraindicated",
+      "excerpt": "contraindicated in patients currently receiving aspirin",
+      "title": "酮咯酸与阿司匹林合用列为禁忌",
+      "action": "请尽快联系医生或药师核对正在使用的阿司匹林、止痛药和用药时间，评估累积不良反应。",
+      "section": "BOXED WARNING SECTION",
+      "section_code": "34066-1",
+      "priority": true
+    },
+    {
+      "left": "fentanyl",
+      "right": "ritonavir",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "monitoring_required",
+      "excerpt": "ritonavir), may increase plasma concentrations of fentanyl",
+      "title": "芬太尼贴剂合用时可能出现严重呼吸抑制",
+      "action": "请尽快联系医生或药师复核贴剂和新增合用药时间。出现呼吸变慢、难以唤醒时应立即呼叫急救。",
+      "section": "5.7 Risks of Concomitant Use or Discontinuation of Cytochrome P450 3A4 Inhibitors and Inducers",
+      "section_code": "42229-5",
+      "priority": true
+    },
+    {
+      "left": "paroxetine",
+      "right": "tamoxifen",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "context_dependent_review",
+      "excerpt": "Concomitant use with tamoxifen",
+      "title": "他莫昔芬疗效可能受到影响",
+      "action": "请药师与肿瘤科医生复核内分泌治疗及抗抑郁治疗方案和重叠时间。",
+      "section": "DRUG INTERACTIONS SECTION",
+      "section_code": "34073-7",
+      "priority": false
+    },
+    {
+      "left": "duloxetine",
+      "right": "ciprofloxacin",
+      "right_routes": [
+        "ORAL",
+        "INTRAVENOUS"
+      ],
+      "category": "context_dependent_review",
+      "excerpt": "quinolone antimicrobials such as ciprofloxacin",
+      "title": "度洛西汀的代谢可能受到影响",
+      "action": "请药师核对抗感染疗程及度洛西汀合用情况，评估药物暴露增加的可能性。",
+      "section": "7.1 Inhibitors of CYP1A2",
+      "section_code": null,
+      "priority": false
+    },
+    {
+      "left": "escitalopram",
+      "right": "linezolid",
+      "right_routes": [
+        "ORAL",
+        "INTRAVENOUS"
+      ],
+      "category": "context_dependent_review",
+      "excerpt": "being treated with linezolid",
+      "title": "使用利奈唑胺期间禁忌新启用艾司西酞普兰",
+      "action": "请尽快由医生或药师核对两药使用先后及紧急治疗背景，评估血清素综合征风险。",
+      "section": "CONTRAINDICATIONS SECTION",
+      "section_code": "34070-3",
+      "priority": true
+    },
+    {
+      "left": "mirtazapine",
+      "right": "linezolid",
+      "right_routes": [
+        "ORAL",
+        "INTRAVENOUS"
+      ],
+      "category": "context_dependent_review",
+      "excerpt": "MAOIs linezolid and intravenous methylene blue",
+      "title": "使用利奈唑胺期间不可新启用米氮平",
+      "action": "请尽快由医生或药师核对用药先后、间隔和紧急治疗背景，评估血清素综合征风险。",
+      "section": "CONTRAINDICATIONS SECTION",
+      "section_code": "34070-3",
+      "priority": true
+    },
+    {
+      "left": "gemfibrozil",
+      "right": "simvastatin",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "contraindicated",
+      "excerpt": "gemfibrozil with simvastatin is contraindicated",
+      "title": "吉非贝齐与辛伐他汀合用列为禁忌",
+      "action": "请尽快联系医生或药师核对调脂方案以及有无肌痛、无力等症状。",
+      "section": "WARNINGS SECTION",
+      "section_code": "34071-1",
+      "priority": true
+    },
+    {
+      "left": "ezetimibe",
+      "right": "cyclosporine",
+      "right_routes": [
+        "ORAL",
+        "INTRAVENOUS"
+      ],
+      "category": "monitoring_required",
+      "excerpt": "increases ezetimibe and cyclosporine concentrations",
+      "title": "合用时两种药物暴露量可能增加",
+      "action": "请药师核对环孢素剂型和血药浓度监测记录。",
+      "section": "DRUG INTERACTIONS SECTION",
+      "section_code": "34073-7",
+      "priority": false
+    },
+    {
+      "left": "colchicine",
+      "right": "clarithromycin",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "context_dependent_review",
+      "excerpt": "fatal colchicine toxicity has been reported with clarithromycin",
+      "title": "合用可出现严重秋水仙碱毒性",
+      "action": "请尽快由医生或药师核对用药时间及肝肾功能，重点核查是否符合说明书禁忌条件。",
+      "section": "2.4 Dose Modification for Coadministration of Interacting Drugs",
+      "section_code": "42229-5",
+      "priority": true
+    },
+    {
+      "left": "glipizide",
+      "right": "fluconazole",
+      "right_routes": [
+        "ORAL",
+        "INTRAVENOUS"
+      ],
+      "category": "monitoring_required",
+      "excerpt": "Fluconazole: Monitor patients closely",
+      "title": "格列吡嗪暴露增加可能引起低血糖",
+      "action": "请药师核实是否为缓释片，并核对抗真菌药使用期间的血糖和低血糖症状。",
+      "section": "DRUG INTERACTIONS SECTION",
+      "section_code": "34073-7",
+      "priority": false
+    },
+    {
+      "left": "glimepiride",
+      "right": "fluconazole",
+      "right_routes": [
+        "ORAL",
+        "INTRAVENOUS"
+      ],
+      "category": "monitoring_required",
+      "excerpt": "Fluconazole may inhibit the metabolism of glimepiride",
+      "title": "合用可能增加低血糖风险",
+      "action": "请药师核对合用时间、血糖记录及有无低血糖症状。",
+      "section": "7.3 Cytochrome P450 2C9 Interaction",
+      "section_code": "42229-5",
+      "priority": false
+    },
+    {
+      "left": "repaglinide",
+      "right": "gemfibrozil",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "contraindicated",
+      "excerpt": "Concomitant use with gemfibrozil is contraindicated",
+      "title": "瑞格列奈与吉非贝齐合用列为禁忌",
+      "action": "请尽快联系医生或药师核对治疗方案和血糖记录，评估低血糖风险。",
+      "section": "2.3 Dose Modifications for Drug Interactions",
+      "section_code": "42229-5",
+      "priority": true
+    },
+    {
+      "left": "repaglinide",
+      "right": "clopidogrel",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "avoid_combination",
+      "excerpt": "Avoid concomitant use of repaglinide tablets with clopidogrel",
+      "title": "说明书建议避免合用",
+      "action": "请尽快由医生或药师确认是否必须合用，并核对血糖及监测计划。",
+      "section": "2.3 Dose Modifications for Drug Interactions",
+      "section_code": "42229-5",
+      "priority": true
+    },
+    {
+      "left": "canagliflozin",
+      "right": "rifampin",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "context_dependent_review",
+      "excerpt": "inducer of UGT (e.g., rifampin",
+      "title": "合用可能影响卡格列净的效果",
+      "action": "请药师结合利福平疗程、肾功能及血糖记录复核治疗方案。",
+      "section": "2.4 Concomitant Use with UDP-Glucuronosyl transferase (UGT) Enzyme Inducers",
+      "section_code": "42229-5",
+      "priority": false
+    },
+    {
+      "left": "verapamil",
+      "right": "simvastatin",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "context_dependent_review",
+      "excerpt": "Limit the dose of simvastatin",
+      "title": "可能增加辛伐他汀暴露量",
+      "action": "请药师复核辛伐他汀的实际用量是否符合合用限制，确认是否有肌肉不适。",
+      "section": "DRUG INTERACTIONS SECTION",
+      "section_code": "34073-7",
+      "priority": false
+    },
+    {
+      "left": "diltiazem",
+      "right": "simvastatin",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "context_dependent_review",
+      "excerpt": "simvastatin with diltiazem",
+      "title": "合用需核对药品用量限制",
+      "action": "请药师核对地尔硫卓与辛伐他汀的具体剂型和实际日用量，了解有无肌肉不适。",
+      "section": "SPL section 42229-5",
+      "section_code": "42229-5",
+      "priority": false
+    },
+    {
+      "left": "eplerenone",
+      "right": "clarithromycin",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "contraindicated",
+      "excerpt": "troleandomycin, clarithromycin, ritonavir",
+      "title": "依普利酮与克拉霉素合用列为禁忌",
+      "action": "请尽快联系医生或药师核对两药的重叠时间、肾功能及血钾记录。",
+      "section": "SPL section 42229-5",
+      "section_code": "42229-5",
+      "priority": true
+    },
+    {
+      "left": "ramipril",
+      "right": "lithium",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "monitoring_required",
+      "excerpt": "Increased serum lithium levels",
+      "title": "合用可能使血锂升高",
+      "action": "请药师核对近期血锂监测、肾功能及是否还在使用利尿剂。",
+      "section": "7.4 Lithium",
+      "section_code": null,
+      "priority": false
+    },
+    {
+      "left": "enalapril",
+      "right": "lithium",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "monitoring_required",
+      "excerpt": "serum lithium levels be monitored frequently",
+      "title": "合用需关注锂中毒风险",
+      "action": "请药师核对近期血锂监测结果和用药变化。",
+      "section": "PRECAUTIONS SECTION",
+      "section_code": "42232-9",
+      "priority": false
+    },
+    {
+      "left": "regorafenib",
+      "right": "rifampin",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "avoid_combination",
+      "excerpt": "strong CYP3A4 inducers (e.g. rifampin",
+      "title": "合用可能降低瑞戈非尼疗效",
+      "action": "说明书建议避免合用，请尽快由肿瘤科医生和药师核对抗感染及抗肿瘤治疗方案。",
+      "section": "7.1 Effect of Strong CYP3A4 Inducers on Regorafenib",
+      "section_code": "42229-5",
+      "priority": true
+    },
+    {
+      "left": "leucovorin",
+      "right": "fluorouracil",
+      "right_routes": [
+        "INTRAVENOUS"
+      ],
+      "category": "monitoring_required",
+      "excerpt": "cancer therapy, such as 5-fluorouracil",
+      "title": "方案内合用仍需关注胃肠道毒性",
+      "action": "这可能是治疗方案中的计划合用。请药师核对治疗周期及腹泻、口腔黏膜不适等情况，并交治疗团队评估。",
+      "section": "CLINICAL PHARMACOLOGY SECTION",
+      "section_code": "34090-1",
+      "priority": false
+    },
+    {
+      "left": "palonosetron",
+      "right": "tramadol",
+      "right_routes": [
+        "ORAL"
+      ],
+      "category": "monitoring_required",
+      "excerpt": "fentanyl, lithium, tramadol",
+      "title": "合用需警惕血清素综合征",
+      "action": "请药师核对止吐药、镇痛药及其他影响血清素的药物，由治疗团队复核。",
+      "section": "5.2 Serotonin Syndrome",
+      "section_code": "42229-5",
+      "priority": false
+    }
+  ]
+}
