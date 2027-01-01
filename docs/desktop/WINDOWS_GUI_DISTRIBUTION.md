@@ -20,18 +20,20 @@
 
 ## 2. 完整流程
 
+**公开版必须使用 `-ExternalModels`。** 它只打包药学资源和 CPU 运行时，不打包任何预测权重。不得向公开发布目录复制模型或使用内部开关。需要回归模型功能时，另行解压到私有测试目录。
+
 ```powershell
 # 第一步：构建应用本体（产出发布目录 + ZIP）
 powershell -ExecutionPolicy Bypass -File .\scripts\build_windows_desktop.ps1 `
   -Python .\.venv-desktop-build\Scripts\python.exe `
-  -NuGetMode auto -RunSmoke `
-  -AiEngineBundle .\artifacts\ai-engine\<已验证的构建>\goa-ai-engine
+  -NuGetMode auto -ExternalModels -RunSmoke
 
-# 第二步：生成分发件（自动取最新发布目录）
-powershell -ExecutionPolicy Bypass -File .\scripts\build_windows_installers.ps1 -Targets Exe,Msi
+# 第二步：明确填写第一步返回的 release_directory，避免误选其他构建
+powershell -ExecutionPolicy Bypass -File .\scripts\build_windows_installers.ps1 `
+  -ReleaseDirectory "<release_directory>" -Targets Exe
 ```
 
-第二步会同时写出 `SHA256SUMS-<版本>.txt`，把 ZIP、EXE、MSI 的校验值放在一起，
+第二步会复核外置版目录与 ZIP，再写出 `SHA256SUMS-<版本>.txt`，把已构建文件的校验值放在一起，
 随 Release 一并上传，供下载者核对。
 
 ## 3. 前置工具
@@ -217,6 +219,7 @@ Windows x64 上装一遍，确认 WebView2 引导、启动、推理、报告、P
 - `TCM-Desktop-<版本>-win-x64-<构建号>.zip`
 - `GutOralAxis-Desktop-<版本>-win-x64.msi`（如面向机构）
 - `SHA256SUMS-<版本>.txt`
+- 对应版本的[使用说明和模型卡](PLATFORM_0.5.0.md)
 - 发行说明，必须写明：研究用途边界、系统要求、WebView2 依赖、
   未签名时的 SmartScreen 处理方式，以及 `WINDOWS_GUI_PACKAGING.md` §12
   中尚未完成的能力（自动升级、卸载数据策略、真实设备联调等）。

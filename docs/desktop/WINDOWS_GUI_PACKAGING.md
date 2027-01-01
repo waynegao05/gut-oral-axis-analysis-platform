@@ -11,7 +11,7 @@
 - Engine 只监听随机选择的 `127.0.0.1` 端口，并使用每次启动生成的随机令牌。
 - 发布目录和 ZIP 都写入 `artifacts/windows/`。
 
-当前脚本尚未生成 MSI/MSIX 安装器，也未执行代码签名、自动升级或卸载数据迁移。这些仍是 `WINDOWS_GUI_TODO.md` 中的发布阶段事项。因此，现阶段产物应称为“自包含便携包”，不能标记为已签名正式安装包。
+公开构建使用 `-ExternalModels`，然后按[分发指南](WINDOWS_GUI_DISTRIBUTION.md)单独生成安装器。未签名的 0.5.0 提供 EXE 安装包及 ZIP 便携包。未加外置参数的内部构建可能包含权重，不能公开。
 
 WebView2 SDK 包不等于 WebView2 浏览器运行时。目标机需要可用的 Microsoft Edge WebView2 Runtime；当前打包脚本没有附带 Fixed Version Runtime 或 Evergreen Bootstrapper。
 
@@ -95,7 +95,7 @@ python scripts/fetch_nuget_packages.py `
 .\.venv-desktop-build\Scripts\python.exe scripts/build_ai_engine_bundle.py `
   --output-dir artifacts/ai-engine/preview `
   --work-dir .test-tmp/pyinstaller-preview `
-  --plan-only
+  --external-models --plan-only
 ```
 
 正式生成 Engine 时必须使用尚不存在的输出目录：
@@ -103,7 +103,7 @@ python scripts/fetch_nuget_packages.py `
 ```powershell
 .\.venv-desktop-build\Scripts\python.exe scripts/build_ai_engine_bundle.py `
   --output-dir artifacts/ai-engine/20260814-build01 `
-  --work-dir .test-tmp/pyinstaller-20260814-build01
+  --work-dir .test-tmp/pyinstaller-20260814-build01 --external-models
 ```
 
 预期入口：
@@ -118,7 +118,7 @@ Engine 目录同时包含：
 - `python-dependencies.json`：构建环境中实际收集到的 Python 依赖和许可证信息。
 - `runtime-integrity.json`：Engine 目录内文件的 SHA-256、大小和总量。
 
-白名单当前只允许 V8/口腔腺瘤发布配置、时间拓扑配置、药学规则与知识库、Topology V6 数据，以及当前主线的时间拓扑和 full-risk 工件进入包。必需工件缺失时构建会失败，不会生成一个静默降级的 Engine。
+外置版资源白名单仅含 8 个药学文件；`features.external_models` 必须为 `true`。使用 CPU 版 PyTorch，无需模型文件即可构建。内部模式的缓存不能用于公开分发。
 
 ## 6. 一键生成桌面便携包
 
@@ -127,7 +127,7 @@ Engine 目录同时包含：
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\build_windows_desktop.ps1 `
   -Python .\.venv-desktop-build\Scripts\python.exe `
-  -NuGetMode online `
+  -NuGetMode online -ExternalModels `
   -RunSmoke
 ```
 
@@ -136,7 +136,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\build_windows_desktop.ps1 `
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\build_windows_desktop.ps1 `
   -Python .\.venv-desktop-build\Scripts\python.exe `
-  -NuGetMode verified-local `
+  -NuGetMode verified-local -ExternalModels `
   -RunSmoke
 ```
 
@@ -145,12 +145,12 @@ powershell -ExecutionPolicy Bypass -File .\scripts\build_windows_desktop.ps1 `
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\build_windows_desktop.ps1 `
   -Python .\.venv-desktop-build\Scripts\python.exe `
-  -NuGetMode verified-local `
+  -NuGetMode verified-local -ExternalModels `
   -AiEngineBundle .\artifacts\ai-engine\20260814-build01\goa-ai-engine `
   -RunSmoke
 ```
 
-仅受控内部版本可追加：
+仅受控内部版本可在去掉 `-ExternalModels` 后使用：
 
 ```text
 -EnableInternalOralAdenoma
@@ -172,8 +172,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\build_windows_desktop.ps1 `
 8. 将 Engine 复制到发布目录的 `Runtime/Engine/`。
 9. 写入 `desktop-settings.json`，并强制关闭开发 Engine 回退。
 10. 生成整个发布目录的 `release-integrity.json`。
-11. 用 `Compress-Archive` 生成同名 ZIP。
-12. 指定 `-RunSmoke` 时，隐藏启动发布后的真实 GUI 并检查启动、Engine、退出日志和 SQLite 初始化。
+11. 指定 `-RunSmoke` 时，隐藏启动真实 GUI 并验证报告和数据库。
+12. 包含隐藏文件打包 ZIP，逐项校验后再写入最终文件名。
 
 脚本不会运行全部 Python 和 C# 回归测试。发布前应先完成 `WINDOWS_GUI_DEVELOPMENT.md` 中的分层测试，再运行打包脚本。
 
@@ -216,11 +216,11 @@ powershell -ExecutionPolicy Bypass -File .\scripts\smoke_windows_desktop.ps1 `
 
 - 确认桌面 EXE、捆绑 Engine EXE、项目 PRI 和两个 XBF 资源都存在。
 - 清空源码模式的 Python/Engine 环境变量，防止误用开发环境。
-- 将运行数据隔离到 `.test-tmp/packaged-desktop-<id>/`。
+- 将运行数据隔离到本地 `outputs/platform_validation_20261217/winui_<id>/`。
 - 隐藏启动真实 WinUI 应用。
 - 要求进程以退出码 0 结束，且日志中没有初始化或 Engine 启动失败。
 - 要求日志出现应用就绪、Engine 启动和有序退出事件。
-- 要求 SQLite 数据库完成初始化。
+- 核验原始示例导入、药学报告与 SQLite 记录。无模型时不允许出现预后分数；配有 V8 时核验两期概率，配有口腔包时另验配对样例。
 
 它验证的是“自包含包可以启动并管理捆绑 Engine”。此外，C# Infrastructure 冒烟会直接启动同一打包 Engine 并执行真实 `analyze`。这些自动门禁仍不替代完整临床输入的人工验收、PDF、打印和真实设备测试。
 
@@ -252,7 +252,7 @@ GutOralAxis.Desktop.exe
 %LOCALAPPDATA%\GutOralAxis\Desktop\
 ```
 
-升级或替换便携包时，不应删除该目录。当前尚无安装器级卸载选项，因此患者数据备份、保留和恢复必须在正式部署流程中单独确认。
+升级或替换便携包时，不应删除该目录。EXE 安装器卸载时默认保留本机记录；数据备份与恢复仍应另行验证。
 
 发布包内不得包含真实患者输入、开发日志、`.test-tmp/`、构建机虚拟环境、NuGet 缓存或仓库完整 `outputs/`。模型和数据只能通过 `ai-engine-artifacts.json` 白名单进入 Engine。
 
@@ -260,11 +260,10 @@ GutOralAxis.Desktop.exe
 
 以下能力不能因已有 ZIP 而视为完成：
 
-- MSI/MSIX 或其他标准安装包。
+- MSI/MSIX 在目标机构的验收。
 - 发布证书签名和签名验证。
 - 自动升级、回滚和版本兼容策略。
-- 卸载时患者数据保留/清除选项。
-- WebView2 Runtime 的引导安装或 Fixed Version Runtime 随包分发。
+- 在没有预装 WebView2 Runtime 的干净机器上验证引导安装。
 - 真实 USB/串口设备驱动和硬件联调。
 - 干净终端机上的完整业务闭环验收。
 
