@@ -28,6 +28,7 @@ export const CANONICAL_EXAMPLE: CanonicalPayload = {
     tryptophan_metabolism: 0.7,
   },
   metadata: {
+    diagnosis_status: "confirmed_crc",
     current_medications: [],
     drug_allergies: [],
     recent_antibiotics: 0,
@@ -42,6 +43,7 @@ export const CANONICAL_EXAMPLE: CanonicalPayload = {
 /** 「载入临床示例」使用的原始临床 JSON 样例，需经 /standardize 才能回填表单。 */
 export const RAW_CLINICAL_EXAMPLE = {
   sample_id: "DEMO-001",
+  metadata: { diagnosis_status: "confirmed_crc" },
   demographics: {
     age: 55,
     bmi: 25.3,

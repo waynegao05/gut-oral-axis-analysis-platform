@@ -1,18 +1,27 @@
 /** payload → 表单：回填、自定义菌种行的增删。 */
 
-import { requiredElement, requiredInput, requiredSelect, requiredTextArea, toInputValue } from "../dom";
+import { requiredElement, requiredInput, requiredSelect, requiredTextArea } from "../dom";
+import type { FormControl } from "../dom";
 import { BINARY_METADATA_FIELDS, PRESET_MICROBES } from "../examples";
 import type { StandardizedPayload } from "../types";
+import { beginFormFill, rememberRouting } from "./routing";
+
+const CLINICAL_NUMBERS = ["age", "icr_score", "bmi"];
+const CLINICAL_SELECTS = [
+  "sex", "stage", "path_t", "path_n", "path_m", "tumor_location", "tumor_morphology",
+  "smoking", "family_history",
+];
+const METABOLITE_INPUTS = {
+  bile_acids: "metabolite-bile-acids",
+  scfa: "metabolite-scfa",
+  tryptophan_metabolism: "metabolite-tryptophan",
+};
 
 function extraMicrobeContainer(): HTMLElement {
   return requiredElement("extra-microbe-rows");
 }
 
-export function clearExtraMicrobeRows(): void {
-  extraMicrobeContainer().innerHTML = "";
-}
-
-export function createExtraMicrobeRow(name = "", value: string | number = ""): void {
+function extraMicrobeRow(name: string, value: string): HTMLElement {
   const wrapper = document.createElement("div");
   wrapper.className = "microbe-row";
 
@@ -29,7 +38,7 @@ export function createExtraMicrobeRow(name = "", value: string | number = ""): v
   valueInput.min = "0";
   valueInput.max = "1";
   valueInput.placeholder = "丰度值";
-  valueInput.value = String(value);
+  valueInput.value = value;
 
   const removeButton = document.createElement("button");
   removeButton.type = "button";
@@ -42,7 +51,51 @@ export function createExtraMicrobeRow(name = "", value: string | number = ""): v
   wrapper.appendChild(nameInput);
   wrapper.appendChild(valueInput);
   wrapper.appendChild(removeButton);
-  extraMicrobeContainer().appendChild(wrapper);
+  return wrapper;
+}
+
+export function createExtraMicrobeRow(name = "", value: string | number = ""): void {
+  extraMicrobeContainer().appendChild(extraMicrobeRow(name, String(value)));
+}
+
+function unsupported(field: string): never {
+  throw new Error(`${field} 无法在表单中表示，未完成回填。请核对 JSON 后重新导入。`);
+}
+
+function numberValue(raw: unknown, field: string): string {
+  if (raw == null) return "";
+  if (typeof raw !== "number" && typeof raw !== "string") unsupported(field);
+  const text = String(raw).trim();
+  if (!text) return "";
+  if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(text) || !Number.isFinite(Number(text))) {
+    unsupported(field);
+  }
+  return String(Number(text));
+}
+
+function binaryValue(raw: unknown): unknown {
+  if (typeof raw === "boolean") return Number(raw);
+  if (typeof raw !== "string") return raw;
+  const token = raw.trim().toLowerCase();
+  if (["yes", "true", "positive", "present", "是"].includes(token)) return 1;
+  if (["no", "false", "negative", "absent", "否"].includes(token)) return 0;
+  return raw;
+}
+
+/** 浏览器会把不存在的选项静默置空；先核对实际选项及其声明的别名。 */
+function selectValue(select: HTMLSelectElement, raw: unknown, field: string): string {
+  if (raw == null) return "";
+  if (typeof raw !== "number" && typeof raw !== "string") unsupported(field);
+  const text = String(raw).trim();
+  const token = /^\d+\.0+$/.test(text) ? String(Number(text)) : text.toLowerCase();
+  for (const option of select.options) {
+    if (option.value === raw) return option.value;
+    if (field === "metadata.diagnosis_status") continue;
+    if (option.value.toLowerCase() === token || option.dataset.aliases?.split("|").includes(token)) {
+      return option.value;
+    }
+  }
+  unsupported(field);
 }
 
 /**
@@ -51,60 +104,72 @@ export function createExtraMicrobeRow(name = "", value: string | number = ""): v
  * 这个区分会一路传到后端的 medication_context，不能简化。
  */
 function formatOptionalList(metadata: Record<string, unknown>, key: string): string {
-  if (!Object.prototype.hasOwnProperty.call(metadata, key)) {
-    return "";
-  }
   const raw = metadata[key];
-  const values: unknown[] = Array.isArray(raw) ? raw : [];
-  return values.length ? values.join("\n") : "无";
+  if (raw == null) return "";
+  if (typeof raw === "string") return raw;
+  if (!Array.isArray(raw) || raw.some((item) => typeof item !== "string")) {
+    unsupported(`metadata.${key}`);
+  }
+  return raw.length ? raw.join("\n") : "无";
 }
 
 export function populateForm(payload: StandardizedPayload): void {
+  beginFormFill();
   const microbes: Record<string, unknown> = payload.microbes ?? {};
   const clinical: Record<string, unknown> = payload.clinical ?? {};
   const metabolites: Record<string, unknown> = payload.metabolites ?? {};
   const metadata: Record<string, unknown> = payload.metadata ?? {};
 
+  // 先解析整份记录，在校验通过前不改动已有控件或菌种行。
+  const fields = new Map<FormControl, string>();
+  function addSelect(id: string, raw: unknown, field: string): void {
+    const control = requiredSelect(id);
+    fields.set(control, selectValue(control, raw, field));
+  }
+
   for (const name of PRESET_MICROBES) {
-    requiredInput(`microbe-${name}`).value = toInputValue(microbes[name]);
+    fields.set(requiredInput(`microbe-${name}`), numberValue(microbes[name], `microbes.${name}`));
   }
-
-  clearExtraMicrobeRows();
+  const container = extraMicrobeContainer();
+  const rows: HTMLElement[] = [];
   for (const [name, value] of Object.entries(microbes)) {
-    if (PRESET_MICROBES.some((preset) => preset === name)) {
-      continue;
+    if (PRESET_MICROBES.some((preset) => preset === name)) continue;
+    rows.push(extraMicrobeRow(name, numberValue(value, `microbes.${name}`)));
+  }
+
+  for (const key of Object.keys(clinical)) {
+    if (!CLINICAL_NUMBERS.includes(key) && !CLINICAL_SELECTS.includes(key)) {
+      unsupported(`clinical.${key}`);
     }
-    createExtraMicrobeRow(name, toInputValue(value));
+  }
+  for (const key of CLINICAL_NUMBERS) {
+    const input = requiredInput(`clinical-${key.replace("_", "-")}`);
+    fields.set(input, numberValue(clinical[key], `clinical.${key}`));
+  }
+  for (const key of CLINICAL_SELECTS) {
+    const raw = clinical[key];
+    const value = key === "smoking" || key === "family_history" ? binaryValue(raw) : raw;
+    addSelect(`clinical-${key.replace("_", "-")}`, value, `clinical.${key}`);
   }
 
-  requiredInput("clinical-age").value = toInputValue(clinical["age"]);
-  requiredSelect("clinical-sex").value = toInputValue(clinical["sex"]);
-  requiredSelect("clinical-stage").value = toInputValue(clinical["stage"]);
-  requiredSelect("clinical-path-t").value = toInputValue(clinical["path_t"]);
-  requiredSelect("clinical-path-n").value = toInputValue(clinical["path_n"]);
-  requiredSelect("clinical-path-m").value = toInputValue(clinical["path_m"]);
-  requiredSelect("clinical-tumor-location").value = toInputValue(clinical["tumor_location"]);
-  requiredSelect("clinical-tumor-morphology").value = toInputValue(clinical["tumor_morphology"]);
-  requiredInput("clinical-icr-score").value = toInputValue(clinical["icr_score"]);
-  requiredInput("clinical-bmi").value = toInputValue(clinical["bmi"]);
-  requiredSelect("clinical-smoking").value = String(clinical["smoking"] ?? 0);
-  requiredSelect("clinical-family-history").value = String(clinical["family_history"] ?? 0);
+  for (const key of Object.keys(metabolites)) {
+    if (!Object.prototype.hasOwnProperty.call(METABOLITE_INPUTS, key)) unsupported(`metabolites.${key}`);
+  }
+  for (const [key, id] of Object.entries(METABOLITE_INPUTS)) {
+    fields.set(requiredInput(id), numberValue(metabolites[key], `metabolites.${key}`));
+  }
 
-  requiredInput("metabolite-bile-acids").value = toInputValue(metabolites["bile_acids"]);
-  requiredInput("metabolite-scfa").value = toInputValue(metabolites["scfa"]);
-  requiredInput("metabolite-tryptophan").value = toInputValue(metabolites["tryptophan_metabolism"]);
-
-  requiredTextArea("metadata-current-medications").value = formatOptionalList(
-    metadata,
-    "current_medications",
-  );
-  requiredTextArea("metadata-drug-allergies").value = formatOptionalList(metadata, "drug_allergies");
-  requiredSelect("metadata-suspected-condition").value =
-    toInputValue(metadata["suspected_condition"]) || "gut_risk_screening";
-
+  for (const key of ["current_medications", "drug_allergies"]) {
+    fields.set(requiredTextArea(`metadata-${key.replace("_", "-")}`), formatOptionalList(metadata, key));
+  }
+  for (const key of ["diagnosis_status", "suspected_condition"]) {
+    addSelect(`metadata-${key.replace("_", "-")}`, metadata[key], `metadata.${key}`);
+  }
   for (const { id, key } of BINARY_METADATA_FIELDS) {
-    requiredSelect(`metadata-${id}`).value = Object.prototype.hasOwnProperty.call(metadata, key)
-      ? String(metadata[key])
-      : "";
+    addSelect(`metadata-${id}`, binaryValue(metadata[key]), `metadata.${key}`);
   }
+
+  for (const [control, value] of fields) control.value = value;
+  container.replaceChildren(...rows);
+  rememberRouting(metadata);
 }

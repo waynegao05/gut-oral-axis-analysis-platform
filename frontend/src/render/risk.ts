@@ -87,6 +87,14 @@ export function renderRiskBanner(riskResult: RiskResultView): void {
     return;
   }
 
+  if (unavailableReason === "diagnosis_not_confirmed" || unavailableReason === "task_not_requested") {
+    banner.classList.add("risk-banner-empty");
+    setText("risk-kicker", unavailableReason === "task_not_requested" ? "本次仅进行药学核对" : "当前诊断状态不适用 PFS 模型");
+    setText("risk-score", "--");
+    setText("risk-level", "本次不计算 PFS；不代表健康或排除癌症");
+    return;
+  }
+
   if (
     riskResult.prediction_available === false
     || reliability === "caution_out_of_training_range"
@@ -159,13 +167,23 @@ export function renderV8OutcomeSummary(
   } else if (nonV8RiskAvailable) {
     modelSummary = riskResult.model_release || "非 V8 研究后端";
   } else if (unavailableReason === "missing_oncology_fields") {
-    modelSummary = "病理资料未完整；研究指数待补充菌群";
+    modelSummary = generalRiskResult.not_available_reason === "synthetic_research_disabled"
+      ? "PFS 资料不足；合成研究指数默认关闭"
+      : "病理资料未完整；本次未生成风险估计";
+  } else if (unavailableReason === "diagnosis_not_confirmed") {
+    modelSummary = "当前诊断状态不适用 PFS；用药核对仍可进行";
+  } else if (unavailableReason === "task_not_requested") {
+    modelSummary = "仅请求药学核对；PFS 未计算";
   }
 
   setText("v8-model-variant", modelSummary);
+  const legacyAssumption = riskResult.inference_contract?.eligibility.assumption;
+  const assumptionNote = legacyAssumption === "legacy_complete_pathology_assumed_confirmed_crc"
+    ? " 本次未显式提供诊断状态，兼容旧请求而按完整病理资料假定已确诊结直肠癌；这不是系统作出的诊断。"
+    : "";
   setText(
     "v8-model-scope",
-    (generalAvailable ? generalRiskResult.intended_use : riskResult.intended_use)
-      || "当前后端未返回 V8 PFS 适用范围。",
+    ((generalAvailable ? generalRiskResult.intended_use : riskResult.intended_use)
+      || "当前后端未返回 V8 PFS 适用范围。") + assumptionNote,
   );
 }

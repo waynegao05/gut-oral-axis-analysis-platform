@@ -1,7 +1,34 @@
 /** 用药评估相关渲染：白话摘要、可用性状态、药名核对摘要、说明书证据。 */
 
 import { requiredElement, setText } from "../dom";
-import type { LabelRecord, PharmacyAssessmentView } from "../types";
+import type {
+  DrugKnowledgeReview, InteractionMatch, KnowledgeLoadProvenance, LabelLookup,
+  LabelRecord, PharmacyAssessmentView,
+} from "../types";
+
+function fallbackNote(provenance?: KnowledgeLoadProvenance): string {
+  if (provenance?.fallback_used !== true) return "";
+  return `资料已降级到 ${provenance.loaded_version || "备用版本"}，覆盖减少，未命中不能排除风险。`;
+}
+
+function knowledgeNotice(knowledge: DrugKnowledgeReview): string {
+  const labelFallback = fallbackNote(knowledge.database?.load_provenance);
+  const ddiFallback = fallbackNote(knowledge.database?.ddi_load_provenance);
+  const notices: string[] = [];
+  if (labelFallback) notices.push(`说明书${labelFallback}`);
+  if (ddiFallback) notices.push(`相互作用${ddiFallback}`);
+  if (!notices.length && (knowledge.status === "degraded_knowledge_coverage"
+    || knowledge.database?.degraded === true)) {
+    notices.push("药品资料或相互作用规则已降级，覆盖减少，未命中不能排除风险。");
+  }
+  return notices.join(" ");
+}
+
+function evidenceDate(value?: string | null): string {
+  if (!value) return "未记录";
+  if (/^\d{8}$/.test(value)) return `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6, 8)}`;
+  return value.slice(0, 10);
+}
 
 export function renderPlainLanguageSummary(assessment: PharmacyAssessmentView): void {
   const summary = assessment.plain_language_summary ?? {};
@@ -60,6 +87,44 @@ export function renderPharmacyStatus(assessment: PharmacyAssessmentView): void {
   card.className = `summary-card pharmacy-status-card status-${status}`;
 }
 
+function isIndexOnly(record: LabelRecord): boolean {
+  if (record.index_only === true || record.source?.source_id === "DAILYMED_INDEX_V3") return true;
+  const url = record.source?.dailymed_url || record.source?.url;
+  return Boolean(url?.startsWith("https://dailymed.nlm.nih.gov/") && !record.source?.openfda_query_url
+    && !Object.values(record.sections ?? {}).some((section) => section?.excerpt));
+}
+
+function labelCounts(lookup: LabelLookup = {}): string {
+  const records = lookup.records ?? [];
+  const total = lookup.record_count ?? records.length;
+  const counts = [`药品资料 ${total} 条`];
+  // Older responses may contain records, counts only, or no provenance.
+  const offline = lookup.offline_excerpt_count ?? records.filter((record) =>
+    !isIndexOnly(record) && Object.values(record.sections ?? {}).some((section) => section?.excerpt)).length;
+  const indexed = lookup.index_only_count ?? records.filter(isIndexOnly).length;
+  if (offline) counts.push(`离线说明书摘录 ${offline} 条`);
+  if (indexed) counts.push(`仅 DailyMed 索引 ${indexed} 条`);
+  return counts.join("，") + "。";
+}
+
+const interactionLabels: Record<string, string> = {
+  monitoring_required: "需要监测",
+  avoid_combination: "说明书建议避免联用",
+  context_dependent_review: "需结合治疗情境复核",
+  historical_consensus_review: "ONC 历史共识复核",
+  contraindicated: "需核对说明书禁忌条件",
+};
+
+function interactionHeading(matches: readonly InteractionMatch[], count: number): string {
+  if (matches.length !== count) return `有 ${count} 条用药组合提示`;
+  const categories = new Map<string, number>();
+  for (const match of matches) {
+    const label = interactionLabels[match.clinical_category ?? ""] ?? "用药组合需复核";
+    categories.set(label, (categories.get(label) ?? 0) + 1);
+  }
+  return Array.from(categories, ([label, n]) => `${label} ${n} 条`).join("、");
+}
+
 export function renderDrugKnowledgeSummary(assessment: PharmacyAssessmentView): void {
   const knowledge = assessment.drug_knowledge ?? {};
   const medicationContext = assessment.medication_context ?? {};
@@ -72,44 +137,76 @@ export function renderDrugKnowledgeSummary(assessment: PharmacyAssessmentView): 
     return;
   }
 
-  const inputCount = normalization.input_count ?? 0;
-  const matchedCount = normalization.matched_count ?? 0;
-  const matchCount = interaction.match_count ?? 0;
-  const labelCount = knowledge.label_lookup?.record_count ?? 0;
-
-  if (!inputCount && medicationContext.medication_list_available === true) {
-    setText("drug-knowledge-coverage", "当前记录：没有在用药物");
-    setText(
-      "drug-knowledge-detail",
-      "如果这是真实情况，无需补填；因为没有用药组合，所以不会进行相互作用核对。",
-    );
-  } else if (!inputCount) {
-    setText("drug-knowledge-coverage", "尚未填写当前用药");
-    setText("drug-knowledge-detail", "填写药盒或处方上的通用名、剂型、规格和每天用法后再核对。");
-  } else if (matchCount > 0) {
-    setText("drug-knowledge-coverage", `发现 ${matchCount} 组需要优先核对的用药组合`);
-    setText(
-      "drug-knowledge-detail",
-      `${matchedCount}/${inputCount} 项药名已识别，${labelCount} 份说明书可查看。`,
-    );
-  } else if (interaction.interaction_screening_performed === true) {
-    setText("drug-knowledge-coverage", "未发现已收录的最高风险用药组合");
-    setText(
-      "drug-knowledge-detail",
-      `${matchedCount}/${inputCount} 项药名已识别，${labelCount} 份说明书可查看；这不等于没有其他相互作用。`,
-    );
+  const inputCount = normalization.input_count ?? normalization.medication_names?.input_count ?? 0;
+  const matchedCount = normalization.matched_count ?? normalization.medication_names?.matched_count ?? 0;
+  const matches = assessment.summary?.interaction_reviews ?? interaction.matches ?? [];
+  const matchCount = interaction.match_count ?? matches.length;
+  const coverage = assessment.quality?.interaction_coverage;
+  const duplicateCount = assessment.quality?.possible_duplicate_ingredients?.length
+    ?? assessment.summary?.possible_duplicate_ingredient_count ?? 0;
+  let heading: string;
+  const detail: string[] = [];
+  if (!inputCount) {
+    const none = medicationContext.medication_list_available === true
+      || normalization.medication_names?.status === "explicit_none";
+    heading = none ? "当前记录：没有在用药物" : "尚未填写当前用药";
+    detail.push(none ? "没有用药组合，未进行相互作用核对。"
+      : "填写药盒或处方上的通用名、剂型、给药途径和每天用法后再核对。");
   } else {
-    setText("drug-knowledge-coverage", "尚未完成用药组合核对");
-    setText(
-      "drug-knowledge-detail",
-      `${matchedCount}/${inputCount} 项药名已识别，${labelCount} 份说明书可查看；请补全未识别药名或至少填写两项用药。`,
-    );
+    const status = coverage?.status ?? interaction.screening_status;
+    if (matchCount > 0) heading = interactionHeading(matches, matchCount);
+    else if (status === "ddi_database_unavailable") heading = "相互作用规则暂时无法读取";
+    else if (matchedCount < inputCount) heading = "用药名称尚未核对完整";
+    else if (duplicateCount && !coverage?.pair_count) heading = "可能重复登记待核对";
+    else if (inputCount < 2) heading = "仅登记一项用药，没有可核对的组合";
+    else if (status === "incomplete_route_coverage") heading = "给药途径超出规则适用范围";
+    else if (status === "incomplete_drug_coverage") heading = "部分药品未收录相互作用规则";
+    else if (interaction.pairs_with_applicable_rule_count === 0 || status === "no_applicable_pair_rule")
+      heading = "当前组合没有适用规则";
+    else heading = "尚未确认用药组合的规则覆盖情况";
+
+    detail.push(`${matchedCount}/${inputCount} 项药名已识别，${labelCounts(knowledge.label_lookup)}`);
+    if (duplicateCount) detail.push(`${duplicateCount} 种成分可能重复登记待核对。`);
+    if (coverage) {
+      if (coverage.pair_summary) detail.push(coverage.pair_summary);
+      detail.push(...coverage.limitations);
+    } else {
+      // Raw V2 responses only: a successful lookup is not a negative finding.
+      if (interaction.requires_route_confirmation || matches.some((match) => match.requires_route_confirmation)) {
+        detail.push("给药途径待确认，需核实规则是否适用。");
+      }
+      if (interaction.route_excluded_matches?.length) detail.push("有规则因给药途径不符而排除。");
+      if (interaction.drugs_without_ddi_rules?.length) {
+        detail.push(`未能匹配相互作用规则的记录：${interaction.drugs_without_ddi_rules.join("、")}。`);
+      }
+      if (knowledge.label_lookup?.route_mismatch_inputs?.length) detail.push("有给药途径与产品说明书不符。");
+    }
+    if (matches.some((match) => match.evidence?.source_id === "DAILYMED_INDEX_V3")) {
+      detail.push("含 DailyMed 索引规则，请打开对应产品标签核实。");
+    }
+    if (inputCount >= 2) detail.push("未命中有限规则不代表安全。");
   }
+  const allergy = knowledge.allergy_screening;
+  if (allergy) {
+    const count = Number(allergy.match_count ?? 0);
+    const partial = allergy.screening_status === "partial" || allergy.screening_status === "unresolved";
+    if (count > 0 || partial) {
+      detail.unshift(partial ? "有名称未能确认，请核对用药和过敏记录。" : "请交由医生或药师核实。", heading + "。");
+      heading = count > 0 ? `有 ${count} 项用药与过敏记录相符` : "过敏记录尚未核对完整";
+    } else if (allergy.screening_status === "missing_history") {
+      detail.push("缺少用药清单或过敏史，药物过敏核对未完成。");
+    }
+  }
+  const notice = knowledgeNotice(knowledge);
+  if (notice) detail.push(notice);
+  setText("drug-knowledge-coverage", heading);
+  setText("drug-knowledge-detail", detail.join(" "));
 }
 
-function buildLabelEvidenceItem(record: LabelRecord): HTMLElement {
+function buildLabelEvidenceItem(record: LabelRecord, provenance?: KnowledgeLoadProvenance): HTMLElement {
   const article = document.createElement("article");
   article.className = "label-evidence-item";
+  const indexOnly = isIndexOnly(record);
 
   const heading = document.createElement("strong");
   heading.textContent = `当前用药：${record.input || record.display_name || record.drug_id}`;
@@ -122,17 +219,48 @@ function buildLabelEvidenceItem(record: LabelRecord): HTMLElement {
 
   const prompt = document.createElement("p");
   prompt.className = "label-review-prompt";
-  prompt.textContent =
-    record.review_prompt || "先核对实际药名、剂型、规格和每天用法是否与这份说明书一致。";
+  const reviewNotes: string[] = [];
+  if (indexOnly) reviewNotes.push("仅提供 DailyMed 产品索引，未收录离线说明书原文。");
+  if (record.route_applicability === "outside_reviewed_routes") {
+    reviewNotes.push("给药途径与收录产品不符，不能直接套用该产品资料。");
+  } else if (record.route_applicability === "requires_route_confirmation") {
+    reviewNotes.push("给药途径待确认，请先核对实际使用途径。");
+  }
+  reviewNotes.push(record.review_prompt || "先核对实际药名、剂型、规格和每天用法是否与该产品一致。");
+  prompt.textContent = reviewNotes.join(" ");
   article.appendChild(prompt);
+
+  const freshness = record.source_freshness;
+  const sourceNotes: string[] = [];
+  const fallback = fallbackNote(provenance);
+  if (fallback && !indexOnly) sourceNotes.push(`说明书${fallback}`);
+  if (freshness?.dailymed_unavailable) {
+    sourceNotes.push("未能核实该产品的当前说明书。下方为历史资料，请按药盒核对厂家和剂型。");
+  } else if (freshness?.dailymed_version_differs === true) {
+    sourceNotes.push("本地记录与已核对的 DailyMed 版本不一致，需复核当前官方说明书。"
+      + ` DailyMed 标签生效日期：${evidenceDate(freshness.dailymed_effective_time)}。`);
+  } else if (freshness?.refresh_due === true || freshness?.expired === true) {
+    sourceNotes.push("本地资料需复核，请查看当前官方标签；此提示仅针对资料复核日期。");
+  }
+  if (freshness?.retrieved_at) {
+    sourceNotes.push(`本地来源采集日期：${evidenceDate(freshness.retrieved_at)}。`);
+  }
+  if (sourceNotes.length) {
+    const note = document.createElement("p");
+    note.className = "label-source-status";
+    note.textContent = sourceNotes.join(" ");
+    article.appendChild(note);
+  }
 
   const identity = record.label_identity ?? {};
   const source = record.source ?? {};
   const links = document.createElement("div");
   links.className = "label-source-links";
   const linkTargets: ReadonlyArray<readonly [string, string | null | undefined]> = [
-    ["查看 DailyMed 官方说明书", source.dailymed_url],
-    ["查看 openFDA 记录", source.openfda_query_url],
+    [indexOnly ? "打开 DailyMed 官方产品页面" : "查看 DailyMed 官方说明书",
+      source.dailymed_url || (source.url?.startsWith("https://dailymed.nlm.nih.gov/") ? source.url : null)],
+    ["查看 openFDA 记录", indexOnly ? null : source.openfda_query_url],
+    ["按成分查找 DailyMed 产品", source.dailymed_search_url],
   ];
   for (const [label, href] of linkTargets) {
     if (!href) {
@@ -151,7 +279,7 @@ function buildLabelEvidenceItem(record: LabelRecord): HTMLElement {
   }
 
   for (const [sectionName, section] of Object.entries(record.sections ?? {})) {
-    if (!section) {
+    if (indexOnly || !section?.excerpt) {
       continue;
     }
     const details = document.createElement("details");
@@ -182,7 +310,9 @@ function buildLabelEvidenceItem(record: LabelRecord): HTMLElement {
 
   const boundary = document.createElement("p");
   boundary.className = "safety-boundary-note";
-  boundary.textContent = "说明书中的一般用法不是当前患者的具体剂量或疗程，不要据此自行改药。";
+  boundary.textContent = indexOnly
+    ? "索引用于查找产品，请由医生或药师核对官方标签，不要据此自行改药。"
+    : "说明书中的一般用法不是当前患者的具体剂量或疗程，不要据此自行改药。";
   article.appendChild(boundary);
 
   return article;
@@ -196,12 +326,14 @@ export function renderMedicationLabelEvidence(assessment: PharmacyAssessmentView
   if (!records.length) {
     const empty = document.createElement("p");
     empty.className = "empty-evidence-note";
-    empty.textContent = "未匹配到可展示的产品说明书。请补充通用名、剂型、规格和给药途径。";
+    empty.textContent = "暂无可展示的药品资料。如有在用药物，请核对通用名、剂型、规格和给药途径。";
     container.appendChild(empty);
     return;
   }
 
   for (const record of records) {
-    container.appendChild(buildLabelEvidenceItem(record));
+    container.appendChild(buildLabelEvidenceItem(
+      record, assessment.drug_knowledge?.database?.load_provenance,
+    ));
   }
 }

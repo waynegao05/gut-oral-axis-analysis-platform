@@ -1,4 +1,5 @@
-import { importMainJsonText } from "./app";
+import { importMainFile } from "./app";
+import { printReport } from "./render/report-session";
 import {
   exportCurrentPagePdf,
   isDesktopHost,
@@ -6,9 +7,11 @@ import {
   printCurrentPage,
 } from "./desktop-host";
 import {
-  importOralAdenomaJsonText,
+  importOralFile,
   initializeOralAdenomaPanel,
 } from "./oral-adenoma";
+import { initializePairedGnn } from "./paired-gnn";
+import { initializeOralAxis } from "./oral-axis";
 import { errorMessage, requiredElement } from "./dom";
 
 
@@ -22,9 +25,7 @@ function initializeDesktopFeatures(): void {
     "click",
     (event) => {
       event.preventDefault();
-      void openJsonFile()
-        .then((result) => importMainJsonText(result.content))
-        .catch((error: unknown) => window.alert(errorMessage(error)));
+      void importMainFile(async () => (await openJsonFile()).content);
     },
     { capture: true },
   );
@@ -34,27 +35,24 @@ function initializeDesktopFeatures(): void {
     "click",
     (event) => {
       event.preventDefault();
-      void openJsonFile()
-        .then((result) => importOralAdenomaJsonText(result.content))
-        .catch((error: unknown) => window.alert(errorMessage(error)));
+      void importOralFile(async () => (await openJsonFile()).content);
     },
     { capture: true },
   );
 
-  const actions = requiredElement<HTMLDivElement>("desktop-report-actions");
-  actions.hidden = false;
-  requiredElement<HTMLButtonElement>("desktop-export-pdf").addEventListener(
-    "click",
-    () => void exportCurrentPagePdf().catch((error: unknown) => window.alert(errorMessage(error))),
-  );
-  requiredElement<HTMLButtonElement>("desktop-print").addEventListener(
-    "click",
-    () => void printCurrentPage().catch((error: unknown) => window.alert(errorMessage(error))),
-  );
+  document.addEventListener("click", (event) => {
+    const button = event.target;
+    if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+    if (button.id !== "desktop-export-pdf" && button.id !== "desktop-print") return;
+    void printReport(button.id === "desktop-export-pdf" ? exportCurrentPagePdf : printCurrentPage)
+      .catch((error: unknown) => window.alert(errorMessage(error)));
+  });
 }
 
 
 window.addEventListener("DOMContentLoaded", () => {
+  initializeOralAxis();
   initializeOralAdenomaPanel();
+  initializePairedGnn();
   initializeDesktopFeatures();
 });

@@ -120,7 +120,7 @@ export interface PfsProbability {
   "60": number | null;
 }
 
-/** V8 PFS 计算成功。ac_icam_v8_bridge.py:647-672，恰好 16 键。 */
+/** V8 PFS 结果，附加统一推理契约。 */
 export interface V8PfsRiskResult {
   risk_score: number;
   risk_level: "low" | "medium" | "high";
@@ -139,17 +139,47 @@ export interface V8PfsRiskResult {
   time_horizon_unit: "months";
   intended_use: string;
   research_use_only: true;
+  inference_contract?: InferenceContract;
 }
 
-/** 缺任一肿瘤病理字段。ac_icam_v8_bridge.py:206-225，恰好 18 键。 */
+export interface InferenceContract {
+  schema_version: 1;
+  task: "pfs";
+  endpoint: "PFS";
+  model_id: string;
+  model_variant: string;
+  status: "available" | "not_available";
+  units: Record<string, string>;
+  research_evidence: Record<string, unknown>;
+  eligibility: {
+    eligible: boolean;
+    reason: string | null;
+    requested_task: "auto" | "pfs" | "pharmacy";
+    diagnosis_status: string;
+    diagnosis_source: "caller" | "not_provided";
+    assumption: string | null;
+    missing_fields: string[];
+    missing_pathology_implies_healthy: false;
+  };
+  research_use_only: true;
+  absolute_cancer_probability: false;
+  screening_result: false;
+  result: {
+    risk_percentile: number | null;
+    pfs_probability: PfsProbability;
+    progression_probability: PfsProbability;
+  };
+}
+
+/** PFS 资料不完整、诊断条件不满足或未请求 PFS。 */
 export interface V8MissingOncologyRiskResult {
   risk_score: null;
   risk_level: "not_available";
   risk_percentile: null;
   raw_model_risk: null;
-  prediction_reliability: "not_applicable_missing_oncology";
+  prediction_reliability: "not_applicable_missing_oncology" | "not_applicable_eligibility";
   prediction_available: false;
-  not_available_reason: "missing_oncology_fields";
+  not_available_reason: "missing_oncology_fields" | "diagnosis_not_confirmed" | "task_not_requested";
   /** 形如 "clinical.stage"。 */
   missing_oncology_fields: string[];
   ensemble_size: 0;
@@ -162,6 +192,7 @@ export interface V8MissingOncologyRiskResult {
   time_horizon_unit: "months";
   intended_use: string;
   research_use_only: true;
+  inference_contract?: InferenceContract;
 }
 
 export type RiskResult = V8PfsRiskResult | V8MissingOncologyRiskResult;
@@ -172,9 +203,9 @@ export interface GeneralRiskUnavailable {
   risk_level: "not_available";
   risk_percentile: null;
   raw_model_risk: null;
-  prediction_reliability: "not_applicable_incomplete_microbiome";
+  prediction_reliability: "not_applicable_incomplete_microbiome" | "not_applicable_feature_disabled" | "not_applicable_task";
   prediction_available: false;
-  not_available_reason: "incomplete_microbiome_panel" | "invalid_microbiome_panel";
+  not_available_reason: "incomplete_microbiome_panel" | "invalid_microbiome_panel" | "synthetic_research_disabled" | "task_not_requested";
   backend: "temporal_topology_aft_cross_split_consensus";
   model_release: string;
   model_variant: "temporal_topology_research_percentile";
@@ -265,10 +296,10 @@ export interface RecommendationCard {
   trigger?: Record<string, unknown>;
 
   /** 仅 DDI 告警卡 / 过敏命中卡。 */
-  interaction_match?: Record<string, unknown>;
+  interaction_match?: InteractionMatch;
   allergy_match?: Record<string, unknown>;
 
-  /** 仅益生菌卡。 */
+  /** 益生菌卡及规则复核的依据。 */
   probiotic_candidates?: ProbioticCandidate[];
   independent_of_model_result?: true;
   decision_basis?: string;
@@ -327,6 +358,11 @@ export interface PharmacyQuality {
   out_of_training_range_details: Array<Record<string, unknown>>;
   /** ac_icam_v8 后端从不产出该键 ⇒ 恒为 []。 */
   unsupported_microbes_ignored: string[];
+  medication_names?: NameCoverage;
+  allergy_names?: NameCoverage;
+  allergy_screening_status?: string;
+  interaction_coverage?: InteractionCoverage;
+  possible_duplicate_ingredients?: Array<{ drug_id: string; display_name: string; inputs: string[] }>;
 }
 
 /** pharmacy_engine.py:1402-1414。 */
@@ -356,6 +392,7 @@ export interface MedicationContext {
   recent_antibiotics: boolean;
   recent_probiotics: boolean;
   interaction_screening_performed: boolean;
+  interaction_screening_status?: string;
   interaction_screening_scope: string | null;
   comprehensive_interaction_screening_performed: false;
   interaction_screening_note: string | null;
@@ -386,9 +423,13 @@ export interface PharmacySummary {
   medication_history_complete: boolean;
   medication_context_complete: boolean;
   interaction_screening_performed: boolean;
+  interaction_screening_status?: string;
   interaction_screening_scope: string | null;
   comprehensive_interaction_screening_performed: false;
   high_priority_interaction_match_count: number;
+  interaction_match_count?: number;
+  interaction_reviews?: InteractionReview[];
+  possible_duplicate_ingredient_count?: number;
   label_lookup_performed: boolean;
   label_record_count: number;
   medication_candidate_generated: false;
@@ -422,10 +463,35 @@ export interface LabelIdentity {
 
 /** drug_knowledge.py:384-389。 */
 export interface LabelSource {
-  source_id?: "OPENFDA_LABEL_CURRENT";
+  source_id?: string;
   openfda_query_url?: string | null;
   dailymed_url?: string | null;
+  dailymed_search_url?: string | null;
+  url?: string | null;
   record_sha256?: string | null;
+}
+
+export interface SourceFreshness {
+  refresh_due?: boolean;
+  expired?: boolean;
+  retrieved_at?: string | null;
+  dailymed_version_differs?: boolean | null;
+  dailymed_unavailable?: boolean;
+  dailymed_effective_time?: string | null;
+  status?: string;
+}
+
+export interface KnowledgeLoadProvenance {
+  fallback_used?: boolean;
+  degraded?: boolean;
+  loaded_version?: string;
+}
+
+export interface KnowledgeDatabase {
+  [key: string]: unknown;
+  load_provenance?: KnowledgeLoadProvenance;
+  ddi_load_provenance?: KnowledgeLoadProvenance;
+  degraded?: boolean;
 }
 
 /** drug_knowledge._label_evidence_for_record :368-402。 */
@@ -437,6 +503,10 @@ export interface LabelRecord {
   rxcui: string | null;
   label_identity?: LabelIdentity;
   source?: LabelSource;
+  index_only?: boolean;
+  route_applicability?: string;
+  route_review_note?: string;
+  source_freshness?: SourceFreshness;
   /** 只包含正文非空的章节，空章节整个不出现（drug_knowledge.py:355-358）。 */
   sections?: Record<string, LabelSection | undefined>;
   dose_and_course_reference?: Record<string, unknown>;
@@ -448,23 +518,69 @@ export interface LabelLookup {
   performed?: boolean;
   source_scope?: string;
   record_count?: number;
+  offline_excerpt_count?: number;
+  index_only_count?: number;
   records?: LabelRecord[];
+  route_mismatch_inputs?: string[];
   unmatched_inputs?: string[];
   negative_result_excludes_warning_or_contraindication?: false;
 }
 
-export interface NormalizationSummary {
+export interface NameCoverage {
+  status?: string;
   input_count?: number;
   matched_count?: number;
   coverage?: number | null;
+  unmatched_inputs?: string[];
+  ambiguous_inputs?: string[];
+}
+
+export interface NormalizationSummary extends NameCoverage {
+  medication_names?: NameCoverage;
+  allergy_names?: NameCoverage;
+  covered_drugs?: string[];
+  unrecognized_drugs?: string[];
+  unrecognized_allergies?: string[];
   medications?: Array<Record<string, unknown>>;
   allergies?: Array<Record<string, unknown>>;
 }
 
-/**
- * drug_knowledge.screen_high_priority_interactions :503-524；
- * DDI 库不可用时只有 6 个键（:725-732），故此处字段全部可选。
- */
+export interface InteractionMatch {
+  [key: string]: unknown;
+  rule_id?: string;
+  left_input?: string;
+  right_input?: string;
+  clinical_category?: string;
+  severity?: string | null;
+  alert_title?: string;
+  action_zh?: string;
+  clinical_context_required?: string[];
+  requires_route_confirmation?: boolean;
+  route_applicability?: { left?: string; right?: string };
+  evidence_source_ids?: string[];
+  evidence?: { source_id?: string; url?: string; section?: string; excerpt?: string } | null;
+}
+
+export interface InteractionReview extends InteractionMatch {
+  urgency: Urgency;
+  evidence_level: string;
+}
+
+/** 评估层按输入配对统计；有规则线索不表示途径已确认。 */
+export interface InteractionCoverage {
+  status: string;
+  pair_count: number;
+  pairs_with_applicable_rule_count: number | null;
+  drugs_without_ddi_rules: string[];
+  requires_route_confirmation: boolean;
+  route_excluded_match_count: number;
+  label_route_unconfirmed_inputs: string[];
+  label_route_mismatch_inputs: string[];
+  pair_summary: string;
+  limitations: string[];
+}
+
+/** V2 规则库的原始筛查结果，库不可用时仅返回部分字段。 */
 export interface InteractionScreening {
   interaction_screening_performed?: boolean;
   screening_status?: string;
@@ -474,12 +590,16 @@ export interface InteractionScreening {
   input_medication_count?: number;
   resolved_for_subset_count?: number;
   screened_pair_count?: number;
+  pairs_with_applicable_rule_count?: number;
+  drugs_without_ddi_rules?: string[];
+  route_excluded_matches?: Array<Record<string, unknown>>;
+  requires_route_confirmation?: boolean;
   normalization_coverage?: number | null;
   source_rule_count?: number;
   implemented_rule_count?: number;
   unsupported_rule_ids?: string[];
   match_count?: number;
-  matches?: Array<Record<string, unknown>>;
+  matches?: InteractionMatch[];
   source?: Record<string, unknown>;
   note?: string;
   /** 仅 DDI 库不可用分支。 */
@@ -496,7 +616,7 @@ export interface DrugKnowledgeReview {
   available?: boolean;
   status?: string;
   error?: string;
-  database?: Record<string, unknown>;
+  database?: KnowledgeDatabase;
   normalization?: NormalizationSummary;
   label_lookup?: LabelLookup;
   interaction_screening?: InteractionScreening;
@@ -536,8 +656,11 @@ export interface PharmacyAssessment {
 /** report.py:14,16 —— Python tuple 序列化为二元数组，按丰度降序取前 10。 */
 export type TopMicrobe = [name: string, abundance: number];
 
-/** src/report.py:15-22，恰好 6 键。 */
+/** Analysis identity and snapshot are produced together by the Python service. */
 export interface AnalysisReport {
+  analysis_id: string;
+  analyzed_at: string;
+  input_snapshot: StandardizedPayload;
   top_microbes: TopMicrobe[];
   /** pipeline.py:59-61；前端不消费，仅整体透传给桌面保存。 */
   gnn_features: Record<string, unknown>;
@@ -577,6 +700,7 @@ export interface MainAnalysisResponse extends ApiEnvelope {
 
 /** renderRiskBanner / renderRiskScale / renderV8OutcomeSummary 的入参。 */
 export interface RiskResultView {
+  inference_contract?: InferenceContract;
   risk_score?: number | null;
   risk_level?: string;
   risk_percentile?: number | null;
@@ -601,15 +725,28 @@ export interface PharmacyAssessmentView {
   medication_context?: Partial<MedicationContext>;
   drug_knowledge?: DrugKnowledgeReview;
   plain_language_summary?: Partial<PlainLanguageSummary>;
+  summary?: Partial<PharmacySummary>;
   recommendations?: RecommendationCard[];
   evidence_sources?: EvidenceSource[];
 }
 
 /* ------------------------------------------------------------------ *
- * 9. 内部口腔腺瘤筛查（oral-adenoma.ts 使用，结构未变）
+ * 9. 内部口腔菌群研究
  * ------------------------------------------------------------------ */
 
+interface OralSourceRobustness {
+  n: number;
+  prefix_holdouts: Array<{
+    held_out_prefix: string;
+    test_n: number;
+    adenoma_n: number;
+    roc_auc: number;
+  }>;
+  scope: string;
+}
+
 export interface OralAdenomaSchemaResponse extends ApiEnvelope {
+  source_robustness?: OralSourceRobustness;
   model_release: string;
   research_only: true;
   input_unit: "percent";
@@ -618,11 +755,14 @@ export interface OralAdenomaSchemaResponse extends ApiEnvelope {
   feature_ids: string[];
   taxonomies: string[];
   accepted_sample_types: string[];
+  validated_specimen?: "bilateral_buccal_swab";
+  sample_type_note?: string;
   claim_boundary: string;
 }
 
 export interface OralAdenomaRequest {
-  sample_type: "oral" | "oral_swab" | "buccal_swab" | "saliva";
+  /** oral / oral_swab are legacy aliases for bilateral buccal swabs only. */
+  sample_type: "oral" | "oral_swab" | "buccal_swab";
   oral_abundances: NumericMap;
 }
 
@@ -630,17 +770,18 @@ export interface RateMetric {
   value: number;
   numerator: number;
   denominator: number;
-  ci95_wilson: [number, number];
+  ci95_wilson?: [number, number];
 }
 
 export interface AucMetric {
   value: number;
-  ci95_stratified_bootstrap: [number, number];
+  ci95_stratified_bootstrap?: [number, number];
   positive_n: number;
   negative_n: number;
 }
 
 export interface OralAdenomaResult {
+  source_robustness?: OralSourceRobustness;
   prediction_available: true;
   endpoint: "oral_microbiome_adenoma_screening_research";
   model_release: string;

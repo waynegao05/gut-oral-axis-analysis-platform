@@ -1,8 +1,13 @@
 export type ApiOperation =
   | "standardize"
   | "analyze"
+  | "oralAxis.schema"
+  | "oralAxis.examples"
+  | "oralAxis.analyze"
   | "oralAdenoma.schema"
-  | "oralAdenoma.analyze";
+  | "oralAdenoma.analyze"
+  | "pairedGnn.schema"
+  | "pairedGnn.analyze";
 
 export type HostOperation =
   | "file.openJson"
@@ -33,6 +38,21 @@ export const API_OPERATIONS: Readonly<Record<ApiOperation, OperationDefinition>>
     browserPath: "/analyze",
     enginePath: "/api/v1/analyze",
   },
+  "oralAxis.schema": {
+    method: "GET",
+    browserPath: "/research/oral-axis/schema",
+    enginePath: "/api/v1/oral-axis/schema",
+  },
+  "oralAxis.examples": {
+    method: "GET",
+    browserPath: "/research/oral-axis/examples",
+    enginePath: "/api/v1/oral-axis/examples",
+  },
+  "oralAxis.analyze": {
+    method: "POST",
+    browserPath: "/research/oral-axis/analyze",
+    enginePath: "/api/v1/oral-axis/analyze",
+  },
   "oralAdenoma.schema": {
     method: "GET",
     browserPath: "/internal/oral-adenoma/schema",
@@ -42,6 +62,16 @@ export const API_OPERATIONS: Readonly<Record<ApiOperation, OperationDefinition>>
     method: "POST",
     browserPath: "/internal/oral-adenoma/analyze",
     enginePath: "/api/v1/oral-adenoma/analyze",
+  },
+  "pairedGnn.schema": {
+    method: "GET",
+    browserPath: "/internal/paired-gnn/schema",
+    enginePath: "/api/v1/paired-gnn/schema",
+  },
+  "pairedGnn.analyze": {
+    method: "POST",
+    browserPath: "/internal/paired-gnn/analyze",
+    enginePath: "/api/v1/paired-gnn/analyze",
   },
 };
 
@@ -103,6 +133,7 @@ interface PendingRequest {
 
 export const DEFAULT_DESKTOP_TIMEOUT_MS = 120_000;
 export const MAX_DESKTOP_MESSAGE_BYTES = 2 * 1024 * 1024;
+export const MAX_ORAL_AXIS_BYTES = 16 * 1024 * 1024;
 
 function byteLength(value: unknown): number {
   return new TextEncoder().encode(JSON.stringify(value)).byteLength;
@@ -202,7 +233,8 @@ export class WebViewTransport implements ApiTransport {
       operation,
       ...(payload === undefined ? {} : { payload }),
     };
-    if (byteLength(message) > this.maxMessageBytes) {
+    const panel = operation === "oralAxis.analyze" && this.maxMessageBytes === MAX_DESKTOP_MESSAGE_BYTES;
+    if (panel ? byteLength(payload ?? {}) > MAX_ORAL_AXIS_BYTES : byteLength(message) > this.maxMessageBytes) {
       return Promise.reject(new Error("提交的数据过大，无法发送到本地分析引擎。"));
     }
 

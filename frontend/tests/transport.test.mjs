@@ -11,6 +11,7 @@ await mkdir(outputDirectoryPath, { recursive: true });
 await build({
   entryPoints: {
     api: fileURLToPath(new URL("../src/api.ts", import.meta.url)),
+    oralAxis: fileURLToPath(new URL("../src/oral-axis.ts", import.meta.url)),
     formNavigation: fileURLToPath(new URL("../src/form/navigation.ts", import.meta.url)),
     transport: fileURLToPath(new URL("../src/transport.ts", import.meta.url)),
   },
@@ -196,6 +197,48 @@ test("WebView transport rejects timeouts and oversized messages", async () => {
     /数据过大/,
   );
   sizeClient.dispose();
+});
+
+test("research data uses distinct HTTP endpoints and an isolated WebView upload budget", async () => {
+  const calls = [];
+  const http = new transport.HttpTransport(async (url, init) => {
+    calls.push([url, init.method]);
+    return Response.json({ status: "success" });
+  });
+  for (const name of ["schema", "examples", "analyze"]) await http.request("oralAxis." + name);
+  assert.deepEqual(calls, [
+    ["/research/oral-axis/schema", "GET"],
+    ["/research/oral-axis/examples", "GET"],
+    ["/research/oral-axis/analyze", "POST"],
+  ]);
+
+  const bridge = new MockBridge();
+  const client = new transport.WebViewTransport(bridge);
+  const panel = { content: "x".repeat(transport.MAX_DESKTOP_MESSAGE_BYTES) };
+  await assert.rejects(client.request("analyze", panel), /数据过大/);
+  const pending = client.request("oralAxis.analyze", panel);
+  const [request] = bridge.sent;
+  assert.equal(request.operation, "oralAxis.analyze");
+  bridge.respond({ type: "goa.response", version: 1, requestId: request.requestId,
+    status: 200, payload: { status: "success" } });
+  assert.equal((await pending).status, 200);
+  await assert.rejects(client.request("oralAxis.analyze", {
+    content: "x".repeat(transport.MAX_ORAL_AXIS_BYTES),
+  }), /数据过大/);
+  client.dispose();
+});
+
+test("research templates preserve distinct OTUs, measurement masks and paired feature keys", async () => {
+  const { templateWithIds } = await import(new URL("oralAxis.mjs", outputDirectory));
+  const axes = { native: ["Z:OTU_1", "W:OTU_1"], genus: [41, 72], local: ["ASV1"] };
+  const payload = { native: [0, 1], available: [0, 1] };
+  assert.deepEqual(templateWithIds(payload, axes), {
+    native: { "Z:OTU_1": 0, "W:OTU_1": 1 }, available: { "Z:OTU_1": 0, "W:OTU_1": 1 },
+  });
+  assert.deepEqual(templateWithIds({ stool_genus: [0.6, 0.4], stool_local: [5], site: "Y" }, axes),
+    { stool_genus: { 41: 0.6, 72: 0.4 }, stool_local: { ASV1: 5 }, site: "Y" });
+  assert.throws(() => templateWithIds({ genus: [1] }, axes), /不匹配/);
+  assert.deepEqual(payload.native, [0, 1]);
 });
 
 test.after(() => {

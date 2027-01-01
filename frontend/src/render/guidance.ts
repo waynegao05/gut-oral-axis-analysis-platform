@@ -9,14 +9,18 @@ function buildEvidenceLinks(item: RecommendationCard, sourceIndex: EvidenceIndex
   const evidence = document.createElement("div");
   evidence.className = "result-item-evidence";
 
-  for (const sourceId of item.evidence_source_ids ?? []) {
+  const ruleSource = item.interaction_match?.evidence;
+  for (const sourceId of item.evidence_source_ids ?? item.interaction_match?.evidence_source_ids ?? []) {
     const source = sourceIndex.get(sourceId);
-    if (source?.url) {
+    const productUrl = sourceId === "DAILYMED_SPL_CURRENT"
+      && ruleSource?.url?.startsWith("https://dailymed.nlm.nih.gov/") ? ruleSource.url : null;
+    const url = productUrl || source?.url;
+    if (url) {
       const anchor = document.createElement("a");
-      anchor.textContent = source.organization
+      anchor.textContent = productUrl ? "查看 DailyMed 对应产品标签" : source?.organization
         ? `${source.organization} (${String(source.year)})`
         : sourceId;
-      anchor.href = source.url;
+      anchor.href = url;
       anchor.target = "_blank";
       anchor.rel = "noopener noreferrer";
       evidence.appendChild(anchor);
@@ -56,7 +60,8 @@ export function buildRecommendationItem(
   heading.appendChild(badge);
   li.appendChild(heading);
 
-  if (independentGuidance && item.decision_basis) {
+  const match = item.interaction_match;
+  if ((independentGuidance || match) && item.decision_basis) {
     const basis = document.createElement("p");
     basis.className = "guidance-basis-note";
     basis.textContent = item.decision_basis;
@@ -72,7 +77,7 @@ export function buildRecommendationItem(
   actionList.className = "guidance-steps";
   const actions = item.action_steps?.length
     ? item.action_steps
-    : [item.suggestion || "请由医生或药师进一步核对。"];
+    : [match?.action_zh || item.suggestion || "请由医生或药师进一步核对。"];
   for (const action of actions) {
     const step = document.createElement("li");
     step.textContent = action;
@@ -119,10 +124,11 @@ export function buildRecommendationItem(
   const meta = document.createElement("p");
   meta.className = "result-item-meta";
   meta.textContent = [
-    `规则: ${item.recommendation_id || "-"}`,
-    `类别: ${item.category || "-"}`,
-    `标志物: ${item.marker || "-"}`,
+    `规则: ${match?.rule_id || item.recommendation_id || "-"}`,
+    `类别: ${match?.clinical_category || item.category || "-"}`,
+    match ? `复核级别: ${match.severity || "-"}` : `标志物: ${item.marker || "-"}`,
     `证据等级: ${item.evidence_level || "-"}`,
+    ...(match?.evidence?.section ? [`证据章节: ${match.evidence.section}`] : []),
   ].join(" | ");
   technical.appendChild(meta);
   li.appendChild(technical);

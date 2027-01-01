@@ -45,6 +45,12 @@ function pickDisplayedRiskResult(
   if (pfsRiskResult.prediction_available === true) {
     return pfsRiskResult;
   }
+  if (
+    generalRiskResult.not_available_reason === "synthetic_research_disabled"
+    || generalRiskResult.not_available_reason === "task_not_requested"
+  ) {
+    return pfsRiskResult;
+  }
   return Object.keys(generalRiskResult).length > 0 ? generalRiskResult : pfsRiskResult;
 }
 
@@ -59,6 +65,10 @@ export function renderResult(data: MainAnalysisResponse): void {
 
   renderRiskBanner(pickDisplayedRiskResult(pfsRiskResult, generalRiskResult));
   renderV8OutcomeSummary(pfsRiskResult, generalRiskResult);
+  const pharmacyOnly = pfsRiskResult.not_available_reason === "task_not_requested";
+  setText("clinical-report-title", pharmacyOnly ? "用药安全核对报告" : "已确诊结直肠癌无进展生存预后与药学复核报告");
+  setText("clinical-report-stamp", pharmacyOnly ? "药学证据库 v3" : "Cox 生存预后 (246 例随访) · 药学证据库 v3");
+  setText("clinical-report-kicker", pharmacyOnly ? "MEDICATION SAFETY" : "POST-DIAGNOSIS PROGNOSIS & MEDICATION SAFETY · AC-ICAM V8");
   renderPlainLanguageSummary(pharmacyAssessment);
   renderPharmacyStatus(pharmacyAssessment);
   renderDrugKnowledgeSummary(pharmacyAssessment);
