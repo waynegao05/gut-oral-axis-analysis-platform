@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from src.clinical_standardizer import parse_medication_list
 from src.drug_knowledge import build_drug_knowledge_review
 
 
@@ -34,6 +35,14 @@ _MEDICATION_CONTEXT_LABELS = {
     "renal_impairment": "肾功能异常状态",
     "hepatic_impairment": "肝功能异常状态",
     "pregnancy": "妊娠状态",
+}
+
+_INTERACTION_LABELS = {
+    "monitoring_required": "需要监测",
+    "avoid_combination": "说明书建议避免联用",
+    "context_dependent_review": "需结合治疗情境复核",
+    "historical_consensus_review": "ONC 历史共识复核",
+    "contraindicated": "需核对说明书禁忌条件",
 }
 
 _MODEL_INPUT_LABELS = {
@@ -784,8 +793,6 @@ def _risk_review_card(
 def _medication_context_cards(metadata: Mapping[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     medications_available = "current_medications" in metadata
     allergies_available = "drug_allergies" in metadata
-    medications = _string_list(metadata.get("current_medications", []))
-    allergies = _string_list(metadata.get("drug_allergies", []))
     cards: list[dict[str, Any]] = []
     missing_context = [
         label
@@ -896,8 +903,8 @@ def _medication_context_cards(metadata: Mapping[str, Any]) -> tuple[list[dict[st
         ),
         "medication_list_available": medications_available,
         "allergy_history_available": allergies_available,
-        "current_medications": medications,
-        "drug_allergies": allergies,
+        "current_medications": metadata.get("current_medications", []),
+        "drug_allergies": metadata.get("drug_allergies", []),
         "renal_impairment": _binary_flag(metadata, "renal_impairment"),
         "hepatic_impairment": _binary_flag(metadata, "hepatic_impairment"),
         "pregnancy": _binary_flag(metadata, "pregnancy"),
@@ -913,38 +920,210 @@ def _medication_context_cards(metadata: Mapping[str, Any]) -> tuple[list[dict[st
     return cards, context
 
 
+def _possible_duplicate_ingredients(
+    medications: Sequence[Mapping[str, Any]],
+) -> list[dict[str, Any]]:
+    groups: dict[str, dict[str, Any]] = {}
+    for item in medications:
+        if item.get("status") != "matched" or not item.get("drug_id"):
+            continue
+        for drug_id in item.get("ingredient_ids", [item["drug_id"]]):
+            group = groups.setdefault(drug_id, {
+                "drug_id": drug_id, "display_name": drug_id, "inputs": [],
+            })
+            if drug_id == item["drug_id"]:
+                group["display_name"] = item.get("display_name") or drug_id
+            group["inputs"].append(item["input"])
+            if item.get("identity_source_id") == "DAILYMED_SPL_CURRENT":
+                group["has_dailymed_identity"] = True
+    return [group for group in groups.values() if len(group["inputs"]) > 1]
+
+
+def _interaction_coverage(
+    drug_review: Mapping[str, Any], duplicates: Sequence[Mapping[str, Any]],
+) -> dict[str, Any]:
+    normalization = drug_review["normalization"]
+    screening = drug_review["interaction_screening"]
+    lookup = drug_review["label_lookup"]
+    names = normalization["medication_names"]
+    # V2 counts input pairs, not rule hits. Identical ingredients cannot form a
+    # pair with each other, but their routes with a third drug can differ.
+    pair_count = screening.get("input_pair_count", math.comb(names["input_count"], 2))
+    with_rule = screening.get("pairs_with_applicable_rule_count")
+    excluded = len(screening.get("route_excluded_matches", []))
+    pending = bool(screening.get("requires_route_confirmation"))
+    recognized = set(normalization["covered_drugs"])
+    without_rules = [
+        name for name in screening.get("drugs_without_ddi_rules", []) if name in recognized
+    ]
+    label_pending = [
+        record["input"] for record in lookup["records"]
+        if record.get("route_applicability") == "requires_route_confirmation"
+    ]
+    label_mismatch = lookup.get("route_mismatch_inputs", [])
+    status = screening["screening_status"]
+    limitations: list[str] = []
+    pair_summary = ""
+    if with_rule is None:
+        limitations.append("相互作用规则无法读取，请医生或药师人工核对。")
+    elif not pair_count:
+        if duplicates:
+            status = "no_distinct_medication_pair"
+            pair_summary = "仅识别到同一成分的多条记录，未进行不同成分间的组合核对。"
+        elif names["input_count"] == 1:
+            pair_summary = "仅登记一项用药，没有可供核对的组合。"
+    else:
+        pair_summary = f"按用药记录配对，{with_rule}/{pair_count} 个组合有规则线索"
+        pair_summary += "（含给药途径待确认的组合）。" if pending else "。"
+        if normalization["unrecognized_drugs"]:
+            status = "incomplete_unresolved_medication_names"
+            limitations.append("有药名未能确认，涉及这些记录的组合仍需人工核对。")
+        elif excluded:
+            status = "incomplete_route_coverage"
+        elif without_rules:
+            status = "incomplete_drug_coverage"
+        elif with_rule < pair_count:
+            status = "incomplete_pair_coverage" if with_rule else "no_applicable_pair_rule"
+            limitations.append(f"{pair_count - with_rule} 个组合没有适用规则，需人工核对。")
+        elif pending:
+            status = "requires_route_confirmation"
+        if without_rules:
+            limitations.append(f"药名已识别但未收录相互作用规则：{'、'.join(without_rules)}。")
+        if excluded:
+            limitations.append(f"{excluded} 条规则因给药途径不在适用范围内而排除。")
+        if pending:
+            limitations.append("给药途径待确认，不能直接认定相互作用规则适用。")
+    if label_pending:
+        limitations.append(f"{len(label_pending)} 项用药与产品说明书的给药途径待确认。")
+    if label_mismatch:
+        limitations.append(f"给药途径与收录的产品说明书不符：{'、'.join(label_mismatch)}。")
+    if with_rule is not None and drug_review.get("status") == "degraded_knowledge_coverage":
+        limitations.append("药品资料或相互作用规则已降级，覆盖减少。")
+    return {
+        "status": status,
+        "pair_count": pair_count,
+        "pairs_with_applicable_rule_count": with_rule,
+        "drugs_without_ddi_rules": without_rules,
+        "requires_route_confirmation": pending,
+        "route_excluded_match_count": excluded,
+        "label_route_unconfirmed_inputs": label_pending,
+        "label_route_mismatch_inputs": label_mismatch,
+        "pair_summary": pair_summary,
+        "limitations": limitations,
+    }
+
+
 def _apply_drug_knowledge_quality(
     quality: dict[str, Any],
     drug_review: Mapping[str, Any],
 ) -> None:
-    reason: dict[str, str] | None = None
+    normalization = drug_review["normalization"]
+    quality["medication_names"] = normalization["medication_names"]
+    quality["allergy_names"] = normalization["allergy_names"]
+    quality["allergy_screening_status"] = drug_review["allergy_screening"]["screening_status"]
+    duplicates = _possible_duplicate_ingredients(normalization["medications"])
+    coverage = _interaction_coverage(drug_review, duplicates)
+    quality["possible_duplicate_ingredients"] = duplicates
+    quality["interaction_coverage"] = coverage
+
+    reasons = []
     if not bool(drug_review.get("available")):
-        reason = {
+        reasons.append({
             "code": "drug_knowledge_database_unavailable",
             "message": "药品资料暂时无法读取，请改由医生或药师人工核对。",
-        }
+        })
     else:
-        normalization = drug_review.get("normalization", {})
-        normalization = normalization if isinstance(normalization, Mapping) else {}
-        medications = normalization.get("medications", [])
-        if isinstance(medications, list) and any(
-            isinstance(item, Mapping) and item.get("status") != "matched"
-            for item in medications
-        ):
-            reason = {
+        if normalization["unrecognized_drugs"]:
+            reasons.append({
                 "code": "unresolved_medication_names",
-                "message": "有药名无法识别，请照药盒或处方补全后重新核对。",
-            }
-    if reason is None:
+                "message": "当前用药中有未识别或有歧义的药名，请对照药盒或处方逐项核对。",
+            })
+        if normalization["unrecognized_allergies"]:
+            reasons.append({
+                "code": "unresolved_allergy_names",
+                "message": "过敏记录中有未识别或有歧义的过敏原，药物过敏核对未完成。",
+            })
+        if duplicates:
+            reasons.append({
+                "code": "possible_duplicate_ingredients",
+                "message": f"有 {len(duplicates)} 种成分可能重复登记待核对，请对照原始用药清单确认。",
+            })
+        if coverage["limitations"] and not normalization["unrecognized_drugs"]:
+            reasons.append({
+                "code": "limited_medication_coverage",
+                "message": coverage["limitations"][0],
+            })
+    if not reasons:
         return
-    if reason not in quality["status_reasons"]:
-        quality["status_reasons"].append(reason)
+    quality["status_reasons"].extend(reasons)
     if quality["status"] != "withheld":
         quality["status"] = "limited"
         quality["status_label"] = _status_label("limited")
 
 
-def _drug_knowledge_cards(drug_review: Mapping[str, Any]) -> list[dict[str, Any]]:
+def _name_issues(names: Mapping[str, Any]) -> str:
+    issues = []
+    if names["unmatched_inputs"]:
+        issues.append("未识别：" + "；".join(names["unmatched_inputs"]))
+    if names["ambiguous_inputs"]:
+        issues.append("名称有歧义：" + "；".join(names["ambiguous_inputs"]))
+    return "。".join(issues)
+
+
+def _interaction_card(match: Mapping[str, Any], index: int) -> dict[str, Any]:
+    category = match["clinical_category"]
+    index_only = (match.get("evidence") or {}).get("source_id") == "DAILYMED_INDEX_V3"
+    historical = category == "historical_consensus_review" and not index_only
+    label = _INTERACTION_LABELS.get(category, "用药组合需复核")
+    severity = match.get("severity")
+    # V2 monitoring and context rules can each be either routine or priority.
+    # The legacy required_action default is urgent even for routine label rules.
+    priority = historical or severity == "high_priority_label_review" or category in {
+        "avoid_combination", "contraindicated",
+    }
+    if index_only:
+        level = "dailymed_index_review"
+        basis = "依据：DailyMed 产品索引，未附离线说明书原文，请打开对应产品页核实。"
+    elif historical:
+        level = "historical_consensus_review"
+        basis = "依据：ONC 2012 历史共识，需按当前说明书复核。"
+    else:
+        level = severity or "label_backed_review"
+        basis = "依据：产品说明书，" + ("优先复核。" if priority else "常规复核。")
+    if match.get("source_freshness", {}).get("dailymed_version_differs"):
+        basis += "对应官方说明书已有更新，请先复核现行版本。"
+    if match.get("source_freshness", {}).get("dailymed_unavailable"):
+        basis += "原产品的当前版本未核实，请按实际药盒查阅现行说明书。"
+    pending = match.get("requires_route_confirmation")
+    if pending:
+        label = f"给药途径待确认（{label}规则）"
+    action = match["action_zh"]
+    steps = []
+    if historical:
+        steps.append("尽快联系开药医生或临床药师，核对当前产品说明书和实际使用情况。")
+    if pending:
+        steps.append("先核实两种药的实际给药途径，再由医生或药师判断这条规则是否适用。")
+    steps.append(action)
+    card = _make_card(
+        recommendation_id=f"{'high_priority_ddi' if priority else 'ddi'}_{match['rule_id']}_{index + 1}",
+        category="drug_interaction_alert",
+        title=f"{label}：{match['left_input']} + {match['right_input']}",
+        suggestion=action,
+        rationale=match["alert_title"],
+        priority=0.99 if priority else 0.83,
+        urgency="priority" if priority else "routine",
+        evidence_level=level,
+        evidence_source_ids=["DAILYMED_SPL_CURRENT"] if index_only else match["evidence_source_ids"],
+        action_steps=steps,
+    )
+    card["decision_basis"] = basis
+    card["interaction_match"] = dict(match)
+    return card
+
+
+def _drug_knowledge_cards(
+    drug_review: Mapping[str, Any], duplicates: Sequence[Mapping[str, Any]],
+) -> list[dict[str, Any]]:
     if not bool(drug_review.get("available")):
         return [
             _make_card(
@@ -966,35 +1145,25 @@ def _drug_knowledge_cards(drug_review: Mapping[str, Any]) -> list[dict[str, Any]
         ]
 
     cards: list[dict[str, Any]] = []
-    interaction = drug_review.get("interaction_screening", {})
-    interaction = interaction if isinstance(interaction, Mapping) else {}
-    matches = interaction.get("matches", [])
-    if isinstance(matches, list):
-        for index, match in enumerate(matches):
-            if not isinstance(match, Mapping):
-                continue
-            left = str(match.get("left_input", "药物 A"))
-            right = str(match.get("right_input", "药物 B"))
-            card = _make_card(
-                recommendation_id=f"high_priority_ddi_{match.get('rule_id', index)}_{index + 1}",
-                category="drug_interaction_alert",
-                title=f"发现需要优先核对的用药组合：{left} + {right}",
-                suggestion="不要自行停药或改剂量。请尽快把完整用药清单交给开药医生或临床药师核对。",
-                rationale="这组用药命中了系统收录的严重相互作用规则。实际风险还要结合剂型、剂量、使用时间和个人情况判断。",
-                priority=1.0,
-                urgency="priority",
-                evidence_level="high_priority_consensus_subset",
-                evidence_source_ids=_string_list(
-                    match.get("evidence_source_ids", ["ONC_HIGH_PRIORITY_DDI_2012"])
-                ),
-                action_steps=[
-                    "尽快联系开药医生或临床药师核对这两种药；不要自行停药、换药或改剂量。",
-                    f"把 {left} 和 {right} 的剂型、规格、每天用法和最后一次使用时间整理好。",
-                    "把完整用药清单一并带上；如果已经明显不适，及时就医。",
-                ],
-            )
-            card["interaction_match"] = dict(match)
-            cards.append(card)
+    for index, match in enumerate(drug_review["interaction_screening"]["matches"]):
+        cards.append(_interaction_card(match, index))
+
+    for group in duplicates:
+        cards.append(_make_card(
+            recommendation_id=f"possible_duplicate_ingredient_{group['drug_id']}",
+            category="medication_reconciliation",
+            title=f"可能重复登记待核对：{group['display_name']}",
+            suggestion="请对照药盒和原始清单，向医生或药师确认这些记录是否指同一项用药。",
+            rationale=(
+                f"以下 {len(group['inputs'])} 条记录匹配到同一通用成分：{'；'.join(group['inputs'])}。"
+                "仅凭登记信息无法判断是否重复用药，不要自行合并、停用或调整剂量。"
+            ),
+            priority=0.81,
+            urgency="routine",
+            evidence_level="medication_reconciliation",
+            evidence_source_ids=["DAILYMED_SPL_CURRENT" if group.get("has_dailymed_identity")
+                                 else "RXNORM_API_CURRENT", "WHO_MEDICATION_RECONCILIATION"],
+        ))
 
     allergy = drug_review.get("allergy_screening", {})
     allergy = allergy if isinstance(allergy, Mapping) else {}
@@ -1005,8 +1174,10 @@ def _drug_knowledge_cards(drug_review: Mapping[str, Any]) -> list[dict[str, Any]
                 continue
             medication_input = str(match.get("medication_input", "当前用药"))
             allergy_input = str(match.get("allergy_input", "过敏记录"))
+            base_id = f"exact_ingredient_allergy_match_{match.get('drug_id', index)}"
+            duplicate_id = any(item["recommendation_id"] == base_id for item in cards)
             card = _make_card(
-                recommendation_id=f"exact_ingredient_allergy_match_{match.get('drug_id', index)}",
+                recommendation_id=f"{base_id}_{index + 1}" if duplicate_id else base_id,
                 category="medication_allergy_alert",
                 title=f"用药清单与过敏记录出现同一种成分：{medication_input}",
                 suggestion="尽快联系医生或药师，确认药名、既往过敏反应和当前处方。",
@@ -1017,7 +1188,7 @@ def _drug_knowledge_cards(drug_review: Mapping[str, Any]) -> list[dict[str, Any]
                 priority=1.0,
                 urgency="priority",
                 evidence_level="exact_ingredient_safety_match",
-                evidence_source_ids=["RXNORM_API_CURRENT", "FDA_CDS_2026"],
+                evidence_source_ids=[*match.get("source_ids", ["RXNORM_API_CURRENT"]), "FDA_CDS_2026"],
                 action_steps=[
                     "核对药盒、处方和过敏记录，确认是否确为同一种成分。",
                     "写下上次过敏时出现的症状、发生时间和严重程度。",
@@ -1027,17 +1198,16 @@ def _drug_knowledge_cards(drug_review: Mapping[str, Any]) -> list[dict[str, Any]
             card["allergy_match"] = dict(match)
             cards.append(card)
 
-    label_lookup = drug_review.get("label_lookup", {})
-    label_lookup = label_lookup if isinstance(label_lookup, Mapping) else {}
-    unmatched = _string_list(label_lookup.get("unmatched_inputs", []))
+    normalization = drug_review["normalization"]
+    unmatched = normalization["unrecognized_drugs"]
     if unmatched:
         cards.append(
             _make_card(
                 recommendation_id="unresolved_medication_names",
                 category="medication_reconciliation",
-                title=f"有 {len(unmatched)} 项药名无法识别，暂时不能完成核对",
+                title=f"有 {len(unmatched)} 项当前用药名称需要确认",
                 suggestion="照药盒或处方补充通用名、剂型、规格和每天用法，然后重新分析。",
-                rationale=f"目前看不清的输入是：{'；'.join(unmatched)}。这些药不能被当作“没有相互作用”。",
+                rationale=f"{_name_issues(normalization['medication_names'])}。这些药的相互作用和过敏风险仍需核对。",
                 priority=0.96,
                 urgency="priority",
                 evidence_level="terminology_coverage_limit",
@@ -1046,6 +1216,26 @@ def _drug_knowledge_cards(drug_review: Mapping[str, Any]) -> list[dict[str, Any]
                     "照药盒或处方填写通用名、剂型、规格和每天用法。",
                     "如只知道商品名，把商品名和生产厂家一并填写。",
                     "补全后重新分析；在此之前，请药师人工核对未识别的药。",
+                ],
+            )
+        )
+
+    unresolved_allergies = normalization["unrecognized_allergies"]
+    if unresolved_allergies:
+        cards.append(
+            _make_card(
+                recommendation_id="unresolved_allergy_names",
+                category="medication_reconciliation",
+                title=f"有 {len(unresolved_allergies)} 项药物过敏原需要确认",
+                suggestion="请逐项填写过敏药物通用名和当时的反应，交给医生或药师复核。",
+                rationale=f"{_name_issues(normalization['allergy_names'])}。这些记录尚未完成同成分核对。",
+                priority=0.96,
+                urgency="priority",
+                evidence_level="terminology_coverage_limit",
+                evidence_source_ids=["RXNORM_API_CURRENT", "FDA_CDS_2026"],
+                action_steps=[
+                    "核实过敏药名及既往反应，多种药物请分行填写。",
+                    "无法确认名称时，保留原始过敏记录并请医生或药师人工核对。",
                 ],
             )
         )
@@ -1206,6 +1396,30 @@ def _marker_cards(
     return cards
 
 
+def _interaction_reviews(cards: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    reviews = []
+    for card in cards:
+        match = card.get("interaction_match")
+        if not match:
+            continue
+        evidence = match.get("evidence") or {}
+        reviews.append({
+            "rule_id": match["rule_id"],
+            "left_input": match["left_input"],
+            "right_input": match["right_input"],
+            "clinical_category": match["clinical_category"],
+            "severity": match.get("severity"),
+            "urgency": card["urgency"],
+            "requires_route_confirmation": match["requires_route_confirmation"],
+            "route_applicability": match["route_applicability"],
+            "evidence_level": card["evidence_level"],
+            "evidence_source_ids": card["evidence_source_ids"],
+            "evidence": {key: evidence[key] for key in ("source_id", "url", "section") if key in evidence} or None,
+            "action_zh": match["action_zh"],
+        })
+    return reviews
+
+
 def _plain_language_summary(
     cards: Sequence[Mapping[str, Any]],
     quality: Mapping[str, Any],
@@ -1222,18 +1436,17 @@ def _plain_language_summary(
         if card.get("urgency") != "priority"
         and not bool(card.get("independent_of_model_result"))
     ]
-    interaction = drug_review.get("interaction_screening", {})
-    interaction = interaction if isinstance(interaction, Mapping) else {}
+    interaction_cards = [card for card in cards if "interaction_match" in card]
+    coverage = quality["interaction_coverage"]
+    duplicates = quality["possible_duplicate_ingredients"]
     allergy = drug_review.get("allergy_screening", {})
     allergy = allergy if isinstance(allergy, Mapping) else {}
-    normalization = drug_review.get("normalization", {})
-    normalization = normalization if isinstance(normalization, Mapping) else {}
+    allergy_status = quality["allergy_screening_status"]
     label_lookup = drug_review.get("label_lookup", {})
     label_lookup = label_lookup if isinstance(label_lookup, Mapping) else {}
 
-    interaction_count = int(interaction.get("match_count", 0) or 0)
     allergy_count = int(allergy.get("match_count", 0) or 0)
-    if interaction_count or allergy_count:
+    if allergy_count or any(card["urgency"] == "priority" for card in interaction_cards):
         headline = "发现需要优先核对的用药安全提示"
     elif quality.get("status") == "withheld":
         out_of_range_inputs = _string_list(
@@ -1246,47 +1459,83 @@ def _plain_language_summary(
             headline = f"{field_text}超出当前模型研究范围，请先核对"
         else:
             headline = "当前信息不足，先修正输入再看建议"
+    elif allergy_status not in {"completed", "not_applicable"}:
+        headline = "药物过敏核对未完成，请核实用药清单和过敏记录"
+    elif interaction_cards:
+        headline = f"有 {len(interaction_cards)} 条用药组合提示，请按规则复核"
+    elif duplicates:
+        headline = f"有 {len(duplicates)} 种成分可能重复登记待核对"
+    elif coverage["limitations"]:
+        headline = "用药核对范围有限，仍需人工复核"
     elif priority_cards:
         headline = f"有 {len(priority_cards)} 项需要优先核对"
+    elif allergy_status == "not_applicable":
+        headline = (
+            "已记录当前无用药，无需比对用药与过敏原"
+            if not medication_context["current_medications"]
+            else "已记录无药物过敏史，无过敏原可供比对"
+        )
     else:
         headline = "未发现需要立即优先核对的已收录问题"
 
     what_to_do_now: list[str] = []
-    selected_cards = priority_cards if priority_cards else routine_cards
+    selected_cards = priority_cards + [
+        card for card in routine_cards if "interaction_match" in card
+        or card["recommendation_id"].startswith("possible_duplicate_ingredient_")
+    ] if priority_cards else routine_cards
     for card in selected_cards:
         steps = card.get("action_steps", [])
         if not isinstance(steps, list):
             steps = []
         candidate = str(steps[0] if steps else card.get("suggestion", "")).strip()
+        if "interaction_match" in card:
+            candidate = f"{card['title']}。{card['suggestion']}"
         if candidate and candidate not in what_to_do_now:
             what_to_do_now.append(candidate)
         if len(what_to_do_now) == 4:
             break
 
-    input_count = int(normalization.get("input_count", 0) or 0)
-    matched_count = int(normalization.get("matched_count", 0) or 0)
     label_count = int(label_lookup.get("record_count", 0) or 0)
     what_was_checked: list[str] = []
-    if input_count:
-        what_was_checked.append(f"已识别 {matched_count}/{input_count} 项当前用药名称")
-    else:
-        what_was_checked.append("尚未填写当前用药，未进行药名核对")
-    if interaction.get("interaction_screening_performed"):
-        what_was_checked.append("已核对系统收录的最高风险药物组合")
-    else:
-        what_was_checked.append("当前条件不足，尚未完成最高风险药物组合核对")
-    if medication_context.get("medication_list_available") and medication_context.get(
-        "allergy_history_available"
+    for names, label, empty_message in (
+        (quality["medication_names"], "当前用药", "已明确填写当前无用药"),
+        (quality["allergy_names"], "药物过敏原", "已明确填写无药物过敏史"),
     ):
-        what_was_checked.append("已比较可识别的当前用药与药物过敏记录")
+        if names["status"] == "missing":
+            what_was_checked.append(f"尚未填写{label}，未进行名称核对")
+        elif names["status"] == "explicit_none":
+            what_was_checked.append(empty_message)
+        elif names["status"] == "unavailable":
+            what_was_checked.append(f"已记录 {names['input_count']} 项{label}，药品资料暂时无法读取")
+        else:
+            what_was_checked.append(f"已识别 {names['matched_count']}/{names['input_count']} 项{label}名称")
+    if coverage["pair_summary"]:
+        what_was_checked.append(coverage["pair_summary"])
+    for card in interaction_cards:
+        what_was_checked.append(f"{card['title']}。{card['decision_basis']}")
+    for group in duplicates:
+        what_was_checked.append(f"{group['display_name']}：{len(group['inputs'])} 条记录可能重复登记待核对。")
+    if allergy_status == "completed":
+        what_was_checked.append("已比较当前用药与过敏记录中的相同药物成分")
+    elif allergy_status == "partial":
+        what_was_checked.append("仅比较了已识别的当前用药与过敏原，过敏核对未完成")
     if label_count:
-        what_was_checked.append(f"已有 {label_count} 份当前用药说明书可查看")
+        label_note = f"共 {label_count} 条药品资料记录"
+        if "offline_excerpt_count" in label_lookup and "index_only_count" in label_lookup:
+            label_note += (
+                f"：离线说明书摘录 {label_lookup['offline_excerpt_count']} 条，"
+                f"仅 DailyMed 索引 {label_lookup['index_only_count']} 条"
+            )
+        what_was_checked.append(label_note)
 
     what_was_not_checked = [
+        *coverage["limitations"],
         "未收录在当前知识库中的其他药物相互作用",
         "患者个人应使用的具体药物、剂量、疗程或停换药方案",
         "需要结合病历、检验和体格检查判断的完整禁忌证与特殊风险",
     ]
+    if allergy_status not in {"completed", "not_applicable"}:
+        what_was_not_checked.insert(0, "药物过敏核对未完成，请人工核实当前用药与过敏记录")
     return {
         "headline": headline,
         "urgent_count": len(priority_cards),
@@ -1295,7 +1544,7 @@ def _plain_language_summary(
         "what_to_do_now": what_to_do_now,
         "what_was_checked": what_was_checked,
         "what_was_not_checked": what_was_not_checked,
-        "safety_note": "这是给医生或药师复核的辅助清单，不是诊断或处方。不要只凭网页自行启停药、换药或改剂量。",
+        "safety_note": "这是一份复核清单，不是诊断或处方。未命中有限规则不代表安全。不要只凭网页自行启停药、换药或改剂量。",
     }
 
 
@@ -1308,7 +1557,11 @@ def build_pharmacy_assessment(
     metadata: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     knowledge = load_pharmacy_knowledge_base()
-    metadata = metadata if isinstance(metadata, Mapping) else {}
+    metadata = dict(metadata) if isinstance(metadata, Mapping) else {}
+    for field in ("current_medications", "drug_allergies"):
+        entries = parse_medication_list(metadata.pop(field, None), field_name=f"metadata.{field}")
+        if entries is not None:
+            metadata[field] = entries
     quality = _quality_context(
         submitted_microbes,
         risk_result,
@@ -1319,10 +1572,13 @@ def build_pharmacy_assessment(
 
     medication_cards, medication_context = _medication_context_cards(metadata)
     drug_review = build_drug_knowledge_review(
-        current_medications=medication_context["current_medications"],
-        drug_allergies=medication_context["drug_allergies"],
+        current_medications=metadata.get("current_medications"),
+        drug_allergies=metadata.get("drug_allergies"),
         metadata=metadata,
     )
+    _apply_drug_knowledge_quality(quality, drug_review)
+    coverage = quality["interaction_coverage"]
+    duplicates = quality["possible_duplicate_ingredients"]
     interaction_screening = drug_review.get("interaction_screening", {})
     interaction_screening = (
         interaction_screening
@@ -1337,7 +1593,9 @@ def build_pharmacy_assessment(
         {
             "interaction_screening_performed": bool(
                 interaction_screening.get("interaction_screening_performed")
+                and coverage["pairs_with_applicable_rule_count"]
             ),
+            "interaction_screening_status": coverage["status"],
             "interaction_screening_scope": interaction_screening.get(
                 "screening_scope"
             ),
@@ -1353,11 +1611,9 @@ def build_pharmacy_assessment(
             "drug_knowledge_available": bool(drug_review.get("available")),
         }
     )
-    _apply_drug_knowledge_quality(quality, drug_review)
-
     cards = [_risk_review_card(risk_result, quality)]
     cards.extend(medication_cards)
-    cards.extend(_drug_knowledge_cards(drug_review))
+    cards.extend(_drug_knowledge_cards(drug_review, duplicates))
     screening_card = _screening_context_card(clinical, metadata)
     if screening_card is not None:
         cards.append(screening_card)
@@ -1385,6 +1641,7 @@ def build_pharmacy_assessment(
     )
     marker_trigger_count = sum("trigger" in card for card in cards)
     priority_card_count = sum(card["urgency"] == "priority" for card in cards)
+    interaction_reviews = _interaction_reviews(cards)
     probiotic_support = drug_review.get("probiotic_decision_support", {})
     probiotic_support = (
         probiotic_support if isinstance(probiotic_support, Mapping) else {}
@@ -1432,15 +1689,19 @@ def build_pharmacy_assessment(
             "interaction_screening_performed": medication_context[
                 "interaction_screening_performed"
             ],
+            "interaction_screening_status": coverage["status"],
             "interaction_screening_scope": medication_context.get(
                 "interaction_screening_scope"
             ),
             "comprehensive_interaction_screening_performed": medication_context[
                 "comprehensive_interaction_screening_performed"
             ],
-            "high_priority_interaction_match_count": int(
-                interaction_screening.get("match_count", 0) or 0
+            "interaction_reviews": interaction_reviews,
+            "interaction_match_count": len(interaction_reviews),
+            "high_priority_interaction_match_count": sum(
+                review["urgency"] == "priority" for review in interaction_reviews
             ),
+            "possible_duplicate_ingredient_count": len(duplicates),
             "label_lookup_performed": medication_context["label_lookup_performed"],
             "label_record_count": medication_context["label_record_count"],
             "medication_candidate_generated": False,
