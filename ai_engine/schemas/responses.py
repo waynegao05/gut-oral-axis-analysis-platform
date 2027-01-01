@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ErrorDetail(BaseModel):
@@ -37,6 +37,7 @@ class HealthResponse(BaseModel):
     uptime_seconds: float
     active_backend: str
     model_versions: dict[str, str]
+    model_registry: dict[str, Any]
     capabilities: dict[str, CapabilityResponse]
     initialization_error: str | None = None
 
@@ -53,6 +54,7 @@ class PredictResponse(BaseModel):
     request_id: str
     source_format: str
     standardized_payload: dict[str, Any]
+    inference_contract: dict[str, Any] | None
     risk_result: dict[str, Any]
     general_risk_result: dict[str, Any]
     graph_features: dict[str, Any]
@@ -67,6 +69,7 @@ class AnalyzeResponse(BaseModel):
     source_format: str
     standardized_payload: dict[str, Any]
     report: dict[str, Any]
+    inference_contract: dict[str, Any] | None
     risk_result: dict[str, Any]
     general_risk_result: dict[str, Any]
     recommendations: list[dict[str, Any]]
@@ -85,10 +88,60 @@ class OralAdenomaSchemaResponse(BaseModel):
     feature_ids: list[str]
     taxonomies: list[str]
     accepted_sample_types: list[str]
+    validated_specimen: str
+    sample_type_note: str
     claim_boundary: str
+    source_robustness: dict[str, Any]
 
 
 class OralAdenomaAnalysisResponse(BaseModel):
     status: Literal["success"] = "success"
     request_id: str
     oral_adenoma_result: dict[str, Any]
+
+
+class PairedGnnSchemaResponse(BaseModel):
+    status: Literal["success"] = "success"
+    request_id: str
+    model_release: str
+    research_only: Literal[True]
+    feature_count_per_site: int
+    template: dict[str, Any]
+    claim_boundary: str
+
+
+class PairedGnnAnalysisResponse(BaseModel):
+    status: Literal["success"] = "success"
+    request_id: str
+    paired_gnn_result: dict[str, Any]
+
+
+class OralAxisResponse(BaseModel):
+    # The release also supplies panel dimensions, formats and study metadata.
+    model_config = ConfigDict(extra="allow")
+
+    status: Literal["success"] = "success"
+    request_id: str
+
+
+class OralAxisSchemaResponse(OralAxisResponse):
+    available: bool
+    message: str
+    model_release: Literal["phase15-oral-research"]
+    folds: Literal[25]
+    max_request_bytes: int
+    boundary: str
+
+
+class OralAxisExample(BaseModel):
+    id: Literal["stat_low", "stat_high", "native", "paired"]
+    label: str
+    payload: dict[str, Any]
+
+
+class OralAxisExamplesResponse(OralAxisResponse):
+    examples: list[OralAxisExample]
+
+
+class OralAxisAnalysisResponse(OralAxisResponse):
+    oral_axis_result: dict[str, Any]

@@ -16,12 +16,18 @@ from ai_engine.errors import (
     RequestTooLargeError,
 )
 from ai_engine.runtime import EngineRuntime
+from ai_engine.schemas.oral_axis import check_oral_axis_size, oral_axis_max_bytes, oral_axis_payload
 from ai_engine.schemas.requests import JsonObjectRequest, OralAdenomaRequest
 from ai_engine.schemas.responses import (
     AnalyzeResponse,
     HealthResponse,
     OralAdenomaAnalysisResponse,
     OralAdenomaSchemaResponse,
+    OralAxisAnalysisResponse,
+    OralAxisExamplesResponse,
+    OralAxisSchemaResponse,
+    PairedGnnAnalysisResponse,
+    PairedGnnSchemaResponse,
     PredictResponse,
     StandardizeResponse,
 )
@@ -30,6 +36,7 @@ from src.logging_utils import get_logger
 
 
 DEFAULT_MAX_REQUEST_BYTES = 2 * 1024 * 1024
+ORAL_AXIS_ANALYZE_PATH = "/api/v1/oral-axis/analyze"
 
 
 def create_app(
@@ -92,8 +99,11 @@ def create_app(
     @app.middleware("http")
     async def request_boundary(request: Request, call_next):
         request.state.request_id = uuid4().hex
+        # Only this POST has its own bounded stream reader, after authorization.
+        path = request.scope["path"].removeprefix(request.scope.get("root_path", ""))
+        oral_axis_post = request.method == "POST" and path == ORAL_AXIS_ANALYZE_PATH
         raw_length = request.headers.get("content-length")
-        if raw_length:
+        if raw_length and not oral_axis_post:
             try:
                 content_length = int(raw_length)
             except ValueError:
@@ -106,7 +116,7 @@ def create_app(
                     error_code=exc.error_code,
                     message=exc.public_message,
                 )
-        if request.method in {"POST", "PUT", "PATCH"}:
+        if not oral_axis_post and request.method in {"POST", "PUT", "PATCH"}:
             body = await request.body()
             if len(body) > max_request_bytes:
                 exc = RequestTooLargeError()
@@ -273,6 +283,66 @@ def create_app(
             "status": "success",
             "request_id": request_id(request),
             **runtime.service.analyze_oral_adenoma(payload.model_dump()),
+        }
+
+    @app.get("/api/v1/paired-gnn/schema", response_model=PairedGnnSchemaResponse, dependencies=protected)
+    def paired_gnn_schema(request: Request) -> dict[str, object]:
+        return {"status": "success", "request_id": request_id(request),
+                **runtime.service.paired_gnn_schema()}
+
+    @app.post("/api/v1/paired-gnn/analyze", response_model=PairedGnnAnalysisResponse, dependencies=protected)
+    def analyze_paired_gnn(request: Request, payload: JsonObjectRequest = Body(...)) -> dict[str, object]:
+        return {"status": "success", "request_id": request_id(request),
+                **runtime.service.analyze_paired_gnn(payload.root)}
+
+    @app.get(
+        "/api/v1/oral-axis/schema",
+        response_model=OralAxisSchemaResponse,
+        dependencies=protected,
+    )
+    def oral_axis_schema(request: Request) -> dict[str, object]:
+        return {
+            "status": "success",
+            "request_id": request_id(request),
+            **runtime.service.oral_axis_schema(),
+        }
+
+    @app.get(
+        "/api/v1/oral-axis/examples",
+        response_model=OralAxisExamplesResponse,
+        dependencies=protected,
+    )
+    def oral_axis_examples(request: Request) -> dict[str, object]:
+        return {
+            "status": "success",
+            "request_id": request_id(request),
+            **runtime.service.oral_axis_examples(),
+        }
+
+    async def read_oral_axis_body(
+        request: Request, content_length: int | None = Header(default=None),
+    ) -> bytearray:
+        limit = oral_axis_max_bytes()
+        check_oral_axis_size(content_length or 0, limit)
+        body = bytearray()
+        async for chunk in request.stream():
+            check_oral_axis_size(len(body) + len(chunk), limit)
+            body.extend(chunk)
+        return body
+
+    @app.post(
+        ORAL_AXIS_ANALYZE_PATH,
+        response_model=OralAxisAnalysisResponse,
+        dependencies=protected,
+    )
+    def analyze_oral_axis(
+        request: Request, body: bytearray = Depends(read_oral_axis_body),
+    ) -> dict[str, object]:
+        payload = oral_axis_payload(body, request.headers.get("content-type", ""))
+        return {
+            "status": "success",
+            "request_id": request_id(request),
+            **runtime.service.analyze_oral_axis(payload),
         }
 
     return app

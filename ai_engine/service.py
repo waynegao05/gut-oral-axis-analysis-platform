@@ -1,14 +1,13 @@
 from __future__ import annotations
 
-import copy
 from dataclasses import dataclass
 import importlib.util
 from pathlib import Path
 import threading
 from typing import Any, Callable, Mapping
 
+from config import settings
 from config.settings import (
-    AC_ICAM_V8_ARTIFACT_PATH,
     AC_ICAM_V8_RELEASE_NAME,
     ENABLE_INTERNAL_ORAL_ADENOMA,
     ORAL_ADENOMA_ARTIFACT_PATH,
@@ -20,15 +19,11 @@ from config.settings import (
     TEMPORAL_TOPOLOGY_ROOT,
     WEB_MODEL_BACKEND,
 )
-from src.clinical_standardizer import standardize_raw_payload
+from src import drug_knowledge, pharmacy_engine
+from src.analysis_input import AnalysisInputError, StandardizationResult, prepare_analysis_input
 from src.logging_utils import get_logger
-from src.pharmacy_engine import load_pharmacy_knowledge_base
-from src.pipeline import run_pipeline
-from src.validators import (
-    REQUIRED_TOP_LEVEL_KEYS,
-    V8_WEB_REQUIRED_CLINICAL_FIELDS,
-    validate_payload,
-)
+from src.model_registry import get_model_bridge, model_registry
+from src.pipeline import PharmacyUnavailableError, run_prepared_pipeline
 
 from ai_engine.errors import (
     ArtifactIntegrityError,
@@ -39,16 +34,11 @@ from ai_engine.errors import (
     ModelInferenceError,
     ModelNotLoadedError,
 )
+from ai_engine.schemas.oral_axis import oral_axis_max_bytes
 
 
 PipelineRunner = Callable[[dict[str, Any]], dict[str, object]]
 ModelLoader = Callable[[], object]
-
-
-@dataclass(frozen=True)
-class StandardizationResult:
-    source_format: str
-    payload: dict[str, Any]
 
 
 @dataclass(frozen=True)
@@ -78,21 +68,7 @@ def _active_release_name(backend: str) -> str:
 
 
 def _load_model_for_backend(backend: str) -> object:
-    if backend == "ac_icam_v8":
-        from src.ac_icam_v8_bridge import get_ac_icam_v8_model_bridge
-
-        return get_ac_icam_v8_model_bridge()
-    if backend == "temporal_topology":
-        from src.temporal_topology_bridge import get_temporal_topology_model_bridge
-
-        return get_temporal_topology_model_bridge()
-    if backend == "legacy_cox":
-        from archive.legacy_web_backends.cox_ensemble_v1 import (
-            get_research_model_bridge,
-        )
-
-        return get_research_model_bridge()
-    raise RuntimeError(f"Unsupported GOA_MODEL_BACKEND: {backend!r}.")
+    return get_model_bridge(backend)
 
 
 def _module_available(module_name: str) -> bool:
@@ -109,7 +85,7 @@ class AIService:
         self,
         *,
         backend: str = WEB_MODEL_BACKEND,
-        pipeline_runner: PipelineRunner = run_pipeline,
+        pipeline_runner: PipelineRunner | None = None,
         model_loader: ModelLoader | None = None,
     ) -> None:
         self.backend = backend
@@ -123,6 +99,8 @@ class AIService:
         self._model_loaded = False
         self._general_risk_loaded = False
         self._oral_adenoma_loaded = False
+        self._paired_gnn_loaded = False
+        self._paired_gnn_invalid = False
         self._initialization_error: str | None = None
         self._model: object | None = None
         self._logger = get_logger("gut_oral_axis.ai_engine")
@@ -142,55 +120,53 @@ class AIService:
             self._initialization_attempted = True
             try:
                 self._model = self._model_loader()
+                if self._model is None:
+                    raise RuntimeError("Primary model loader returned no model.")
             except Exception as exc:
                 self._initialization_error = type(exc).__name__
-                self._logger.exception("Primary model initialization failed.")
+                if isinstance(exc, FileNotFoundError) and settings.EXTERNAL_MODEL_DIR is not None:
+                    self._logger.info("Optional V8 model not installed. Pharmacy review remains available.")
+                else:
+                    self._logger.error("Primary model initialization failed: %s.", self._initialization_error)
                 return False
             self._model_loaded = True
             self._initialization_error = None
             return True
 
     def standardize(self, payload: object) -> StandardizationResult:
-        if not isinstance(payload, dict):
-            raise InvalidInputError.from_messages(["输入必须是 JSON 对象。"])
-
-        candidate = copy.deepcopy(payload)
-        if self._is_canonical_payload(candidate):
-            standardized = candidate
-            source_format = "canonical"
-        else:
-            try:
-                standardized = standardize_raw_payload(candidate)
-            except (TypeError, ValueError) as exc:
-                raise InvalidInputError.from_messages([str(exc)]) from exc
-            source_format = "raw_standardized"
-
-        valid, errors = validate_payload(
-            standardized,
-            require_positive_microbes=self.backend != "ac_icam_v8",
-            required_clinical_fields=(
-                V8_WEB_REQUIRED_CLINICAL_FIELDS if self.backend == "ac_icam_v8" else ()
-            ),
-        )
-        if not valid:
-            raise InvalidInputError.from_messages(errors)
-        return StandardizationResult(source_format, standardized)
+        try:
+            return prepare_analysis_input(payload, backend=self.backend)
+        except AnalysisInputError as exc:
+            raise InvalidInputError.from_messages(exc.errors) from exc
 
     def analyze(self, payload: object) -> dict[str, object]:
         standardized = self.standardize(payload)
-        self._ensure_ready()
+        pharmacy_only = standardized.request.task == "pharmacy"
+        if not pharmacy_only:
+            self._ensure_ready()
         try:
             # Serial execution avoids concurrent loading of the heavyweight fallback
             # and gives the future desktop host a predictable memory ceiling.
             with self._analysis_lock:
-                report = self._pipeline_runner(standardized.payload)
+                if self._pipeline_runner is not None:
+                    report = self._pipeline_runner(standardized.payload)
+                else:
+                    report = run_prepared_pipeline(
+                        standardized, model_bridge=None if pharmacy_only else self._model,
+                    )
         except EngineError:
             raise
+        except PharmacyUnavailableError as exc:
+            raise CapabilityUnavailableError(
+                str(exc), details=[{"capability": "pharmacy"}]
+            ) from exc
         except ModuleNotFoundError as exc:
             raise CapabilityUnavailableError(
-                details=[{"capability": "general_risk"}]
+                details=[{"capability": "pharmacy" if pharmacy_only else "general_risk"}]
             ) from exc
         except FileNotFoundError as exc:
+            if pharmacy_only:
+                raise CapabilityUnavailableError(details=[{"capability": "pharmacy"}]) from exc
             raise ArtifactIntegrityError() from exc
         except ValueError as exc:
             raise InvalidInputError.from_messages([str(exc)]) from exc
@@ -215,6 +191,7 @@ class AIService:
             "recommendations": analysis["recommendations"],
             "pharmacy_assessment": analysis["pharmacy_assessment"],
             "model_release": self.model_release,
+            "inference_contract": report.get("inference_contract"),
         }
 
     def oral_adenoma_schema(self) -> dict[str, object]:
@@ -229,8 +206,11 @@ class AIService:
             "feature_count": len(bridge.feature_ids),
             "feature_ids": list(bridge.feature_ids),
             "taxonomies": list(bridge.taxonomies),
-            "accepted_sample_types": sorted(bridge.artifact["allowed_sample_types"]),
+            "accepted_sample_types": sorted(bridge.accepted_sample_types),
+            "validated_specimen": bridge.validated_specimen,
+            "sample_type_note": bridge.sample_type_note,
             "claim_boundary": bridge.artifact["claim_boundary"],
+            "source_robustness": bridge.source_robustness,
         }
 
     def analyze_oral_adenoma(self, payload: Mapping[str, Any]) -> dict[str, object]:
@@ -248,10 +228,84 @@ class AIService:
             raise ModelInferenceError("内部口腔腺瘤模型运行失败。") from exc
         return {"oral_adenoma_result": prediction.as_dict()}
 
+    def _paired_bridge(self):
+        if not settings.ENABLE_INTERNAL_PAIRED_GNN:
+            raise FeatureDisabledError("配对菌群研究功能未启用。")
+        try:
+            from src.paired_gnn_bridge import get_paired_gnn_bridge
+
+            bridge = get_paired_gnn_bridge()
+        except (ImportError, OSError, ValueError, TypeError, KeyError) as exc:
+            with self._state_lock:
+                self._paired_gnn_invalid = True
+            raise ArtifactIntegrityError() from exc
+        with self._state_lock:
+            self._paired_gnn_loaded = True
+            self._paired_gnn_invalid = False
+        return bridge
+
+    def paired_gnn_schema(self) -> dict[str, object]:
+        return {"research_only": True, **self._paired_bridge().schema()}
+
+    def analyze_paired_gnn(self, payload: dict) -> dict[str, object]:
+        bridge = self._paired_bridge()
+        try:
+            with self._analysis_lock:
+                return {"paired_gnn_result": bridge.score(payload)}
+        except ValueError as exc:
+            raise InvalidInputError.from_messages([str(exc)]) from exc
+        except Exception as exc:
+            raise ModelInferenceError("配对模型运行失败。") from exc
+
+    def _call_oral_axis(self, operation: Callable[[Any], dict[str, object]]) -> dict[str, object]:
+        try:
+            from src.oral_axis_phase15_bridge import (
+                OralAxisInputError,
+                OralAxisUnavailable,
+                get_oral_axis_bridge,
+            )
+        except ImportError as exc:
+            raise CapabilityUnavailableError("口腔菌群研究模块或依赖未安装。") from exc
+
+        try:
+            return operation(get_oral_axis_bridge())
+        except OralAxisInputError as exc:
+            raise InvalidInputError(str(exc), details=[{"message": str(exc)}]) from exc
+        except OralAxisUnavailable as exc:
+            raise CapabilityUnavailableError(str(exc)) from exc
+        except (ImportError, FileNotFoundError) as exc:
+            raise CapabilityUnavailableError("口腔菌群研究模型包或依赖缺失。") from exc
+        except Exception as exc:
+            self._logger.error("Oral axis request failed: %s.", type(exc).__name__)
+            raise ModelInferenceError("口腔菌群研究分析失败，请查看本地技术日志。") from exc
+
+    def oral_axis_schema(self) -> dict[str, object]:
+        try:
+            return self._call_oral_axis(lambda bridge: bridge.schema())
+        except CapabilityUnavailableError as exc:
+            return {
+                "available": False,
+                "message": exc.public_message,
+                "model_release": "phase15-oral-research",
+                "folds": 25,
+                "max_request_bytes": oral_axis_max_bytes(),
+                "boundary": "仅供研究，不用于临床筛查或诊断。",
+            }
+
+    def oral_axis_examples(self) -> dict[str, object]:
+        return self._call_oral_axis(lambda bridge: bridge.examples())
+
+    def analyze_oral_axis(self, payload: dict[str, Any]) -> dict[str, object]:
+        with self._analysis_lock:
+            return self._call_oral_axis(lambda bridge: bridge.analyze(payload))
+
     def health(self) -> dict[str, object]:
-        capabilities = self._capability_statuses()
+        pharmacy_version = self._pharmacy_version()
+        capabilities = self._capability_statuses(pharmacy_version)
         return {
-            "engine_ready": self._model_loaded,
+            "engine_ready": any(capabilities[name].available for name in (
+                "primary_model", "pharmacy", "oral_adenoma", "paired_gnn",
+            )),
             "model_loaded": self._model_loaded,
             "active_backend": self.backend,
             "model_versions": {
@@ -259,24 +313,20 @@ class AIService:
                 "pfs": AC_ICAM_V8_RELEASE_NAME,
                 "general_risk": TEMPORAL_TOPOLOGY_RELEASE_NAME,
                 "oral_adenoma": ORAL_ADENOMA_RELEASE_NAME,
-                "pharmacy": self._pharmacy_version(),
+                "paired_gnn": settings.PAIRED_GNN_RELEASE_NAME,
+                "pharmacy": pharmacy_version,
             },
             "capabilities": {
                 name: status.as_dict() for name, status in capabilities.items()
             },
             "initialization_error": self._initialization_error,
+            "model_registry": model_registry(),
         }
 
-    @staticmethod
-    def _is_canonical_payload(payload: Mapping[str, Any]) -> bool:
-        return all(
-            isinstance(payload.get(key), dict) for key in REQUIRED_TOP_LEVEL_KEYS
-        )
-
     def _ensure_ready(self) -> None:
-        if not self._initialization_attempted:
-            self.initialize()
-        if not self._model_loaded:
+        if not self.initialize():
+            if self.backend == "ac_icam_v8":
+                raise ModelNotLoadedError("V8 模型未安装或校验未通过，请配置匹配的模型后重新启动。也可单独核对用药。")
             raise ModelNotLoadedError()
 
     @staticmethod
@@ -293,13 +343,14 @@ class AIService:
             "recommendations": report.get("recommendations", []),
             "pharmacy_assessment": report.get("pharmacy_assessment", {}),
             "top_microbes": report.get("top_microbes", []),
+            "inference_contract": report.get("inference_contract"),
         }
 
     def _record_loaded_capabilities(self, report: Mapping[str, object]) -> None:
         general_risk = report.get("general_risk_result")
         if not isinstance(general_risk, Mapping):
             return
-        if general_risk.get("prediction_available") is True:
+        if settings.ENABLE_SYNTHETIC_RESEARCH_INDEX and general_risk.get("prediction_available") is True:
             with self._state_lock:
                 self._general_risk_loaded = True
 
@@ -316,8 +367,9 @@ class AIService:
         except ValueError as exc:
             raise ArtifactIntegrityError() from exc
 
-    def _capability_statuses(self) -> dict[str, CapabilityStatus]:
-        general_requirements = ("torch", "torch_geometric", "xgboost")
+    def _capability_statuses(self, pharmacy_version: str) -> dict[str, CapabilityStatus]:
+        general_enabled = settings.ENABLE_SYNTHETIC_RESEARCH_INDEX
+        general_requirements = ("torch", "torch_geometric", "xgboost") if general_enabled else ()
         missing_modules = tuple(
             name for name in general_requirements if not _module_available(name)
         )
@@ -327,49 +379,63 @@ class AIService:
             "full_risk_artifacts": Path(TEMPORAL_TOPOLOGY_FULL_RISK_ROOT),
         }
         missing_paths = tuple(
-            name for name, path in required_general_paths.items() if not path.exists()
+            name for name, path in required_general_paths.items()
+            if general_enabled and not path.exists()
         )
-        general_available = self._general_risk_loaded or (
-            not missing_modules and not missing_paths
+        general_available = general_enabled and (
+            self._general_risk_loaded or (not missing_modules and not missing_paths)
         )
         general_missing = (*missing_modules, *missing_paths)
 
-        pharmacy_version = self._pharmacy_version()
-        pharmacy_available = pharmacy_version != "unavailable"
+        primary_reason = (
+            None if self._model_loaded else
+            "initialization_failed" if self._initialization_error else "not_initialized"
+        )
+        pfs_enabled = self.backend == "ac_icam_v8"
         oral_available = (
-            ENABLE_INTERNAL_ORAL_ADENOMA and Path(ORAL_ADENOMA_ARTIFACT_PATH).exists()
+            ENABLE_INTERNAL_ORAL_ADENOMA and (
+                self._oral_adenoma_loaded or Path(ORAL_ADENOMA_ARTIFACT_PATH).is_file()
+            )
         )
 
+        paired_enabled = settings.ENABLE_INTERNAL_PAIRED_GNN
+        paired_available = paired_enabled and not self._paired_gnn_invalid and (
+            self._paired_gnn_loaded or settings.PAIRED_GNN_ARTIFACT_PATH.is_file()
+        )
         return {
+            "paired_gnn": CapabilityStatus(
+                enabled=paired_enabled,
+                available=paired_available,
+                loaded=paired_enabled and self._paired_gnn_loaded,
+                reason=(None if paired_available else "feature_disabled" if not paired_enabled
+                        else "artifact_invalid" if self._paired_gnn_invalid else "artifact_missing"),
+            ),
             "primary_model": CapabilityStatus(
                 enabled=True,
                 available=self._model_loaded,
                 loaded=self._model_loaded,
-                reason=None if self._model_loaded else "initialization_failed",
+                reason=primary_reason,
             ),
             "pfs": CapabilityStatus(
-                enabled=self.backend == "ac_icam_v8",
-                available=self.backend == "ac_icam_v8"
-                and Path(AC_ICAM_V8_ARTIFACT_PATH).exists(),
-                loaded=self.backend == "ac_icam_v8" and self._model_loaded,
-                reason=None if self.backend == "ac_icam_v8" else "inactive_backend",
+                enabled=pfs_enabled,
+                available=pfs_enabled and self._model_loaded,
+                loaded=pfs_enabled and self._model_loaded,
+                reason=primary_reason if pfs_enabled else "inactive_backend",
             ),
             "general_risk": CapabilityStatus(
-                enabled=True,
+                enabled=general_enabled,
                 available=general_available,
-                loaded=self._general_risk_loaded,
-                reason=None if general_available else "dependency_or_artifact_missing",
+                loaded=general_enabled and self._general_risk_loaded,
+                reason=(
+                    "synthetic_research_disabled" if not general_enabled
+                    else None if general_available else "dependency_or_artifact_missing"
+                ),
                 missing_requirements=general_missing,
             ),
-            "pharmacy": CapabilityStatus(
-                enabled=True,
-                available=pharmacy_available,
-                loaded=pharmacy_available,
-                reason=None if pharmacy_available else "knowledge_base_unavailable",
-            ),
+            "pharmacy": self._pharmacy_status(pharmacy_version),
             "oral_adenoma": CapabilityStatus(
                 enabled=ENABLE_INTERNAL_ORAL_ADENOMA,
-                available=oral_available or self._oral_adenoma_loaded,
+                available=oral_available,
                 loaded=self._oral_adenoma_loaded,
                 reason=(
                     None
@@ -386,6 +452,37 @@ class AIService:
     @staticmethod
     def _pharmacy_version() -> str:
         try:
-            return str(load_pharmacy_knowledge_base()["engine_version"])
+            return str(pharmacy_engine.load_pharmacy_knowledge_base()["engine_version"])
         except Exception:
             return "unavailable"
+
+    @staticmethod
+    def _pharmacy_status(version: str) -> CapabilityStatus:
+        if version == "unavailable":
+            return CapabilityStatus(True, False, False, "knowledge_base_unavailable")
+
+        # Optional sources can fall back or disappear without disabling the rules.
+        missing = []
+        for name, loader in (
+            ("label_database", drug_knowledge.load_label_database),
+            ("ddi_database", drug_knowledge.load_ddi_database),
+            ("probiotic_database", drug_knowledge.load_probiotic_database),
+        ):
+            try:
+                source = loader()
+            except (OSError, ValueError, KeyError, TypeError):
+                missing.append(name)
+                continue
+            if source.get("load_provenance", {}).get("degraded"):
+                missing.append(f"{name}_v2")
+            if name == "label_database" and not drug_knowledge.supplement(source)["provenance"]["available"]:
+                missing.append("dailymed_index_v3")
+            if name == "label_database" and not drug_knowledge.base_audit(source):
+                missing.append("dailymed_base_audit")
+            if source.get("rule_failures") or source.get("coverage", {}).get("complete") is False:
+                missing.append(f"{name}_coverage")
+        return CapabilityStatus(
+            enabled=True, available=True, loaded=True,
+            reason="degraded_knowledge_coverage" if missing else None,
+            missing_requirements=tuple(missing),
+        )

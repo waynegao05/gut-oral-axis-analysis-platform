@@ -10,7 +10,7 @@ class JsonObjectRequest(RootModel[dict[str, Any]]):
 
 
 class OralAdenomaRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
 
     sample_type: str
     oral_abundances: dict[str, float]
