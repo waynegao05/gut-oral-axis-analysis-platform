@@ -34,7 +34,7 @@ scripts/build_windows_desktop.ps1
 发布前先确认版本清单与待发布模型一致。打包脚本使用 UTC 时间生成唯一目录名：
 
 ```text
-TCM-Desktop-<application-version>-win-x64-<yyyyMMddTHHmmssZ>
+CTM-Desktop-<application-version>-win-x64-<yyyyMMddTHHmmssZ>
 ```
 
 同名目录或 ZIP 已存在时，脚本会停止，不会覆盖旧产物。
@@ -183,7 +183,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\build_windows_desktop.ps1 `
 
 ```text
 artifacts/windows/
-  TCM-Desktop-<version>-win-x64-<build-id>/
+  CTM-Desktop-<version>-win-x64-<build-id>/
     GutOralAxis.Desktop.exe
     WebUI/
       index.html
@@ -198,7 +198,7 @@ artifacts/windows/
     desktop-settings.json
     version-manifest.json
     release-integrity.json
-  TCM-Desktop-<version>-win-x64-<build-id>.zip
+  CTM-Desktop-<version>-win-x64-<build-id>.zip
 ```
 
 `.NET` 和 Windows App SDK 的自包含文件也位于发布目录，未在上图逐项展开。不要只复制 `GutOralAxis.Desktop.exe`；应完整交付整个目录或 ZIP。
@@ -209,7 +209,7 @@ artifacts/windows/
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\smoke_windows_desktop.ps1 `
-  -ApplicationDirectory '.\artifacts\windows\TCM-Desktop-<version>-win-x64-<build-id>'
+  -ApplicationDirectory '.\artifacts\windows\CTM-Desktop-<version>-win-x64-<build-id>'
 ```
 
 冒烟脚本会：

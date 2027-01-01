@@ -10,7 +10,7 @@
 | 文件 | 如何打开 |
 | --- | --- |
 | `GutOralAxis-Desktop-Setup-0.5.0-win-x64.exe` | 安装后从开始菜单打开 **Gut-Oral Axis Desktop**。 |
-| `TCM-Desktop-0.5.0-win-x64-*.zip` | 解压到独立目录，双击 **GutOralAxis.Desktop.exe**。不要只复制 EXE，也不要从压缩包内直接运行。 |
+| `CTM-Desktop-0.5.0-win-x64-*.zip` | 解压到独立目录，双击 **GutOralAxis.Desktop.exe**。不要只复制 EXE，也不要从压缩包内直接运行。 |
 
 系统为 Windows 10 x64（内部版本 19041 或以上）或 Windows 11 x64。需要 Microsoft Edge WebView2 Runtime。安装版在运行时缺失时联网获取；便携版请先检查 [WebView2 官方下载页](https://developer.microsoft.com/microsoft-edge/webview2/)。
 GitHub 自动提供的 Source code 是源码，不是桌面便携包。

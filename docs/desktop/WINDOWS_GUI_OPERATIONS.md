@@ -150,8 +150,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build_windows_deskto
 成功后生成：
 
 ```text
-artifacts\windows\TCM-Desktop-<application-version>-win-x64-<UTC-build-id>\
-artifacts\windows\TCM-Desktop-<application-version>-win-x64-<UTC-build-id>.zip
+artifacts\windows\CTM-Desktop-<application-version>-win-x64-<UTC-build-id>\
+artifacts\windows\CTM-Desktop-<application-version>-win-x64-<UTC-build-id>.zip
 ```
 
 发布目录内的 `release-integrity.json` 记录除自身之外所有文件的相对路径、大小和 SHA-256。Engine 目录内还有 `runtime-integrity.json`、`python-dependencies.json` 和 `ai-engine-artifacts.json`。

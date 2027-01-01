@@ -7,7 +7,7 @@
 
 | 形态 | 产物 | 安装位置 | 提权 | WebView2 | 适用对象 |
 | --- | --- | --- | --- | --- | --- |
-| 免安装 ZIP | `TCM-Desktop-<版本>-win-x64-<构建号>.zip` | 用户自选 | 否 | 需自备 | 开发者、内部试用、U 盘演示 |
+| 免安装 ZIP | `CTM-Desktop-<版本>-win-x64-<构建号>.zip` | 用户自选 | 否 | 需自备 | 开发者、内部试用、U 盘演示 |
 | .exe 安装器 | `GutOralAxis-Desktop-Setup-<版本>-win-x64.exe` | `%LOCALAPPDATA%\Programs`（默认）| 否 | 缺失时自动下载安装 | 公开下载的主推形态 |
 | .msi 安装包 | `GutOralAxis-Desktop-<版本>-win-x64.msi` | `Program Files` | 是 | 需信息科统一下发 | 医院/高校批量部署 |
 
@@ -95,37 +95,23 @@ Compile aborted.
 仓库位于较深目录时，发布目录前缀本身就可能很长，例如：
 
 ```
-<仓库>\artifacts\windows\TCM-Desktop-0.4.1-win-x64-<构建号>
+<仓库>\artifacts\windows\CTM-Desktop-0.5.0-win-x64-<构建号>
 ```
 
-而 AI 引擎包里 `Runtime\Engine\_internal\outputs\` 之下还嵌了好几层训练产物，
-最深的两个例子：
-
-| 文件 | 全路径长度 |
-| --- | --- |
-| `...\split42_three_seed_summary_artifacts\seed_21_fusion_head.pt` | 262 |
-| `...\figures\figure_source_data_risk_stratification\consensus_test_predictions_with_groups.csv` | 290 |
-
-`build_windows_installers.ps1` 的处理办法是**缩短前缀而不是动文件**：打包期间用
+再加上运行时依赖的嵌套目录，完整路径可能超过编译器限制。
+`build_windows_installers.ps1` 在打包期间用
 `subst` 把发布目录映射到一个空闲盘符（从 Z 往前找），编译完在 `finally` 里
-`subst /d` 释放。映射后上面两条分别降到 141 和 169 字符。Inno 与 WiX 记录的都是
-相对 `SourceDir` 的路径，所以产物和不映射时逐字节一致。
+`subst /d` 释放。Inno 与 WiX 使用相对 `SourceDir` 的路径，用户安装时不需要该盘符。
 
 映射成功时开头会打印：
 
 ```
-Source mapping    : X:\  ->  <仓库>\artifacts\windows\TCM-Desktop-0.4.1-win-x64-...
+Source mapping    : X:\  ->  <仓库>\artifacts\windows\CTM-Desktop-0.5.0-win-x64-...
 ```
 
 `subst` 成功后脚本还会回查 `X:\GutOralAxis.Desktop.exe` 是否可见——用来识别
 「subst 报了成功但映射到了别处」这种情况（含中文的目标路径经控制台代码页传给
 `subst.exe` 时有可能走样）。真找不到空闲盘符时脚本只降级告警，不阻断。
-
-> **顺带一个待办**：`Runtime\Engine\_internal\outputs\current_mainline_v2\` 下面
-> 那些 `figures\`、`*_history.json`、`figure_source_data_*` 是训练期产物，运行时
-> 大概率用不到，却被 PyInstaller 一并收进了引擎包。把它们从引擎打包清单里排掉，
-> 既能显著缩小 338 MB 的包体，也能从根上消掉这个路径长度问题。这需要重新构建
-> AI 引擎，属于独立的一件事，暂未处理。
 
 ## 4. 安装器的既定行为
 
@@ -216,7 +202,7 @@ Windows x64 上装一遍，确认 WebView2 引导、启动、推理、报告、P
 每个 Release 至少包含：
 
 - `GutOralAxis-Desktop-Setup-<版本>-win-x64.exe`
-- `TCM-Desktop-<版本>-win-x64-<构建号>.zip`
+- `CTM-Desktop-<版本>-win-x64-<构建号>.zip`
 - `GutOralAxis-Desktop-<版本>-win-x64.msi`（如面向机构）
 - `SHA256SUMS-<版本>.txt`
 - 对应版本的[使用说明和模型卡](PLATFORM_0.5.0.md)
