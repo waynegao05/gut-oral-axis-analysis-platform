@@ -7,7 +7,9 @@ public sealed record DesktopSettings(
     [property: JsonPropertyName("enable_internal_oral_adenoma")]
     bool EnableInternalOralAdenoma,
     [property: JsonPropertyName("allow_development_engine_fallback")]
-    bool AllowDevelopmentEngineFallback)
+    bool AllowDevelopmentEngineFallback,
+    [property: JsonPropertyName("enable_internal_paired_gnn")]
+    bool EnableInternalPairedGnn = false)
 {
     public static DesktopSettings Load(string path)
     {

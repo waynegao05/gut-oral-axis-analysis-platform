@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 
@@ -6,7 +7,12 @@ namespace GutOralAxis.Core.Messaging;
 public static class BridgeRequestParser
 {
     public const int MaxMessageBytes = 2 * 1024 * 1024;
+    public const int MaxOralAxisPayloadBytes = 16 * 1024 * 1024;
+    private const int MaxEnvelopeBytes = 1024;
     private const int MaxRequestIdLength = 128;
+
+    public static int MaxPayloadBytes(string? operation) =>
+        operation == "oralAxis.analyze" ? MaxOralAxisPayloadBytes : MaxMessageBytes;
 
     public static bool TryParse(
         string json,
@@ -21,18 +27,19 @@ public static class BridgeRequestParser
             return false;
         }
 
-        if (Encoding.UTF8.GetByteCount(json) > MaxMessageBytes)
-        {
-            error = BridgeResponse.Error("unknown", 413, "REQUEST_TOO_LARGE", "提交的数据超过桌面消息大小限制。");
-            return false;
-        }
-
+        var messageBytes = Encoding.UTF8.GetByteCount(json);
         try
         {
-            using var document = JsonDocument.Parse(
+            if (messageBytes > MaxOralAxisPayloadBytes + MaxEnvelopeBytes)
+            {
+                error = TooLarge(ReadRequestIdPrefix(json));
+                return false;
+            }
+
+            // Keep the parsed payload alive without cloning a large numeric panel.
+            var root = JsonElement.Parse(
                 json,
                 new JsonDocumentOptions { MaxDepth = 64, CommentHandling = JsonCommentHandling.Disallow });
-            var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object)
             {
                 error = BridgeResponse.Error("unknown", 400, "INVALID_MESSAGE", "桌面消息必须是 JSON 对象。");
@@ -53,26 +60,56 @@ public static class BridgeRequestParser
             }
 
             var operation = ReadString(root, "operation");
+            var hasPayload = root.TryGetProperty("payload", out var payload);
+            if (messageBytes > MaxMessageBytes)
+            {
+                // Count the exact bytes sent to the Engine. Envelope space is not extra body capacity.
+                var limit = MaxPayloadBytes(operation);
+                var payloadBytes = hasPayload ? JsonMarshal.GetRawUtf8Value(payload).Length : 0;
+                if (limit == MaxMessageBytes || payloadBytes > limit || messageBytes - payloadBytes > MaxEnvelopeBytes)
+                {
+                    error = TooLarge(requestId!);
+                    return false;
+                }
+            }
+
             if (operation is null || !BridgeOperationCatalog.IsAllowed(operation))
             {
                 error = BridgeResponse.Error(requestId!, 403, "OPERATION_NOT_ALLOWED", "该桌面操作未被允许。");
                 return false;
             }
 
-            JsonElement? payload = null;
-            if (root.TryGetProperty("payload", out var payloadElement))
-            {
-                payload = payloadElement.Clone();
-            }
-
-            request = new BridgeRequest(requestId!, operation, payload);
+            request = new BridgeRequest(requestId!, operation, hasPayload ? payload : null);
             return true;
         }
         catch (JsonException)
         {
-            error = BridgeResponse.Error("unknown", 400, "INVALID_JSON", "桌面消息不是有效 JSON。");
+            error = messageBytes > MaxMessageBytes
+                ? TooLarge("unknown")
+                : BridgeResponse.Error("unknown", 400, "INVALID_JSON", "桌面消息不是有效 JSON。");
             return false;
         }
+    }
+
+    private static BridgeResponse TooLarge(string requestId) =>
+        BridgeResponse.Error(requestId, 413, "REQUEST_TOO_LARGE", "提交的数据超过桌面消息大小限制。");
+
+    // WebViewTransport writes the ID before the payload. Correlate 413 without parsing an unbounded body.
+    private static string ReadRequestIdPrefix(string json)
+    {
+        var prefix = Encoding.UTF8.GetBytes(json[..MaxEnvelopeBytes]);
+        var reader = new Utf8JsonReader(prefix, isFinalBlock: false, state: default);
+        while (reader.Read())
+        {
+            if (reader.CurrentDepth == 1 && reader.TokenType == JsonTokenType.PropertyName &&
+                reader.ValueTextEquals("requestId"u8) && reader.Read() &&
+                reader.TokenType == JsonTokenType.String && !reader.ValueIsEscaped)
+            {
+                var id = reader.GetString();
+                return IsValidRequestId(id) ? id! : "unknown";
+            }
+        }
+        return "unknown";
     }
 
     private static string? ReadString(JsonElement element, string name) =>
@@ -81,7 +118,8 @@ public static class BridgeRequestParser
             : null;
 
     private static int? ReadInt(JsonElement element, string name) =>
-        element.TryGetProperty(name, out var value) && value.TryGetInt32(out var result)
+        element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number
+            && value.TryGetInt32(out var result)
             ? result
             : null;
 

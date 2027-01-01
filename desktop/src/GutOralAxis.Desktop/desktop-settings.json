@@ -1,4 +1,5 @@
 {
   "enable_internal_oral_adenoma": false,
+  "enable_internal_paired_gnn": false,
   "allow_development_engine_fallback": true
 }

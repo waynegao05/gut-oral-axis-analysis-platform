@@ -21,6 +21,11 @@ public static class ApiOperationCatalog
                 "oralAdenoma.analyze",
                 HttpMethod.Post,
                 "/api/v1/oral-adenoma/analyze"),
+            ["pairedGnn.schema"] = new("pairedGnn.schema", HttpMethod.Get, "/api/v1/paired-gnn/schema"),
+            ["pairedGnn.analyze"] = new("pairedGnn.analyze", HttpMethod.Post, "/api/v1/paired-gnn/analyze"),
+            ["oralAxis.schema"] = new("oralAxis.schema", HttpMethod.Get, "/api/v1/oral-axis/schema"),
+            ["oralAxis.examples"] = new("oralAxis.examples", HttpMethod.Get, "/api/v1/oral-axis/examples"),
+            ["oralAxis.analyze"] = new("oralAxis.analyze", HttpMethod.Post, "/api/v1/oral-axis/analyze"),
         };
     private static readonly IReadOnlyCollection<ApiOperationDefinition> OperationList =
         Operations.Values.ToArray();

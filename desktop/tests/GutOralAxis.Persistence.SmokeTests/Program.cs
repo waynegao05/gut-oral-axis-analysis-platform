@@ -15,6 +15,7 @@ if (string.IsNullOrWhiteSpace(testRoot))
 testRoot = Path.Combine(Path.GetFullPath(testRoot), Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(testRoot);
 var database = new SqliteDatabase(Path.Combine(testRoot, "data", "application.db"), new NullAppLogger());
+var reports = new ReportSaveTests(testRoot);
 var tests = new List<(string Name, Func<Task> Run)>
 {
     ("schema initialization is idempotent", TestSchemaInitialization),
@@ -24,8 +25,18 @@ var tests = new List<(string Name, Func<Task> Run)>
     ("settings store valid JSON", TestSettings),
     ("reports are contained, hashed, and indexed", TestReports),
     ("audit records contain only safe operation details", TestAudit),
+    ("snapshot links all records and uses the analysis timestamp", reports.LinkageAsync),
+    ("only exact retries share an anonymous record", reports.IsolationAsync),
+    ("withheld predictions cannot persist stale scores", reports.WithheldAsync),
+    ("failed report commits leave no file or database rows", reports.RollbackAsync),
+    ("report bridge handles validation, cancellation and private errors", reports.BridgeAsync),
+    ("oral axis is transient and exports only via file.saveJson", new OralAxisTests(testRoot).RunAsync),
     ("newer database schema is refused", TestFutureSchemaRefusal),
 };
+if (Environment.GetEnvironmentVariable("GOA_TEST_ENGINE") == "1")
+{
+    tests.Add(("Python PFS and pharmacy reports persist through the desktop bridge", reports.EngineAsync));
+}
 
 var failures = new List<string>();
 foreach (var test in tests)
@@ -177,6 +188,15 @@ async Task TestReports()
     Assert(digest == saved.Sha256, "Report SHA-256 does not match file content.");
     var listed = await store.ListAsync();
     Assert(listed.Any(item => item.Id == saved.Id), "Saved report was not indexed.");
+    await using var connection = await database.OpenAsync();
+    await using var command = connection.CreateCommand();
+    command.CommandText = """
+        SELECT COUNT(*) FROM reports r JOIN audit_logs a ON a.entity_id = r.id
+        WHERE r.id = $id AND r.patient_id IS NULL AND r.prediction_id IS NULL
+          AND a.event_type = 'report.saved' AND a.outcome = 'success';
+        """;
+    command.Parameters.AddWithValue("$id", saved.Id);
+    Assert(Convert.ToInt32(await command.ExecuteScalarAsync()) == 1, "Legacy report acquired a fabricated link or lost its audit.");
 }
 
 async Task TestAudit()
@@ -196,7 +216,10 @@ async Task TestAudit()
 
     await using var connection = await database.OpenAsync();
     await using var command = connection.CreateCommand();
-    command.CommandText = "SELECT event_type, outcome, entity_id, detail_json FROM audit_logs;";
+    command.CommandText = """
+        SELECT event_type, outcome, entity_id, detail_json FROM audit_logs
+        WHERE event_type = 'desktop.bridge_operation' AND entity_id = 'analyze';
+        """;
     await using var reader = await command.ExecuteReaderAsync();
     Assert(await reader.ReadAsync(), "Audit row was not recorded.");
     Assert(reader.GetString(0) == "desktop.bridge_operation", "Audit event type changed.");

@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using GutOralAxis.Core.Api;
 using GutOralAxis.Core.Messaging;
@@ -6,6 +7,8 @@ using GutOralAxis.Core.Security;
 var tests = new (string Name, Func<Task> Run)[]
 {
     ("allowed bridge request", TestAllowedBridgeRequest),
+    ("oral axis routes and raw payloads", TestOralAxisRoutes),
+    ("oral axis and default UTF-8 byte limits", TestOralAxisLimits),
     ("unknown operation rejected", TestUnknownOperation),
     ("host operation allowed", TestHostOperation),
     ("oversized message rejected", TestOversizedMessage),
@@ -60,6 +63,80 @@ static Task TestUnknownOperation()
     Assert(!BridgeRequestParser.TryParse(message, out _, out var error), "Unknown operation passed.");
     Assert(error!.Status == 403, "Unknown operation did not return 403.");
     Assert(error.Payload.GetProperty("error_code").GetString() == "OPERATION_NOT_ALLOWED", "Wrong code.");
+    return Task.CompletedTask;
+}
+
+static string OralMessage(string operation, string? body = null)
+{
+    const string prefix = """{"type":"goa.request","version":1,"requestId":"axis-1","operation":""";
+    return prefix + JsonSerializer.Serialize(operation) + (body is null ? "}" : ",\"payload\":" + body + "}");
+}
+
+static Task TestOralAxisRoutes()
+{
+    foreach (var action in new[] { "schema", "examples", "analyze" })
+    {
+        var operation = "oralAxis." + action;
+        var method = action == "analyze" ? HttpMethod.Post : HttpMethod.Get;
+        Assert(ApiOperationCatalog.TryGet(operation, out var api) && api.Method == method &&
+            api.EnginePath == "/api/v1/oral-axis/" + action && !BridgeOperationCatalog.IsHostOperation(operation),
+            $"Incorrect Engine mapping for {operation}.");
+        if (method == HttpMethod.Get)
+        {
+            Assert(BridgeRequestParser.TryParse(OralMessage(operation), out var request, out _) &&
+                request!.Payload is null, $"{operation} must work without a payload.");
+        }
+    }
+    foreach (var body in new[]
+    {
+        """{"genus":[0.1],"fine":[1e-8]}""",
+        """{"strict140":[[1]],"native":[[0]],"available":[[false]]}""",
+        """{"site":"Y","genus":[1],"fine":[1],"local":[2],"stool_genus":[1],"stool_local":[2],"same_subject":true}""",
+        """{"format":"csv","content":"\"标本\",A+B\r\n1,1"}""",
+        """{"format":"tsv","content":"X\tY\n1\t2"}""",
+        """{"format":"json","content":"{\"genus\":[0.1]}"}""",
+        """{"files":[{"name":"面板.tsv","content":"x\ty\n"}]}""",
+    })
+    {
+        Assert(BridgeRequestParser.TryParse(OralMessage("oralAxis.analyze", body), out var request, out _) &&
+            request!.Payload?.GetRawText() == body, "Panel JSON was changed or double-escaped.");
+    }
+    Assert(!BridgeRequestParser.TryParse(OralMessage("oralAxis.export"), out _, out var denied) &&
+        denied!.Status == 403, "Unlisted oral axis operation was allowed.");
+    return Task.CompletedTask;
+}
+
+static Task TestOralAxisLimits()
+{
+    static void ExpectTooLarge(string message)
+    {
+        Assert(!BridgeRequestParser.TryParse(message, out _, out var error) && error!.RequestId == "axis-1" &&
+            error.Status == 413 && error.Payload.GetProperty("error_code").GetString() == "REQUEST_TOO_LARGE",
+            "Expected a correlated 413 for an oversized message.");
+    }
+
+    const int standard = 2 * 1024 * 1024;
+    const int research = 16 * 1024 * 1024;
+    const string start = "{\"format\":\"csv\",\"content\":\"口腔,\\\"A+B<&>\\\"\\r\\n";
+    const string end = "\"}";
+    var body = start + new string('a', research - Encoding.UTF8.GetByteCount(start + end)) + end;
+    Assert(BridgeRequestParser.TryParse(OralMessage("oralAxis.analyze", body), out var request, out _) &&
+        request!.Payload?.GetRawText() == body, "Exact 16 MiB panel was rejected or modified.");
+    ExpectTooLarge(OralMessage("oralAxis.analyze", body.Insert(start.Length, "a")));
+    ExpectTooLarge(OralMessage("oralAxis.analyze", body.Insert(start.Length, new string('a', 1025))));
+    ExpectTooLarge(OralMessage("oralAxis.analyze", body[..^2048] + end) + new string(' ', 1025));
+
+    foreach (var operation in new[]
+    {
+        "analyze", "pairedGnn.analyze", "oralAdenoma.analyze", "oralAxis.schema", "oralAxis.examples",
+        "file.saveJson", "report.save",
+    })
+    {
+        var small = OralMessage(operation, """{"operation":"oralAxis.analyze","content":""}""");
+        var exact = small.Insert(small.Length - 3, new string('a', standard - small.Length));
+        Assert(BridgeRequestParser.TryParse(exact, out _, out _), $"Default boundary failed for {operation}.");
+        ExpectTooLarge(exact + " ");
+    }
     return Task.CompletedTask;
 }
 

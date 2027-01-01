@@ -8,45 +8,72 @@
       "required": true
     },
     {
-      "source": "config/releases/oral_adenoma_internal_v3.json",
-      "destination": "config/releases",
-      "kind": "file",
-      "required": true
-    },
-    {
-      "source": "config/releases/temporal_topology_v6.yaml",
-      "destination": "config/releases",
-      "kind": "file",
-      "required": true
-    },
-    {
       "source": "data/pharmacy_rules_v3.json",
       "destination": "data",
       "kind": "file",
       "required": true
     },
     {
-      "source": "data/pharmacy_knowledge",
+      "source": "data/pharmacy_knowledge/openfda_label_evidence_v1.json",
       "destination": "data/pharmacy_knowledge",
-      "kind": "directory",
+      "kind": "file",
       "required": true
     },
     {
-      "source": "archive/datasets/topology_v6",
-      "destination": "archive/datasets/topology_v6",
-      "kind": "directory",
+      "source": "data/pharmacy_knowledge/openfda_label_evidence_v2.json",
+      "destination": "data/pharmacy_knowledge",
+      "kind": "file",
       "required": true
     },
     {
-      "source": "outputs/current_mainline_v2/temporal_independent_v3",
-      "destination": "outputs/current_mainline_v2/temporal_independent_v3",
-      "kind": "directory",
+      "source": "data/pharmacy_knowledge/high_priority_ddi_v1.json",
+      "destination": "data/pharmacy_knowledge",
+      "kind": "file",
       "required": true
     },
     {
-      "source": "outputs/current_mainline_v2/full_risk_head_refiner_v2",
-      "destination": "outputs/current_mainline_v2/full_risk_head_refiner_v2",
-      "kind": "directory",
+      "source": "data/pharmacy_knowledge/high_priority_ddi_v2.json",
+      "destination": "data/pharmacy_knowledge",
+      "kind": "file",
+      "required": true
+    },
+    {
+      "source": "data/pharmacy_knowledge/probiotic_guidance_v1.json",
+      "destination": "data/pharmacy_knowledge",
+      "kind": "file",
+      "required": true
+    },
+    {
+      "source": "data/pharmacy_knowledge/dailymed_index_v3.json",
+      "destination": "data/pharmacy_knowledge",
+      "kind": "file",
+      "required": true
+    },
+    {
+      "source": "data/pharmacy_knowledge/dailymed_base_audit_v3.json",
+      "destination": "data/pharmacy_knowledge",
+      "kind": "file",
+      "required": true
+    },
+    {
+      "feature": "enable_internal_oral_adenoma",
+      "source": "config/releases/oral_adenoma_internal_v3.json",
+      "destination": "config/releases",
+      "kind": "file",
+      "required": true
+    },
+    {
+      "feature": "enable_internal_oral_adenoma",
+      "source": "config/oral_adenoma_internal_v3_audit.json",
+      "destination": "config",
+      "kind": "file",
+      "required": true
+    },
+    {
+      "feature": "enable_internal_paired_gnn",
+      "source": "config/releases/ohsu_buccal_stool_gnn_v1.json",
+      "destination": "config/releases",
+      "kind": "file",
       "required": true
     }
   ]

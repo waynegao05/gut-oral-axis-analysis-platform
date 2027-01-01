@@ -41,6 +41,7 @@ public sealed class DesktopOperationDispatcher(
         CancellationToken cancellationToken)
     {
         OperationResult result;
+        var operation = BridgeOperationCatalog.IsAllowed(request.Operation) ? request.Operation : "unknown";
         try
         {
             result = ApiOperationCatalog.TryGet(request.Operation, out _)
@@ -60,15 +61,20 @@ public sealed class DesktopOperationDispatcher(
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            await RecordAuditAsync(request.Operation, 499, CancellationToken.None);
+            await RecordAuditAsync(operation, 499, CancellationToken.None);
             throw;
+        }
+        catch (InvalidDataException) when (operation == "report.save")
+        {
+            result = Error(400, "INVALID_INPUT", "报告快照格式无效或分析编号冲突，请重新分析。", request.RequestId);
         }
         catch (Exception exception)
         {
-            logger.Error("host.operation_failed", $"Host operation failed. operation={request.Operation}", exception);
+            // Exception messages can contain report filenames, database values or submitted text.
+            logger.Error("host.operation_failed", $"Host operation failed. operation={operation} type={exception.GetType().Name}");
             result = Error(500, "HOST_OPERATION_FAILED", "Windows 系统操作失败。", request.RequestId);
         }
-        await RecordAuditAsync(request.Operation, result.Status, cancellationToken);
+        await RecordAuditAsync(operation, result.Status, cancellationToken);
         return result;
     }
 
@@ -77,6 +83,12 @@ public sealed class DesktopOperationDispatcher(
         int status,
         CancellationToken cancellationToken)
     {
+        // Phase 15 research calls are transient, including failures and cancellations.
+        if (operation is "oralAxis.schema" or "oralAxis.examples" or "oralAxis.analyze")
+        {
+            return;
+        }
+
         try
         {
             await auditRepository.RecordAsync(
@@ -89,7 +101,7 @@ public sealed class DesktopOperationDispatcher(
         }
         catch (Exception exception)
         {
-            logger.Error("audit.write_failed", "Desktop operation audit could not be recorded.", exception);
+            logger.Error("audit.write_failed", $"Desktop operation audit could not be recorded. type={exception.GetType().Name}");
         }
     }
 
@@ -188,6 +200,7 @@ public sealed class DesktopOperationDispatcher(
         return Success(new Dictionary<string, object?>
         {
             ["versions"] = document.RootElement.Clone(),
+            ["pfs_available"] = engine.PfsAvailable,
         });
     }
 

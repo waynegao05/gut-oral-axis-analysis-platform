@@ -7,5 +7,6 @@
   <ItemGroup>
     <ProjectReference Include="../../src/GutOralAxis.Core/GutOralAxis.Core.csproj" />
     <ProjectReference Include="../../src/GutOralAxis.Persistence/GutOralAxis.Persistence.csproj" />
+    <Compile Include="../../src/GutOralAxis.Desktop/DesktopOperationDispatcher.cs" Link="DesktopOperationDispatcher.cs" />
   </ItemGroup>
 </Project>

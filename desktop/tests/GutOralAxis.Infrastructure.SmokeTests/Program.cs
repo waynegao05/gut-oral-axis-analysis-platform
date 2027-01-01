@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using GutOralAxis.Core.Devices;
 using GutOralAxis.Core.Messaging;
 using GutOralAxis.Infrastructure;
@@ -141,12 +142,69 @@ async Task TestPythonEngine()
             "Engine smoke requires GOA_DESKTOP_ENGINE_EXECUTABLE or both GOA_DESKTOP_PYTHON and GOA_DESKTOP_ENGINE_ROOT.");
     }
 
+    var internalModels = Environment.GetEnvironmentVariable("GOA_TEST_INTERNAL_MODELS") == "1";
+    options = options with
+    {
+        EnvironmentVariables = new Dictionary<string, string>
+        {
+            ["GOA_ENABLE_INTERNAL_ORAL_ADENOMA"] = internalModels ? "1" : "0",
+            ["GOA_ENABLE_INTERNAL_PAIRED_GNN"] = internalModels ? "1" : "0",
+            ["GOA_ENABLE_SYNTHETIC_RESEARCH_INDEX"] = "0",
+            ["GOA_MODEL_BACKEND"] = "ac_icam_v8",
+        },
+    };
     using var logger = new RollingFileLogger(Path.Combine(testRoot, "engine-logs"));
     await using var engine = new PythonEngineManager(options, logger);
     await engine.StartAsync();
     Assert(engine.IsRunning, "Engine did not reach running state.");
 
-    var payload = JsonSerializer.SerializeToElement(new
+    var bridge = new BridgeRouter(engine);
+    async Task<JsonElement> RequestAsync(string operation, object? payload = null, int expectedStatus = 200)
+    {
+        var requestId = Guid.NewGuid().ToString("N");
+        var message = JsonSerializer.Serialize(new
+        {
+            type = "goa.request", version = 1, requestId, operation, payload,
+        }, BridgeJson.Options);
+        var response = await bridge.RouteAsync(message, CancellationToken.None);
+        using var document = JsonDocument.Parse(response);
+        var root = document.RootElement;
+        Assert(root.GetProperty("type").GetString() == "goa.response" &&
+            root.GetProperty("version").GetInt32() == 1 &&
+            root.GetProperty("requestId").GetString() == requestId, $"{operation}: invalid bridge envelope.");
+        var status = root.GetProperty("status").GetInt32();
+        Assert(status == expectedStatus, $"{operation}: expected {expectedStatus}, received {status}.");
+        var body = root.GetProperty("payload");
+        Assert(body.GetProperty("status").GetString() == (status == 200 ? "success" : "error"),
+            $"{operation}: unexpected engine envelope.");
+        return body.Clone();
+    }
+
+    var pharmacy = await RequestAsync("analyze", new
+    {
+        clinical = new { age = 52, sex = "Female" },
+        microbes = new { },
+        metabolites = new { },
+        metadata = new
+        {
+            task = "pharmacy",
+            current_medications = new[] { "ciprofloxacin", "tizanidine" },
+            drug_allergies = new[] { "ciprofloxacin" },
+        },
+    });
+    AssertWithheld(pharmacy, "task_not_requested");
+    var assessment = pharmacy.GetProperty("pharmacy_assessment");
+    var context = assessment.GetProperty("inference_context");
+    Assert(context.GetProperty("safety_screening_independent_of_pfs").GetBoolean() &&
+        context.GetProperty("risk_source").ValueKind == JsonValueKind.Null &&
+        !context.GetProperty("synthetic_research_index_used").GetBoolean() &&
+        assessment.GetProperty("summary").GetProperty("high_priority_interaction_match_count").GetInt32() == 1 &&
+        assessment.GetProperty("drug_knowledge").GetProperty("allergy_screening").GetProperty("match_count").GetInt32() == 1,
+        "Independent pharmacy screening did not produce the expected interaction and allergy checks.");
+    Console.WriteLine("  PASS independent pharmacy without PFS");
+
+    // Match the locked clinical-core fixture in tests/test_unified_inference.py.
+    var payload = JsonSerializer.SerializeToNode(new
     {
         microbes = new Dictionary<string, double>
         {
@@ -158,7 +216,7 @@ async Task TestPythonEngine()
         },
         clinical = new
         {
-            age = 52,
+            age = 62,
             sex = "Female",
             stage = 3,
             path_t = 3,
@@ -175,36 +233,107 @@ async Task TestPythonEngine()
         },
         metadata = new
         {
+            diagnosis_status = "confirmed_crc",
             current_medications = Array.Empty<string>(),
             drug_allergies = Array.Empty<string>(),
         },
-    });
-    var result = await engine.HandleAsync(
-        new BridgeRequest("engine-smoke", "standardize", payload),
-        CancellationToken.None);
-    Assert(result.Status == 200, $"Engine returned {result.Status}: {result.Payload.GetRawText()}");
-    Assert(result.Payload.GetProperty("status").GetString() == "success", "Unexpected engine envelope.");
+    })!;
+    var standardized = await RequestAsync("standardize", payload);
+    var analysis = await RequestAsync("analyze", standardized.GetProperty("standardized_payload"));
+    var risk = analysis.GetProperty("risk_result");
+    var pfs = risk.GetProperty("pfs_probability");
+    Assert(risk.GetProperty("prediction_available").GetBoolean() &&
+        risk.GetProperty("model_release").GetString() == "ac_icam_real_outcome_pfs_v8" &&
+        risk.GetProperty("endpoint").GetString() == "PFS" &&
+        risk.GetProperty("ensemble_size").GetInt32() == 5 &&
+        risk.GetProperty("risk_score").GetDecimal() == 63.41m &&
+        pfs.GetProperty("36").GetDecimal() == 0.723103m && pfs.GetProperty("60").GetDecimal() == 0.692087m &&
+        analysis.GetProperty("inference_contract").GetProperty("eligibility").GetProperty("eligible").GetBoolean() &&
+        JsonElement.DeepEquals(risk, analysis.GetProperty("report").GetProperty("risk_result")),
+        "Confirmed complete pathology did not reproduce the locked V8 PFS result.");
 
-    var bridge = new BridgeRouter(engine);
-    var bridgeMessage = JsonSerializer.Serialize(new
+    payload["metadata"]!.AsObject().Remove("diagnosis_status");
+    AssertWithheld(await RequestAsync("analyze", payload), "diagnosis_not_confirmed");
+    payload["metadata"]!["diagnosis_status"] = "confirmed_crc";
+    payload["clinical"]!.AsObject().Remove("path_m");
+    var incomplete = await RequestAsync("analyze", payload);
+    AssertWithheld(incomplete, "missing_oncology_fields");
+    Assert(incomplete.GetProperty("general_risk_result").GetProperty("not_available_reason").GetString()
+        == "synthetic_research_disabled", "Synthetic research fallback was not disabled.");
+    Console.WriteLine("  PASS V8 PFS numeric parity and diagnosis/pathology eligibility");
+
+    if (internalModels)
     {
-        type = "goa.request",
-        version = 1,
-        requestId = "engine-analysis-smoke",
-        operation = "analyze",
-        payload,
-    }, BridgeJson.Options);
-    var bridgeResponse = await bridge.RouteAsync(bridgeMessage, CancellationToken.None);
-    using var responseDocument = JsonDocument.Parse(bridgeResponse);
-    var responseRoot = responseDocument.RootElement;
-    Assert(responseRoot.GetProperty("type").GetString() == "goa.response", "Unexpected bridge response type.");
-    Assert(responseRoot.GetProperty("requestId").GetString() == "engine-analysis-smoke", "Bridge lost request correlation.");
-    Assert(responseRoot.GetProperty("status").GetInt32() == 200, $"Analysis bridge failed: {bridgeResponse}");
-    var responsePayload = responseRoot.GetProperty("payload");
-    Assert(responsePayload.GetProperty("status").GetString() == "success", "Analysis did not return success.");
-    Assert(responsePayload.TryGetProperty("report", out _), "Analysis response omitted the structured report.");
+        var oral = await RequestAsync("oralAdenoma.schema");
+        var taxa = oral.GetProperty("taxonomies");
+        var count = taxa.GetArrayLength();
+        Assert(oral.GetProperty("research_only").GetBoolean() && oral.GetProperty("input_unit").GetString() == "percent" &&
+            count > 0 && count == oral.GetProperty("feature_count").GetInt32(), "Invalid oral research schema.");
+        var oralAnalysis = await RequestAsync("oralAdenoma.analyze", new
+        {
+            sample_type = "buccal_swab",
+            oral_abundances = taxa.EnumerateArray().ToDictionary(item => item.GetString()!, _ => 100.0 / count),
+        });
+        var oralResult = oralAnalysis.GetProperty("oral_adenoma_result");
+        Assert(oralResult.GetProperty("research_only").GetBoolean() &&
+            oralResult.GetProperty("model_release").GetString() == oral.GetProperty("model_release").GetString() &&
+            oralResult.GetProperty("adenoma_probability").GetDouble() is >= 0 and <= 1,
+            "Invalid oral research inference.");
+        Console.WriteLine("  PASS oralAdenoma.schema + oralAdenoma.analyze");
+
+        var paired = await RequestAsync("pairedGnn.schema");
+        Assert(paired.GetProperty("research_only").GetBoolean(), "Paired GNN is not marked research-only.");
+        var template = JsonObject.Create(paired.GetProperty("template"))!;
+        const string pairKey = "synthetic_pair";
+        foreach (var site in new[] { "oral", "gut" })
+        {
+            var sample = template[site]!;
+            sample["subject_key"] = pairKey;
+            var rows = sample["abundances"]!.AsArray();
+            Assert(rows.Count == paired.GetProperty("feature_count_per_site").GetInt32(), "Invalid pair template.");
+            for (var i = 0; i < rows.Count; i++)
+            {
+                rows[i]![1] = i == (site == "oral" ? 1 : 2) ? 1.0 : 0.0;
+            }
+        }
+        var pairedAnalysis = await RequestAsync("pairedGnn.analyze", template);
+        var pairedResult = pairedAnalysis.GetProperty("paired_gnn_result");
+        Assert(pairedResult.GetProperty("research_only").GetBoolean() &&
+            pairedResult.GetProperty("model_release").GetString() == paired.GetProperty("model_release").GetString() &&
+            pairedResult.GetProperty("active_graphs").GetInt32() == 5 &&
+            pairedResult.GetProperty("members").GetArrayLength() == 5 &&
+            pairedResult.GetProperty("paired_score").GetDouble() is >= 0 and <= 1 &&
+            !pairedResult.TryGetProperty("pfs_probability", out _) &&
+            !pairedResult.GetRawText().Contains(pairKey, StringComparison.Ordinal), "Invalid paired research inference.");
+        Console.WriteLine("  PASS pairedGnn.schema + pairedGnn.analyze");
+    }
+    else
+    {
+        foreach (var operation in new[] { "oralAdenoma.schema", "pairedGnn.schema" })
+        {
+            var disabled = await RequestAsync(operation, expectedStatus: 404);
+            Assert(disabled.GetProperty("error_code").GetString() == "FEATURE_DISABLED", $"{operation} not disabled.");
+        }
+        Console.WriteLine("  PASS internal research models disabled");
+    }
+
     await engine.StopAsync();
     Assert(!engine.IsRunning, "Engine process remained running after StopAsync.");
+}
+
+static void AssertWithheld(JsonElement analysis, string reason)
+{
+    var risk = analysis.GetProperty("risk_result");
+    var contract = analysis.GetProperty("inference_contract");
+    var pfs = risk.GetProperty("pfs_probability");
+    Assert(!risk.GetProperty("prediction_available").GetBoolean() &&
+        risk.GetProperty("not_available_reason").GetString() == reason &&
+        risk.GetProperty("risk_score").ValueKind == JsonValueKind.Null &&
+        pfs.GetProperty("36").ValueKind == JsonValueKind.Null && pfs.GetProperty("60").ValueKind == JsonValueKind.Null &&
+        contract.GetProperty("status").GetString() == "not_available" &&
+        !contract.GetProperty("eligibility").GetProperty("eligible").GetBoolean() &&
+        JsonElement.DeepEquals(risk, analysis.GetProperty("report").GetProperty("risk_result")),
+        $"PFS was not correctly withheld for {reason}.");
 }
 
 static void Assert(bool condition, string message)

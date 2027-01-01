@@ -2,8 +2,8 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Sockets;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using GutOralAxis.Core.Api;
 using GutOralAxis.Core.Logging;
@@ -38,6 +38,7 @@ public sealed class PythonEngineManager : IBridgeOperationHandler, IAsyncDisposa
     }
 
     public bool IsRunning => process is { HasExited: false } && client is not null;
+    public bool PfsAvailable { get; private set; }
 
     public async Task StartAsync(CancellationToken cancellationToken = default)
     {
@@ -62,7 +63,7 @@ public sealed class PythonEngineManager : IBridgeOperationHandler, IAsyncDisposa
                 RedirectStandardError = true,
                 CreateNoWindow = true,
             };
-            var bootstrapArguments = options.BootstrapArguments ?? new[] { "-m", "ai_engine" };
+            var bootstrapArguments = options.BootstrapArguments ?? new[] { "-B", "-m", "ai_engine" };
             foreach (var argument in bootstrapArguments)
             {
                 startInfo.ArgumentList.Add(argument);
@@ -155,8 +156,14 @@ public sealed class PythonEngineManager : IBridgeOperationHandler, IAsyncDisposa
         using var message = new HttpRequestMessage(operation.Method, operation.EnginePath);
         if (operation.Method == HttpMethod.Post)
         {
-            var json = request.Payload?.GetRawText() ?? "{}";
-            message.Content = new StringContent(json, Encoding.UTF8, "application/json");
+            // Re-serializing embedded CSV/JSON can expand escapes past the Engine's byte limit.
+            var body = request.Payload is { } payload ? JsonMarshal.GetRawUtf8Value(payload) : "{}"u8;
+            if (body.Length > BridgeRequestParser.MaxPayloadBytes(operation.Name))
+            {
+                return ErrorResult(413, "REQUEST_TOO_LARGE", "提交的数据超过本地分析引擎大小限制。", request.RequestId);
+            }
+            message.Content = new ByteArrayContent(body.ToArray());
+            message.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json", "utf-8");
         }
 
         try
@@ -222,6 +229,9 @@ public sealed class PythonEngineManager : IBridgeOperationHandler, IAsyncDisposa
                         await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false));
                     if (document.RootElement.TryGetProperty("engine_ready", out var ready) && ready.GetBoolean())
                     {
+                        PfsAvailable = document.RootElement.TryGetProperty("capabilities", out var capabilities)
+                            && capabilities.TryGetProperty("pfs", out var pfs)
+                            && pfs.TryGetProperty("available", out var available) && available.GetBoolean();
                         return;
                     }
                 }
@@ -235,6 +245,7 @@ public sealed class PythonEngineManager : IBridgeOperationHandler, IAsyncDisposa
 
     private async Task StopOwnedProcessAsync()
     {
+        PfsAvailable = false;
         client?.Dispose();
         client = null;
         token = null;
