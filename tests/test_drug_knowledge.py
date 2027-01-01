@@ -17,9 +17,10 @@ from src.drug_knowledge import (
 def test_generated_label_database_is_complete_and_hash_verified() -> None:
     database = load_label_database()
 
-    assert database["dataset_id"] == "goa_openfda_label_evidence_v1"
-    assert database["coverage"]["requested_medication_count"] == 46
-    assert database["coverage"]["label_record_count"] == 46
+    assert database["dataset_id"] == "goa_openfda_label_evidence_v2"
+    assert database["coverage"]["requested_medication_count"] >= 100
+    assert database["coverage"]["label_record_count"] >= 100
+    assert database["coverage"]["preserved_v1_count"] == 46
     assert database["coverage"]["failure_count"] == 0
     assert database["coverage"]["complete"] is True
     assert len(database["records_sha256"]) == 64
@@ -88,6 +89,55 @@ def test_label_and_allergy_review_never_selects_patient_dose_or_change() -> None
     assert review["allergy_screening"]["class_cross_reactivity_screening_performed"] is False
     assert review["candidate_therapy_support"]["medication_candidates_generated"] is False
     assert review["safety_boundary"]["not_a_prescription"] is True
+
+
+@pytest.mark.parametrize("allergies, status, matches", [
+    (["华法林"], "completed", 1),
+    (["阿司匹林"], "completed", 0),
+    (["未知"], "unresolved", 0),
+    (["华法林和阿司匹林"], "unresolved", 0),
+    (["阿司匹林", "未知"], "partial", 0),
+    (["华法林", "阿司匹林", "未知"], "partial", 1),
+    (None, "missing_history", 0),
+    ([], "not_applicable", 0),
+])
+def test_allergy_screening_separates_completeness_from_positive_matches(
+    allergies, status, matches
+) -> None:
+    review = build_drug_knowledge_review(
+        current_medications=["华法林口服"], drug_allergies=allergies, metadata={}
+    )
+    screening = review["allergy_screening"]
+
+    assert screening["screening_status"] == status
+    assert screening["exact_ingredient_screening_performed"] is (status == "completed")
+    assert screening["match_count"] == matches
+    assert screening["negative_result_excludes_allergy_or_cross_reactivity"] is False
+    if matches:
+        assert screening["matches"][0]["medication_input"] == "华法林口服"
+        assert screening["matches"][0]["allergy_input"] == "华法林"
+
+
+def test_unresolved_names_are_tracked_separately_without_dropping_the_originals() -> None:
+    review = build_drug_knowledge_review(
+        current_medications=["华法林口服", "未知药"],
+        drug_allergies=["未知过敏原", "华法林和阿司匹林", "华法林：皮疹"],
+        metadata={},
+    )
+    normalization = review["normalization"]
+    medications = normalization["medication_names"]
+    allergies = normalization["allergy_names"]
+    assert medications["coverage"] == 0.5
+    assert medications["unmatched_inputs"] == ["未知药"]
+    assert medications["ambiguous_inputs"] == []
+    assert allergies["coverage"] == 0.3333
+    assert allergies["unmatched_inputs"] == ["未知过敏原"]
+    assert allergies["ambiguous_inputs"] == ["华法林和阿司匹林"]
+    assert normalization["allergies"][1]["candidate_drug_ids"] == ["aspirin", "warfarin"]
+    assert review["allergy_screening"]["unmatched_allergy_inputs"] == [
+        "未知过敏原", "华法林和阿司匹林"
+    ]
+    assert review["allergy_screening"]["matches"][0]["allergy_input"] == "华法林：皮疹"
 
 
 def test_probiotic_candidates_are_condition_specific_and_non_prescriptive() -> None:

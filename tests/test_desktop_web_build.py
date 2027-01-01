@@ -23,6 +23,7 @@ def test_desktop_web_build_uses_the_existing_ui_sources(tmp_path: Path) -> None:
         app_name="Desktop Test",
         model_release="model-test",
         internal_oral_adenoma_enabled=True,
+        internal_paired_gnn_enabled=True,
     )
 
     template = (ROOT / "templates" / "index.html").read_text(encoding="utf-8")
@@ -37,6 +38,10 @@ def test_desktop_web_build_uses_the_existing_ui_sources(tmp_path: Path) -> None:
     assert "connect-src 'self'" in rendered
     assert _ids(rendered) == _ids(template)
     assert 'href="assets/app.css"' in rendered
+    assert 'href="assets/oral-axis.css"' in rendered
+    for task in ("axis", "pfs"):
+        assert f'id="task-{task}" role="tab" type="button" aria-controls="{task}-workspace"' in rendered
+        assert f'id="{task}-workspace" role="tabpanel" aria-labelledby="task-{task}"' in rendered
     assert 'src="assets/app.js"' in rendered
 
     css_source = resolve_stylesheet_source()
@@ -50,7 +55,11 @@ def test_desktop_web_build_uses_the_existing_ui_sources(tmp_path: Path) -> None:
     assert manifest["schema_version"] == 1
     assert manifest["entrypoint"] == "index.html"
     assert manifest["internal_oral_adenoma_enabled"] is True
+    assert manifest["internal_paired_gnn_enabled"] is True
     assert manifest["stylesheet_source"] == css_source.name
+    axis_css = ROOT / "static" / "oral-axis.css"
+    assert manifest["files"]["assets/oral-axis.css"] == sha256(axis_css.read_bytes()).hexdigest()
+    assert (result.output_directory / "assets" / "oral-axis.css").read_bytes() == axis_css.read_bytes()
     assert manifest["files"]["assets/app.css"] == sha256(
         css_source.read_bytes()
     ).hexdigest()
@@ -59,12 +68,14 @@ def test_desktop_web_build_uses_the_existing_ui_sources(tmp_path: Path) -> None:
 def test_desktop_web_build_can_preserve_the_disabled_optional_panel(
     tmp_path: Path,
 ) -> None:
-    result = build_desktop_web(
-        tmp_path / "desktop-web",
-        internal_oral_adenoma_enabled=False,
-    )
-    rendered = result.index_file.read_text(encoding="utf-8")
-    assert 'id="oral-adenoma-panel"' not in rendered
+    for oral, paired in [(False, False), (True, False), (False, True)]:
+        result = build_desktop_web(
+            tmp_path / f"desktop-web-{oral}-{paired}",
+            internal_oral_adenoma_enabled=oral, internal_paired_gnn_enabled=paired,
+        )
+        rendered = result.index_file.read_text(encoding="utf-8")
+        assert ('id="oral-adenoma-panel"' in rendered) is oral
+        assert ('id="paired-gnn-panel"' in rendered) is paired
 
 
 def test_desktop_web_build_prefers_the_fluent_desktop_stylesheet(tmp_path: Path) -> None:
@@ -101,7 +112,9 @@ def test_input_form_uses_accessible_compact_sections() -> None:
 
     assert 'id="analysis-form-tabs" role="tablist"' in template
     assert template.count("data-form-tab") == len(tab_pairs)
-    assert template.count('role="tabpanel"') == len(tab_pairs)
+    assert len(re.findall(r'class="[^"]*\bform-tab-panel\b[^"]*"', template)) == len(tab_pairs)
+    for _, panel_id in tab_pairs:
+        assert re.search(r'<[^>]+id="' + panel_id + r'"[^>]+role="tabpanel"', template)
     for tab_id, panel_id in tab_pairs:
         assert template.count(f'id="{tab_id}"') == 1
         assert template.count(f'id="{panel_id}"') == 1

@@ -64,12 +64,13 @@ def test_json_release_matches_locked_sklearn_bundle() -> None:
     )
 
 
+@pytest.mark.usefixtures("local_adenoma")
 def test_bridge_requires_complete_oral_percentages_and_rejects_stool() -> None:
     bridge = _bridge()
     frame, _ = load_inputs()
     abundances = _oral_abundances(bridge, frame.iloc[0])
 
-    prediction = bridge.score(abundances, sample_type="saliva")
+    prediction = bridge.score(abundances, sample_type="buccal_swab")
     assert 0.0 <= prediction.probability <= 1.0
     assert prediction.as_dict()["research_only"] is True
 
@@ -82,6 +83,41 @@ def test_bridge_requires_complete_oral_percentages_and_rejects_stool() -> None:
         bridge.score(abundances, sample_type="stool")
 
 
+@pytest.mark.usefixtures("local_adenoma")
+def test_unvalidated_saliva_is_rejected_by_bridge_and_http(monkeypatch) -> None:
+    monkeypatch.setattr(enhanced_app, "ENABLE_INTERNAL_ORAL_ADENOMA", True)
+    bridge = _bridge()
+    frame, _ = load_inputs()
+    abundances = _oral_abundances(bridge, frame.iloc[0])
+    with pytest.raises(ValueError, match="唾液.*未验证"):
+        bridge.score(abundances, sample_type="saliva")
+    client = enhanced_app.app.test_client()
+    response = client.post("/internal/oral-adenoma/analyze", json={
+        "sample_type": "saliva", "oral_abundances": abundances,
+    })
+    assert response.status_code == 400
+    assert "oral_adenoma_result" not in response.get_json()
+    schema = client.get("/internal/oral-adenoma/schema").get_json()
+    assert set(schema["accepted_sample_types"]) == {"oral", "oral_swab", "buccal_swab"}
+    assert schema["validated_specimen"] == "bilateral_buccal_swab"
+
+
+@pytest.mark.usefixtures("local_adenoma")
+def test_engine_schema_matches_runtime_specimen_restriction(monkeypatch) -> None:
+    from ai_engine.errors import InvalidInputError
+    from ai_engine.service import AIService
+    import ai_engine.service as service_module
+
+    monkeypatch.setattr(service_module, "ENABLE_INTERNAL_ORAL_ADENOMA", True)
+
+    service = AIService()
+    schema = service.oral_adenoma_schema()
+    assert "saliva" not in schema["accepted_sample_types"]
+    assert schema["validated_specimen"] == "bilateral_buccal_swab"
+    with pytest.raises(InvalidInputError):
+        service.analyze_oral_adenoma({"sample_type": "saliva", "oral_abundances": {}})
+
+
 def test_internal_endpoint_is_disabled_by_default(monkeypatch) -> None:
     monkeypatch.setattr(enhanced_app, "ENABLE_INTERNAL_ORAL_ADENOMA", False)
     response = enhanced_app.app.test_client().get(
@@ -91,6 +127,7 @@ def test_internal_endpoint_is_disabled_by_default(monkeypatch) -> None:
     assert response.get_json()["ok"] is False
 
 
+@pytest.mark.usefixtures("local_adenoma")
 def test_internal_endpoint_runs_when_explicitly_enabled(monkeypatch) -> None:
     monkeypatch.setattr(enhanced_app, "ENABLE_INTERNAL_ORAL_ADENOMA", True)
     bridge = _bridge()
@@ -129,4 +166,5 @@ def test_index_shows_internal_panel_only_when_enabled(monkeypatch) -> None:
     monkeypatch.setattr(enhanced_app, "ENABLE_INTERNAL_ORAL_ADENOMA", True)
     html = enhanced_app.app.test_client().get("/").get_data(as_text=True)
     assert 'id="oral-adenoma-panel"' in html
-    assert "不接受粪便、血液或组织数据" in html
+    assert "仅支持双侧颊黏膜拭子" in html
+    assert "唾液及其他取样部位尚未验证" in html

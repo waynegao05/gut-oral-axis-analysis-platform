@@ -53,6 +53,35 @@ def test_health_requires_the_per_launch_token() -> None:
     assert accepted.headers["X-Request-ID"] == accepted.json()["request_id"]
 
 
+def test_health_exposes_the_service_model_registry() -> None:
+    service = AIService()
+    with TestClient(create_app(service=service, engine_token=TOKEN)) as client:
+        response = client.get("/api/v1/health", headers=HEADERS)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["model_registry"] == service.health()["model_registry"]
+    assert body["model_registry"]["input_contract"]["diagnosis_policy"]["required_for_pfs"] == "confirmed_crc"
+
+
+@pytest.mark.usefixtures("local_adenoma")
+def test_specimen_schema_matches_service_in_both_http_adapters(monkeypatch) -> None:
+    import enhanced_app
+
+    monkeypatch.setattr("ai_engine.service.ENABLE_INTERNAL_ORAL_ADENOMA", True)
+    monkeypatch.setattr(enhanced_app, "ENABLE_INTERNAL_ORAL_ADENOMA", True)
+    service = AIService()
+    with TestClient(create_app(service=service, engine_token=TOKEN)) as client:
+        local = client.get("/api/v1/oral-adenoma/schema", headers=HEADERS)
+    web = enhanced_app.app.test_client().get("/internal/oral-adenoma/schema")
+    assert local.status_code == web.status_code == 200
+    schema = service.oral_adenoma_schema()
+    assert schema["validated_specimen"] == "bilateral_buccal_swab"
+    assert "唾液" in schema["sample_type_note"]
+    assert "saliva" not in schema["accepted_sample_types"]
+    for body in (local.json(), web.get_json()):
+        assert {key: body[key] for key in schema} == schema
+
+
 @pytest.mark.parametrize("token", [None, "short-token"])
 def test_app_factory_rejects_missing_or_short_tokens(
     monkeypatch,
@@ -76,6 +105,7 @@ def test_analyze_returns_structured_result_without_writing_a_report_path() -> No
     assert response.status_code == 200
     assert payload["status"] == "success"
     assert payload["report"] == _report()
+    assert payload["inference_contract"] is None
     assert "saved_to" not in payload
 
 

@@ -136,6 +136,51 @@ def test_standardizer_treats_explicit_none_as_reported_empty_list() -> None:
     assert standardized["metadata"]["drug_allergies"] == []
 
 
+@pytest.mark.parametrize("section", ["medication_context", "history"])
+@pytest.mark.parametrize("value", [None, "", " \t　", ",，、;；\r\n", ["", " \t"], [None, "、；"]])
+def test_blank_medication_lists_are_not_a_negative_history(section, value) -> None:
+    payload = {section: {"current_medications": value, "drug_allergies": value}}
+
+    metadata = standardize_raw_payload(payload)["metadata"]
+
+    assert "current_medications" not in metadata
+    assert "drug_allergies" not in metadata
+
+
+@pytest.mark.parametrize("value", [[], "无", ["无"], " None； ", "no"])
+def test_explicit_empty_list_takes_precedence_over_history(value) -> None:
+    metadata = standardize_raw_payload({
+        "medication_context": {"current_medications": value, "drug_allergies": value},
+        "history": {"current_medications": ["华法林"], "drug_allergies": ["阿司匹林"]},
+    })["metadata"]
+
+    assert metadata["current_medications"] == metadata["drug_allergies"] == []
+
+
+def test_blank_primary_field_keeps_history_and_chinese_list_items() -> None:
+    metadata = standardize_raw_payload({
+        "history": {"current_medications": "华法林口服、阿司匹林"},
+        "medication_context": {
+            "current_medications": "、 ",
+            "drug_allergies": ["华法林：皮疹、阿司匹林", " ", "未知", "无"],
+        },
+    })["metadata"]
+
+    assert metadata["current_medications"] == ["华法林口服", "阿司匹林"]
+    assert metadata["drug_allergies"] == ["华法林：皮疹", "阿司匹林", "未知"]
+
+
+def test_structured_lists_keep_route_and_reaction_details_attached() -> None:
+    context = {
+        "current_medications": ["华法林，口服", "metformin, 500 mg"],
+        "drug_allergies": ["阿司匹林：皮疹，既往不详", "华法林和阿司匹林"],
+    }
+    metadata = standardize_raw_payload({"medication_context": context})["metadata"]
+
+    assert metadata["current_medications"] == context["current_medications"]
+    assert metadata["drug_allergies"] == context["drug_allergies"]
+
+
 def test_validator_rejects_invalid_canonical_medication_context() -> None:
     payload = {
         "microbes": {"Fusobacterium": 0.2},

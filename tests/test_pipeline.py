@@ -1,3 +1,5 @@
+import pytest
+
 from src.pipeline import run_pipeline
 from src.validators import validate_payload
 
@@ -95,8 +97,10 @@ def test_validate_payload_rejects_all_zero_microbes():
     assert any("至少需要一个大于 0" in error for error in errors)
 
 
+@pytest.mark.usefixtures("local_v8")
 def test_pipeline_output_keys():
     payload = {
+        "metadata": {"diagnosis_status": "confirmed_crc"},
         "microbes": {
             "Fusobacterium": 0.18,
             "Porphyromonas": 0.15,
@@ -143,9 +147,17 @@ def test_archived_legacy_cox_bridge_remains_importable():
 
 
 def test_temporal_topology_backend_remains_selectable(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from config import settings
     import src.pipeline as pipeline
 
+    expected = object()
+    monkeypatch.setattr(settings, "ENABLE_SYNTHETIC_RESEARCH_INDEX", True)
+    monkeypatch.setitem(sys.modules, "src.temporal_topology_bridge", SimpleNamespace(
+        get_temporal_topology_model_bridge=lambda: expected,
+    ))
     monkeypatch.setattr(pipeline, "WEB_MODEL_BACKEND", "temporal_topology")
     bridge = pipeline._get_model_bridge()
 
-    assert bridge.__class__.__name__ == "TemporalTopologyModelBridge"
+    assert bridge is expected

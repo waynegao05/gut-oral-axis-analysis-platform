@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from enhanced_app import app
 
 
@@ -67,12 +69,14 @@ def test_analyze_endpoint_returns_400_for_pipeline_input_error(monkeypatch) -> N
     assert response.get_json()["errors"] == ["No supported oral microbes were provided."]
 
 
+@pytest.mark.usefixtures("local_v8")
 def test_analyze_endpoint_uses_latest_ac_icam_v8_backend(monkeypatch) -> None:
     monkeypatch.setattr("enhanced_app.export_report", lambda _report: "not-written.json")
     client = app.test_client()
     response = client.post(
         "/analyze",
         json={
+            "metadata": {"diagnosis_status": "confirmed_crc"},
             "microbes": {
                 "Fusobacterium": 0.18,
                 "Porphyromonas": 0.15,
@@ -104,6 +108,7 @@ def test_analyze_endpoint_uses_latest_ac_icam_v8_backend(monkeypatch) -> None:
     assert payload["saved_to"] == "not-written.json"
 
 
+@pytest.mark.usefixtures("local_v8")
 def test_v8_analyze_endpoint_does_not_require_microbes_for_pfs_risk(
     monkeypatch,
 ) -> None:
@@ -112,6 +117,7 @@ def test_v8_analyze_endpoint_does_not_require_microbes_for_pfs_risk(
     response = client.post(
         "/analyze",
         json={
+            "metadata": {"diagnosis_status": "confirmed_crc"},
             "microbes": {},
             "clinical": {
                 "age": 62,
@@ -150,6 +156,7 @@ def test_v8_analyze_endpoint_requires_age_and_sex() -> None:
     assert "clinical.sex" in message
 
 
+@pytest.mark.usefixtures("local_v8")
 def test_v8_analyze_endpoint_allows_missing_oncology_fields(
     monkeypatch,
 ) -> None:
@@ -188,17 +195,18 @@ def test_v8_analyze_endpoint_allows_missing_oncology_fields(
     assert payload["report"]["gnn_features"]["defaulted_inputs"] == []
     general = payload["general_risk_result"]
     assert general == payload["report"]["general_risk_result"]
-    assert general["prediction_available"] is True
+    assert general["prediction_available"] is False
+    assert general["not_available_reason"] == "synthetic_research_disabled"
     assert general["endpoint"] == "research_risk_index"
     assert general["absolute_cancer_probability"] is False
-    assert 0.0 <= general["risk_percentile"] <= 100.0
+    assert general["risk_percentile"] is None
     assert any(
-        card["recommendation_id"].startswith("risk_review_")
-        and "不是结直肠癌概率" in card["rationale"]
+        card["recommendation_id"] == "pfs_not_calculated_missing_oncology"
         for card in payload["recommendations"]
     )
 
 
+@pytest.mark.usefixtures("local_v8")
 def test_v8_general_risk_does_not_treat_missing_microbes_as_zero(
     monkeypatch,
 ) -> None:
@@ -220,7 +228,8 @@ def test_v8_general_risk_does_not_treat_missing_microbes_as_zero(
     general = payload["general_risk_result"]
     assert response.status_code == 200
     assert general["prediction_available"] is False
-    assert general["not_available_reason"] == "incomplete_microbiome_panel"
+    assert general["not_available_reason"] == "synthetic_research_disabled"
+    assert "microbes.Porphyromonas" in general["missing_microbe_fields"]
     assert general["risk_score"] is None
     assert any(
         card["recommendation_id"]
@@ -229,6 +238,7 @@ def test_v8_general_risk_does_not_treat_missing_microbes_as_zero(
     )
 
 
+@pytest.mark.usefixtures("local_v8")
 def test_analyze_endpoint_explains_out_of_range_age_and_guideline_basis(
     monkeypatch,
 ) -> None:
@@ -271,6 +281,7 @@ def test_analyze_endpoint_explains_out_of_range_age_and_guideline_basis(
                 "hepatic_impairment": 0,
                 "pregnancy": 0,
                 "suspected_condition": "irritable_bowel_syndrome",
+                "diagnosis_status": "confirmed_crc",
             },
         },
     )
@@ -358,9 +369,9 @@ def test_index_contains_drug_knowledge_and_label_evidence_panels() -> None:
     assert '<select id="clinical-path-n" required>' not in html
     assert '<select id="clinical-tumor-location" required>' not in html
     assert '<select id="clinical-tumor-morphology" required>' not in html
-    assert "没有癌症诊断或病理资料时可以全部留空" in html
-    assert "五项核心菌群全部填写后" in html
-    assert "缺失菌也不会被当作 0" in html
+    assert "还需明确已确诊结直肠癌" in html
+    assert "合成数据研究参考分位默认关闭" in html
+    assert "缺失菌不会被当作 0" in html
     assert 'id="pfs-probability-36"' in html
     assert "项待处理" in html
     assert "ac_icam_real_outcome_pfs_v8" in html
