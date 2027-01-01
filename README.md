@@ -363,8 +363,6 @@ clinical_workflow.py                  临床工作流入口
 docs/desktop/PHASE16_DUAL_ENTRY.md    双入口部署与输入说明
 ```
 
-`outputs/` 保存本地模型和实验结果，但不提交到 GitHub。归档分类和兼容状态见 `archive/README.md`。
-
 ## Reproducibility Rules | 可复现性约束
 
 - 两项研究使用固定种子 `7, 21, 42, 123, 2026`，同一受试者不跨同一次划分的训练折和测试折。
