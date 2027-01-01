@@ -1,4 +1,6 @@
+import json
 import os
+import sys
 from pathlib import Path
 
 APP_NAME = "Gut-Oral Axis Prototype"
@@ -7,14 +9,31 @@ PORT = int(os.getenv("GOA_PORT", "8765"))
 DEBUG = os.getenv("GOA_DEBUG", "0").strip().lower() in {"1", "true", "yes", "on"}
 USE_RELOADER = os.getenv("GOA_RELOADER", "0").strip().lower() in {"1", "true", "yes", "on"}
 WEB_MODEL_BACKEND = os.getenv("GOA_MODEL_BACKEND", "ac_icam_v8").strip().lower()
+# Explicit research opt-in only; synthetic ranks are not clinical probabilities.
+ENABLE_SYNTHETIC_RESEARCH_INDEX = os.getenv(
+    "GOA_ENABLE_SYNTHETIC_RESEARCH_INDEX", "0"
+).strip() == "1"
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-AC_ICAM_V8_ARTIFACT_PATH = (
-    PROJECT_ROOT / "config" / "releases" / "ac_icam_real_outcome_pfs_v8.json"
-)
+
+
+def desktop_model_directory(executable: Path) -> Path | None:
+    """The public engine never picks up a previous install's embedded model."""
+    engine = executable.resolve().parent
+    manifest = engine / "ai-engine-artifacts.json"
+    if manifest.is_file():
+        features = json.loads(manifest.read_text(encoding="utf-8"))["features"]
+        if features.get("external_models") is not True:
+            return None
+    app = engine.parent.parent if engine.parent.name.lower() == "runtime" else engine
+    return app / "Models"
+
+
+EXTERNAL_MODEL_DIR = desktop_model_directory(Path(sys.executable)) if getattr(sys, "frozen", False) else None
 AC_ICAM_V8_RELEASE_NAME = "ac_icam_real_outcome_pfs_v8"
+AC_ICAM_V8_ARTIFACT_PATH = (EXTERNAL_MODEL_DIR or PROJECT_ROOT / "config" / "releases") / f"{AC_ICAM_V8_RELEASE_NAME}.json"
 AC_ICAM_V8_ARTIFACT_SHA256 = (
-    "feb8036a52d1c14327b93b6b324ff2c09bcee5b7f711ea0f16c84f44e006ab95"
+    "2ce50dacebfb755d8f519dadeb4d82c9f9eb26ba389a1acee3686078c5dff907"
 )
 AC_ICAM_V8_RELEASE_NOTE = (
     "Five-seed AC-ICAM real-outcome PFS release. The default clinical-core "
@@ -35,6 +54,13 @@ ORAL_ADENOMA_ARTIFACT_PATH = (
 ORAL_ADENOMA_ARTIFACT_SHA256 = (
     "71e855e5123fe0d0d3f31f0d13ea1c85bb3e7e0e4d192d24abb30d6638ba1994"
 )
+# Independent paired samples only. This never replaces or adjusts the PFS model.
+ENABLE_INTERNAL_PAIRED_GNN = os.getenv(
+    "GOA_ENABLE_INTERNAL_PAIRED_GNN", "0"
+).strip().lower() in {"1", "true", "yes", "on"}
+PAIRED_GNN_RELEASE_NAME = "ohsu_buccal_stool_gnn_v1"
+PAIRED_GNN_ARTIFACT_PATH = PROJECT_ROOT / "config" / "releases" / f"{PAIRED_GNN_RELEASE_NAME}.json"
+PAIRED_GNN_ARTIFACT_SHA256 = "bed9cd1d00cf921bfabcf36c3c95318fc862b132ef8560b3b37024ea3763d685"
 RESEARCH_MODEL_CONFIG_PATH = PROJECT_ROOT / "config" / "releases" / "temporal_topology_v6.yaml"
 RESEARCH_MODEL_RELEASE_NAME = "cox_fixed_split_ensemble_v1"
 RESEARCH_MODEL_RELEASE_NOTE = (
