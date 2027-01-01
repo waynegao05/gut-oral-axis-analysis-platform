@@ -4,6 +4,11 @@ import type {
   OralAdenomaAnalysisResponse,
   OralAdenomaRequest,
   OralAdenomaSchemaResponse,
+  OralAxisAnalysisResponse,
+  OralAxisEnvelope,
+  OralAxisExamplesResponse,
+  OralAxisRequest,
+  OralAxisSchemaResponse,
   StandardizeResponse,
   SuccessEnvelope,
 } from "./types.js";
@@ -44,9 +49,12 @@ export class GutOralAxisRequestError extends Error {
   }
 }
 
+type OralAxisEndpoint = "schema" | "examples" | "analyze";
+
 interface RequestDefinition {
   method: "GET" | "POST";
   body?: unknown;
+  oralAxis?: OralAxisEndpoint;
 }
 
 const DEFAULT_TIMEOUT_MS = 30_000;
@@ -55,7 +63,31 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function errorMessage(payload: unknown, status: number): string {
+function isSuccess(payload: Record<string, unknown>, oralAxis?: OralAxisEndpoint): boolean {
+  if (!oralAxis) {
+    return payload["ok"] === true;
+  }
+
+  // Research responses may omit both envelope fields. Never ignore an explicit failure.
+  if ("ok" in payload && payload["ok"] !== true) return false;
+  if ("status" in payload && payload["status"] !== "success" && payload["status"] !== "ok") {
+    return false;
+  }
+  switch (oralAxis) {
+    case "schema":
+      return typeof payload["available"] === "boolean";
+    case "examples":
+      return Array.isArray(payload["examples"]);
+    case "analyze":
+      return isRecord(payload["oral_axis_result"]);
+  }
+}
+
+function errorMessage(
+  payload: unknown,
+  status: number,
+  oralAxis?: OralAxisEndpoint,
+): string {
   if (isRecord(payload) && Array.isArray(payload["errors"])) {
     const errors = payload["errors"].filter(
       (entry): entry is string => typeof entry === "string" && entry.length > 0,
@@ -63,6 +95,10 @@ function errorMessage(payload: unknown, status: number): string {
     if (errors.length > 0) {
       return errors.join("; ");
     }
+  }
+  if (oralAxis && isRecord(payload)) {
+    const message = payload["message"];
+    if (typeof message === "string" && message.length > 0) return message;
   }
   return `Gut-Oral Axis API request failed with HTTP ${status}.`;
 }
@@ -92,7 +128,7 @@ export class GutOralAxisClient {
     assertTimeout(timeoutMs);
 
     this.baseUrl = (options.baseUrl ?? "").replace(/\/+$/, "");
-    this.fetchImpl = fetchImpl;
+    this.fetchImpl = options.fetch ?? fetchImpl.bind(globalThis);
     this.credentials = options.credentials ?? "same-origin";
     this.defaultHeaders = new Headers(options.headers);
     this.timeoutMs = timeoutMs;
@@ -133,7 +169,39 @@ export class GutOralAxisClient {
     );
   }
 
-  private async request<T extends SuccessEnvelope>(
+  getOralAxisSchema(
+    options: GutOralAxisRequestOptions = {},
+  ): Promise<OralAxisSchemaResponse> {
+    return this.requestOralAxis("schema", options);
+  }
+
+  getOralAxisExamples(
+    options: GutOralAxisRequestOptions = {},
+  ): Promise<OralAxisExamplesResponse> {
+    return this.requestOralAxis("examples", options);
+  }
+
+  analyzeOralAxis(
+    payload: OralAxisRequest,
+    options: GutOralAxisRequestOptions = {},
+  ): Promise<OralAxisAnalysisResponse> {
+    return this.requestOralAxis("analyze", options, payload);
+  }
+
+  private requestOralAxis<T extends OralAxisEnvelope>(
+    endpoint: OralAxisEndpoint,
+    options: GutOralAxisRequestOptions,
+    body?: OralAxisRequest,
+  ): Promise<T> {
+    const prefix = this.baseUrl.endsWith("/api/v1") ? "" : "/research";
+    return this.request(
+      `${prefix}/oral-axis/${endpoint}`,
+      { method: endpoint === "analyze" ? "POST" : "GET", body, oralAxis: endpoint },
+      options,
+    );
+  }
+
+  private async request<T extends SuccessEnvelope | OralAxisEnvelope>(
     path: string,
     definition: RequestDefinition,
     options: GutOralAxisRequestOptions,
@@ -207,9 +275,9 @@ export class GutOralAxisClient {
       );
     }
 
-    if (!response.ok || !isRecord(payload) || payload["ok"] !== true) {
+    if (!response.ok || !isRecord(payload) || !isSuccess(payload, definition.oralAxis)) {
       throw new GutOralAxisApiError(
-        errorMessage(payload, response.status),
+        errorMessage(payload, response.status, definition.oralAxis),
         response.status,
         payload,
       );
